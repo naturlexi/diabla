@@ -1,0 +1,56 @@
+import { Link } from 'react-router-dom'
+
+const HIGHLIGHTS = [
+  { icon: '😈', text: 'Tisch 12 — Luis P.' },
+  { icon: '😇', text: 'Tisch 3 — Maria G.' },
+  { icon: '😈', text: 'Tisch 7 — Maria G.' }
+]
+
+export default function Schichtuebergabe() {
+  return (
+    <div className="mx-auto max-w-md p-5">
+      <header className="py-3">
+        <Link to="/verlauf" className="text-sm text-diabla-muted">← Verlauf</Link>
+        <h1 className="mt-1 text-lg font-semibold">Schichtübergabe</h1>
+        <p className="text-xs text-diabla-muted">Spätschicht · heute 16:00–23:00</p>
+      </header>
+
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-xl border border-diabla-outline/40 p-3 text-center">
+          <div className="text-xs text-diabla-muted">Bewertungen</div>
+          <div className="mt-1 text-xl font-semibold">47</div>
+        </div>
+        <div className="rounded-xl border border-diabla-red/40 bg-diabla-red/10 p-3 text-center">
+          <div className="text-xs text-diabla-muted">Problemgäste</div>
+          <div className="mt-1 text-xl font-semibold">2</div>
+        </div>
+        <div className="rounded-xl border border-diabla-gold/40 bg-diabla-gold/10 p-3 text-center">
+          <div className="text-xs text-diabla-muted">Traumgast</div>
+          <div className="mt-1 text-xl font-semibold">1</div>
+        </div>
+      </div>
+
+      <h2 className="mt-5 text-sm font-semibold text-diabla-muted">Highlights der Schicht</h2>
+      <ul className="mt-2 space-y-2">
+        {HIGHLIGHTS.map((h, i) => (
+          <li key={i} className="flex items-center gap-2 rounded-xl border border-diabla-outline/40 p-3 text-sm">
+            <span>{h.icon}</span>
+            <span>{h.text}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-5 rounded-xl border border-diabla-gold/40 bg-diabla-gold/10 p-3 text-sm text-diabla-ivory">
+        Fazit: Ruhiger Abend, zwei Problemfälle dokumentiert und geflaggt, ein Stammgast hat sich
+        besonders hervorgetan. Nächste Schicht sollte Tisch 12 im Blick behalten.
+      </div>
+
+      <Link
+        to="/verlauf"
+        className="mt-5 block w-full rounded-lg bg-diabla-gold py-2.5 text-center font-semibold text-diabla-bg"
+      >
+        Als gelesen bestätigen
+      </Link>
+    </div>
+  )
+}

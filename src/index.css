@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+  background: #141212;
+}
+
+body {
+  margin: 0;
+  color: #F5F1E8;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Halloween seasonal skin, toggled via .halloween on the root wrapper */
+.halloween {
+  background: #1A0F24 !important;
+}
+.halloween .score-badge.teufel {
+  background: rgba(255, 106, 0, 0.18) !important;
+  border-color: rgba(255, 106, 0, 0.5) !important;
+}
+.halloween .score-badge.engel {
+  background: rgba(120, 60, 200, 0.18) !important;
+  border-color: rgba(120, 60, 200, 0.5) !important;
+}

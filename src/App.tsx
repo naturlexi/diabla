@@ -25,7 +25,11 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="min-h-screen bg-diabla-bg text-diabla-ivory font-sans">
+        <div className="relative min-h-screen overflow-x-hidden bg-diabla-bg text-diabla-ivory font-sans">
+          {/* App-weiter Glow-Hintergrund: Teufelsrot oben links, Engelsgold oben rechts – auf jeder Seite sichtbar */}
+          <div className="pointer-events-none fixed -left-24 -top-24 -z-10 h-72 w-72 rounded-full bg-diabla-red/25 blur-3xl" />
+          <div className="pointer-events-none fixed -right-24 top-10 -z-10 h-72 w-72 rounded-full bg-diabla-gold/20 blur-3xl" />
+
           <Routes>
             <Route path="/" element={<Navigate to="/verlauf" replace />} />
             <Route path="/login" element={<Login />} />

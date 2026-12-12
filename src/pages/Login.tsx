@@ -29,10 +29,7 @@ export default function Login() {
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-      {/* Glow-Hintergrund: Teufelsrot links, Engelsgold rechts */}
-      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-diabla-red/25 blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-diabla-gold/20 blur-3xl" />
-
+      {/* Der rot/goldene Glow-Hintergrund kommt jetzt global aus App.tsx und gilt für alle Seiten der PWA */}
       <div className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center p-6">
         <div className="flex justify-end">
           <select

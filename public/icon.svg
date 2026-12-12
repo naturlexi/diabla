@@ -1,10 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="32" fill="#141212"/>
-  <g transform="translate(60,40)" fill="#D4AF37">
-    <rect x="26" y="4" width="10" height="56" rx="5" transform="rotate(-20 36 32)"/>
-    <rect x="26" y="4" width="10" height="56" rx="5" transform="rotate(20 36 32)"/>
-    <rect x="31" y="4" width="10" height="92" rx="5"/>
-    <rect x="12" y="46" width="48" height="10" rx="5"/>
-    <polygon points="20,100 52,100 42,118 30,118"/>
+  <rect width="192" height="192" rx="36" fill="#141212"/>
+
+  <defs>
+    <clipPath id="leftHalf"><rect x="0" y="0" width="96" height="192"/></clipPath>
+    <clipPath id="rightHalf"><rect x="96" y="0" width="96" height="192"/></clipPath>
+  </defs>
+
+  <!-- Gesicht: links Engelchen (Gold), rechts Diablito (Rot) -->
+  <circle cx="96" cy="96" r="50" fill="#D4AF37" clip-path="url(#leftHalf)"/>
+  <circle cx="96" cy="96" r="50" fill="#8C0F26" clip-path="url(#rightHalf)"/>
+
+  <!-- Heiligenschein (nur linke Seite) -->
+  <ellipse cx="96" cy="38" rx="28" ry="9" fill="none" stroke="#D4AF37" stroke-width="6" clip-path="url(#leftHalf)"/>
+
+  <!-- Hörner (nur rechte Seite) -->
+  <g clip-path="url(#rightHalf)" fill="#8C0F26">
+    <path d="M104,46 L116,22 L122,48 Z"/>
+    <path d="M124,48 L134,26 L140,50 Z"/>
   </g>
+
+  <!-- Mittellinie -->
+  <rect x="95" y="46" width="2" height="84" fill="#141212"/>
+
+  <!-- Engel: sanftes Auge + Lächeln -->
+  <path d="M72,88 Q80,80 88,88" stroke="#141212" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <path d="M70,110 Q83,123 96,115" stroke="#141212" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+
+  <!-- Teufel: finstere Braue + Grinsen -->
+  <path d="M122,80 L106,90" stroke="#141212" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <path d="M96,115 Q109,123 122,110" stroke="#141212" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <path d="M110,116 L113,124 L117,115 Z" fill="#141212"/>
 </svg>

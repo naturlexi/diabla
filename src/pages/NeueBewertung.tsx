@@ -1,7 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import RatingFlame, { scoreToValue } from '../components/RatingFlame'
-import { createRating, fetchCategories, type Polarity, type RatingCategory, type RatingScoreInput } from '../lib/supabase'
+import {
+  createRating,
+  currentShiftFor,
+  fetchCategories,
+  fetchShifts,
+  fetchTables,
+  fetchVenue,
+  type Polarity,
+  type RatingCategory,
+  type RatingScoreInput,
+  type VenueShift,
+  type VenueTable
+} from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { normalizeLang, t } from '../lib/i18n'
 
@@ -18,7 +30,11 @@ export default function NeueBewertung() {
 
   const [categories, setCategories] = useState<RatingCategory[]>([])
   const [loadingCategories, setLoadingCategories] = useState(true)
+  const [tables, setTables] = useState<VenueTable[]>([])
+  const [shifts, setShifts] = useState<VenueShift[]>([])
+  const [usesShifts, setUsesShifts] = useState(true)
   const [tableRef, setTableRef] = useState('')
+  const [shiftName, setShiftName] = useState('')
   const [comment, setComment] = useState('')
   const [offline, setOffline] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
@@ -28,8 +44,23 @@ export default function NeueBewertung() {
 
   useEffect(() => {
     if (!profile) return
-    fetchCategories(profile.venue_id)
-      .then(setCategories)
+    Promise.all([
+      fetchCategories(profile.venue_id),
+      fetchTables(profile.venue_id),
+      fetchShifts(profile.venue_id),
+      fetchVenue(profile.venue_id)
+    ])
+      .then(([cats, tbls, shfts, venueData]) => {
+        setCategories(cats)
+        setTables(tbls)
+        setShifts(shfts)
+        const usesShiftsNow = venueData?.uses_shifts ?? true
+        setUsesShifts(usesShiftsNow)
+        if (usesShiftsNow) {
+          const current = currentShiftFor(shfts)
+          if (current) setShiftName(current.name)
+        }
+      })
       .catch((err) => setError(err instanceof Error ? err.message : String(err)))
       .finally(() => setLoadingCategories(false))
   }, [profile?.venue_id])
@@ -52,6 +83,7 @@ export default function NeueBewertung() {
         venue_id: profile.venue_id,
         created_by: session.user.id,
         table_ref: tableRef || undefined,
+        shift: usesShifts ? shiftName || undefined : undefined,
         comment: comment || undefined,
         scores: Object.values(scores)
       })
@@ -71,12 +103,27 @@ export default function NeueBewertung() {
       </header>
 
       <div className="flex items-center gap-2">
-        <input
-          value={tableRef}
-          onChange={(e) => setTableRef(e.target.value)}
-          placeholder={t(lang, 'neueBewertung.tablePlaceholder')}
-          className="w-28 rounded-lg border border-diabla-outline bg-transparent px-3 py-1.5 text-sm"
-        />
+        {tables.length > 0 ? (
+          <select
+            value={tableRef}
+            onChange={(e) => setTableRef(e.target.value)}
+            className="w-32 rounded-lg border border-diabla-outline bg-transparent px-2 py-1.5 text-sm"
+          >
+            <option value="">{t(lang, 'neueBewertung.tableSelectPlaceholder')}</option>
+            {tables.map((tbl) => (
+              <option key={tbl.id} value={tbl.name}>
+                {tbl.name}{tbl.area ? ` (${tbl.area})` : ''}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            value={tableRef}
+            onChange={(e) => setTableRef(e.target.value)}
+            placeholder={t(lang, 'neueBewertung.tablePlaceholder')}
+            className="w-28 rounded-lg border border-diabla-outline bg-transparent px-3 py-1.5 text-sm"
+          />
+        )}
         <span className="text-xs text-diabla-muted">
           {new Date().toLocaleTimeString(lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-PA' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
         </span>
@@ -88,6 +135,19 @@ export default function NeueBewertung() {
           {offline ? `📴 ${t(lang, 'neueBewertung.offline')}` : `📶 ${t(lang, 'neueBewertung.online')}`}
         </button>
       </div>
+
+      {usesShifts && shifts.length > 0 && (
+        <select
+          value={shiftName}
+          onChange={(e) => setShiftName(e.target.value)}
+          className="mt-2 w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-1.5 text-sm"
+        >
+          <option value="">{t(lang, 'neueBewertung.shiftSelectPlaceholder')}</option>
+          {shifts.map((s) => (
+            <option key={s.id} value={s.name}>{s.name}</option>
+          ))}
+        </select>
+      )}
 
       {offline && (
         <div className="mt-3 rounded-lg bg-diabla-outline/20 p-3 text-xs text-diabla-muted">

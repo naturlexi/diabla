@@ -92,6 +92,36 @@ export interface Venue {
   venue_type: string
   location: string | null
   invite_code: string | null
+  uses_shifts?: boolean
+}
+
+export interface VenueTable {
+  id: string
+  venue_id: string
+  name: string
+  area: string | null
+  seats: number | null
+  sort_order: number
+  is_active: boolean
+}
+
+export interface VenueShift {
+  id: string
+  venue_id: string
+  name: string
+  start_time: string // 'HH:MM:SS'
+  end_time: string
+  sort_order: number
+  is_active: boolean
+}
+
+export interface OpeningHour {
+  id: string
+  venue_id: string
+  weekday: number // 0=Sonntag .. 6=Samstag
+  is_closed: boolean
+  open_time: string | null
+  close_time: string | null
 }
 
 /** Kategorien der eigenen Venue. Für die Bewertungs-Erfassung nur aktive, fürs Admin-Panel alle. */
@@ -269,6 +299,12 @@ export async function fetchOwnProfile(userId: string): Promise<Profile | null> {
   return data
 }
 
+export async function fetchVenue(venueId: string): Promise<Venue | null> {
+  const { data, error } = await supabase.from('venues').select('*').eq('id', venueId).maybeSingle()
+  if (error) throw error
+  return data
+}
+
 export async function fetchVenueByInviteCode(code: string): Promise<Venue | null> {
   const { data, error } = await supabase
     .from('venues')
@@ -351,4 +387,84 @@ export async function fetchStaffDirectory(venueId: string): Promise<StaffDirecto
   const { data, error } = await supabase.rpc('staff_directory', { p_venue_id: venueId })
   if (error) throw error
   return (data ?? []) as StaffDirectoryEntry[]
+}
+
+// --- Admin: Tische & Bereiche ---
+
+export async function fetchTables(venueId: string, opts: { includeInactive?: boolean } = {}): Promise<VenueTable[]> {
+  let query = supabase.from('venue_tables').select('*').eq('venue_id', venueId).order('sort_order', { ascending: true })
+  if (!opts.includeInactive) query = query.eq('is_active', true)
+  const { data, error } = await query
+  if (error) throw error
+  return data ?? []
+}
+
+export async function createTable(input: { venue_id: string; name: string; area?: string; seats?: number; sort_order: number }) {
+  const { data, error } = await supabase.from('venue_tables').insert(input).select().single()
+  if (error) throw error
+  return data as VenueTable
+}
+
+export async function updateTable(id: string, patch: Partial<Pick<VenueTable, 'name' | 'area' | 'seats' | 'sort_order' | 'is_active'>>) {
+  const { error } = await supabase.from('venue_tables').update(patch).eq('id', id)
+  if (error) throw error
+}
+
+// --- Admin: Schichten ---
+
+export async function fetchShifts(venueId: string, opts: { includeInactive?: boolean } = {}): Promise<VenueShift[]> {
+  let query = supabase.from('venue_shifts').select('*').eq('venue_id', venueId).order('sort_order', { ascending: true })
+  if (!opts.includeInactive) query = query.eq('is_active', true)
+  const { data, error } = await query
+  if (error) throw error
+  return data ?? []
+}
+
+export async function createShift(input: { venue_id: string; name: string; start_time: string; end_time: string; sort_order: number }) {
+  const { data, error } = await supabase.from('venue_shifts').insert(input).select().single()
+  if (error) throw error
+  return data as VenueShift
+}
+
+export async function updateShift(id: string, patch: Partial<Pick<VenueShift, 'name' | 'start_time' | 'end_time' | 'sort_order' | 'is_active'>>) {
+  const { error } = await supabase.from('venue_shifts').update(patch).eq('id', id)
+  if (error) throw error
+}
+
+/** Ermittelt anhand der Uhrzeit, welche definierte Schicht gerade läuft (falls eine passt). */
+export function currentShiftFor(shifts: VenueShift[], now: Date = new Date()): VenueShift | null {
+  const nowMinutes = now.getHours() * 60 + now.getMinutes()
+  const toMinutes = (t: string) => {
+    const [h, m] = t.split(':').map(Number)
+    return h * 60 + m
+  }
+  for (const s of shifts) {
+    const start = toMinutes(s.start_time)
+    const end = toMinutes(s.end_time)
+    if (start <= end) {
+      if (nowMinutes >= start && nowMinutes < end) return s
+    } else {
+      // Schicht geht über Mitternacht (z. B. 18:00–02:00)
+      if (nowMinutes >= start || nowMinutes < end) return s
+    }
+  }
+  return null
+}
+
+export async function setVenueUsesShifts(venueId: string, usesShifts: boolean): Promise<void> {
+  const { error } = await supabase.from('venues').update({ uses_shifts: usesShifts }).eq('id', venueId)
+  if (error) throw error
+}
+
+// --- Admin: Öffnungszeiten ---
+
+export async function fetchOpeningHours(venueId: string): Promise<OpeningHour[]> {
+  const { data, error } = await supabase.from('venue_opening_hours').select('*').eq('venue_id', venueId).order('weekday', { ascending: true })
+  if (error) throw error
+  return data ?? []
+}
+
+export async function upsertOpeningHour(input: { venue_id: string; weekday: number; is_closed: boolean; open_time: string | null; close_time: string | null }) {
+  const { error } = await supabase.from('venue_opening_hours').upsert(input, { onConflict: 'venue_id,weekday' })
+  if (error) throw error
 }

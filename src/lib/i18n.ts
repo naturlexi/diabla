@@ -277,7 +277,46 @@ const dict = {
     es: 'Esta sección es solo para gerentes y propietarios.'
   },
   'categories.loadError': { de: 'Konnte nicht geladen werden', en: 'Could not be loaded', es: 'No se pudo cargar' },
-  'categories.actionError': { de: 'Aktion fehlgeschlagen', en: 'Action failed', es: 'La acción falló' }
+  'categories.actionError': { de: 'Aktion fehlgeschlagen', en: 'Action failed', es: 'La acción falló' },
+
+  'profil.tablesLink': { de: 'Tische & Bereiche verwalten', en: 'Manage tables & areas', es: 'Gestionar mesas y zonas' },
+  'profil.shiftsLink': { de: 'Schichten & Öffnungszeiten', en: 'Shifts & opening hours', es: 'Turnos y horarios' },
+
+  'tables.title': { de: 'Tische & Bereiche', en: 'Tables & areas', es: 'Mesas y zonas' },
+  'tables.add': { de: '+ Tisch', en: '+ Table', es: '+ Mesa' },
+  'tables.name': { de: 'Name (z. B. Bar 4)', en: 'Name (e.g. Bar 4)', es: 'Nombre (p. ej. Bar 4)' },
+  'tables.area': { de: 'Bereich (optional, z. B. Innen, Terrasse)', en: 'Area (optional, e.g. Indoor, Terrace)', es: 'Zona (opcional, p. ej. Interior, Terraza)' },
+  'tables.seats': { de: 'Sitzplätze (optional)', en: 'Seats (optional)', es: 'Asientos (opcional)' },
+  'tables.noneYet': {
+    de: 'Noch keine Tische angelegt. Solange keine Tische existieren, wird in „Neue Bewertung" ein freies Textfeld angezeigt.',
+    en: 'No tables yet. Until tables exist, "New rating" shows a free-text field instead.',
+    es: 'Aún no hay mesas. Mientras no existan mesas, "Nueva valoración" mostrará un campo de texto libre.'
+  },
+
+  'shifts.title': { de: 'Schichten & Öffnungszeiten', en: 'Shifts & opening hours', es: 'Turnos y horarios' },
+  'shifts.usesShifts': { de: 'Schichten verwenden', en: 'Use shifts', es: 'Usar turnos' },
+  'shifts.usesShiftsHint': {
+    de: 'Wenn aus, wird bei neuen Bewertungen keine Schicht abgefragt.',
+    en: 'If off, new ratings won’t ask for a shift.',
+    es: 'Si está desactivado, las nuevas valoraciones no pedirán un turno.'
+  },
+  'shifts.heading': { de: 'Schichten', en: 'Shifts', es: 'Turnos' },
+  'shifts.add': { de: '+ Schicht', en: '+ Shift', es: '+ Turno' },
+  'shifts.name': { de: 'Name (z. B. Frühschicht)', en: 'Name (e.g. Morning shift)', es: 'Nombre (p. ej. Turno mañana)' },
+  'shifts.start': { de: 'Beginn', en: 'Start', es: 'Inicio' },
+  'shifts.end': { de: 'Ende', en: 'End', es: 'Fin' },
+  'shifts.openingHeading': { de: 'Öffnungszeiten', en: 'Opening hours', es: 'Horarios de apertura' },
+  'shifts.closed': { de: 'Geschlossen', en: 'Closed', es: 'Cerrado' },
+  'shifts.weekday.0': { de: 'Sonntag', en: 'Sunday', es: 'Domingo' },
+  'shifts.weekday.1': { de: 'Montag', en: 'Monday', es: 'Lunes' },
+  'shifts.weekday.2': { de: 'Dienstag', en: 'Tuesday', es: 'Martes' },
+  'shifts.weekday.3': { de: 'Mittwoch', en: 'Wednesday', es: 'Miércoles' },
+  'shifts.weekday.4': { de: 'Donnerstag', en: 'Thursday', es: 'Jueves' },
+  'shifts.weekday.5': { de: 'Freitag', en: 'Friday', es: 'Viernes' },
+  'shifts.weekday.6': { de: 'Samstag', en: 'Saturday', es: 'Sábado' },
+
+  'neueBewertung.tableSelectPlaceholder': { de: 'Tisch wählen …', en: 'Choose table …', es: 'Elegir mesa …' },
+  'neueBewertung.shiftSelectPlaceholder': { de: 'Schicht wählen …', en: 'Choose shift …', es: 'Elegir turno …' }
 } as const
 
 export type TranslationKey = keyof typeof dict

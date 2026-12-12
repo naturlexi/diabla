@@ -91,6 +91,18 @@ export default function Profil() {
           >
             {t(lang, 'profil.categoriesLink')}
           </Link>
+          <Link
+            to="/admin/tische"
+            className="block w-full rounded-lg border border-diabla-gold/50 py-2.5 text-center text-sm font-semibold text-diabla-gold"
+          >
+            {t(lang, 'profil.tablesLink')}
+          </Link>
+          <Link
+            to="/admin/schichten"
+            className="block w-full rounded-lg border border-diabla-gold/50 py-2.5 text-center text-sm font-semibold text-diabla-gold"
+          >
+            {t(lang, 'profil.shiftsLink')}
+          </Link>
         </div>
       )}
 

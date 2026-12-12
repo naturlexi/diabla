@@ -127,6 +127,7 @@ const dict = {
   'nav.neueBewertung': { de: 'Neue Bewertung', en: 'New rating', es: 'Nueva valoración' },
   'nav.gaeste': { de: 'Gäste', en: 'Guests', es: 'Clientes' },
   'nav.hilfe': { de: 'Hilfe', en: 'Help', es: 'Ayuda' },
+  'nav.profil': { de: 'Profil', en: 'Profile', es: 'Perfil' },
 
   'neueBewertung.title': { de: 'Neue Bewertung', en: 'New rating', es: 'Nueva valoración' },
   'neueBewertung.cancel': { de: 'Abbrechen', en: 'Cancel', es: 'Cancelar' },

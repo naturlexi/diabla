@@ -383,7 +383,7 @@ const dict = {
     en: 'Rating could not be loaded',
     es: 'No se pudo cargar la valoración'
   },
-  'bewertungDetail.flagProblem': { de: '😈 Als Problemfall geflaggt', en: '😈 Flagged as problem case', es: '😈 Marcado como caso problemático' },
+  'bewertungDetail.flagProblem': { de: '😈 Herausfordernde Begegnung – zur Einordnung markiert', en: '😈 Challenging encounter – flagged for context', es: '😈 Encuentro difícil – marcado para contexto' },
   'bewertungDetail.flagSuper': { de: '😇 Als Traumgast geflaggt', en: '😇 Flagged as dream guest', es: '😇 Marcado como cliente soñado' },
   'bewertungDetail.flagStatus.offen': { de: 'offen', en: 'open', es: 'abierto' },
   'bewertungDetail.flagStatus.unauffaellig': { de: 'unauffällig eingestuft', en: 'marked as no action needed', es: 'marcado como sin incidencia' },

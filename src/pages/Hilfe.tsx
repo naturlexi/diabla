@@ -324,6 +324,25 @@ const SECTIONS: HelpSection[] = [
     }
   },
   {
+    id: 'coaching',
+    icon: '🌱',
+    title: { de: 'Problemfälle: Coaching statt Bestrafung', en: 'Problem cases: coaching, not punishment', es: 'Casos problemáticos: coaching, no castigo' },
+    body: {
+      de: [
+        'Wenn eine Bewertung als herausfordernde Begegnung markiert wird (Bewertungsdetail und Schichtübergabe), erscheint zusätzlich ein kurzer, konkreter Tipp, wie eine ähnliche Situation beim nächsten Mal gut gemeistert werden kann — statt nur "Problemfall" anzuzeigen.',
+        'Ziel ist, aus jeder schwierigen Begegnung etwas fürs Team mitzunehmen, nicht jemanden bloßzustellen. Der Tipp richtet sich nach der am stärksten betroffenen Kategorie der Bewertung.'
+      ],
+      en: [
+        'When a rating is flagged as a challenging encounter (rating detail and shift handover), a short, concrete tip appears for how to handle a similar situation well next time — instead of just showing "problem case".',
+        'The goal is for the team to take something useful from every difficult encounter, not to call anyone out. The tip is based on the rating\'s most strongly affected category.'
+      ],
+      es: [
+        'Cuando una valoración se marca como un encuentro difícil (detalle de la valoración y relevo de turno), aparece además un consejo breve y concreto sobre cómo manejar bien una situación similar la próxima vez — en vez de solo mostrar "caso problemático".',
+        'El objetivo es que el equipo aprenda algo útil de cada encuentro difícil, no señalar a nadie. El consejo se basa en la categoría más afectada de la valoración.'
+      ]
+    }
+  },
+  {
     id: 'bezeichnungen',
     icon: '🏷️',
     title: { de: 'Eigene Bezeichnungen (branchenneutral)', en: 'Custom wording (industry-neutral)', es: 'Terminología propia (neutral por sector)' },

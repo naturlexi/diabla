@@ -587,6 +587,7 @@ export async function updateRatingFlagStatus(flagId: string, status: RatingFlagS
 export interface RatingSummaryScore {
   polarity: Polarity
   magnitude: number
+  category_key: string
   label_de: string
   label_en: string
   label_es: string
@@ -638,6 +639,7 @@ export async function fetchRatingsSince(venueId: string, sinceISO: string): Prom
         return {
           polarity: s.polarity,
           magnitude: s.magnitude,
+          category_key: cat?.key ?? '',
           label_de: cat?.label_de ?? '?',
           label_en: cat?.label_en ?? '?',
           label_es: cat?.label_es ?? '?'
@@ -1053,6 +1055,7 @@ export async function fetchRatingsForGuest(guestId: string): Promise<RatingSumma
         return {
           polarity: s.polarity,
           magnitude: s.magnitude,
+          category_key: cat?.key ?? '',
           label_de: cat?.label_de ?? '?',
           label_en: cat?.label_en ?? '?',
           label_es: cat?.label_es ?? '?'

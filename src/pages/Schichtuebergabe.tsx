@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { coachingTipForScores } from '../lib/coaching'
 import { normalizeLang, t, terminology } from '../lib/i18n'
 import {
   computeRatingFlag,
@@ -72,7 +73,8 @@ export default function Schichtuebergabe() {
 
   const highlights = flagged.slice(0, 6).map(({ rating, flag }) => ({
     icon: flag === 'problem' ? '😈' : '😇',
-    text: `${rating.table_ref ?? '—'} — ${topFlagCategoryLabel(rating.scores, flag, lang) ?? ''}`
+    text: `${rating.table_ref ?? '—'} — ${topFlagCategoryLabel(rating.scores, flag, lang) ?? ''}`,
+    tip: flag === 'problem' ? coachingTipForScores(rating.scores, lang) : null
   }))
 
   return (
@@ -112,9 +114,12 @@ export default function Schichtuebergabe() {
           ) : (
             <ul className="mt-2 space-y-2">
               {highlights.map((h, i) => (
-                <li key={i} className="flex items-center gap-2 rounded-xl border border-diabla-outline/40 p-3 text-sm">
-                  <span>{h.icon}</span>
-                  <span>{h.text}</span>
+                <li key={i} className="rounded-xl border border-diabla-outline/40 p-3 text-sm">
+                  <div className="flex items-center gap-2">
+                    <span>{h.icon}</span>
+                    <span>{h.text}</span>
+                  </div>
+                  {h.tip && <p className="mt-1.5 pl-6 text-xs text-diabla-muted">{h.tip}</p>}
                 </li>
               ))}
             </ul>

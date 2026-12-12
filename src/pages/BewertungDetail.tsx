@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Diablito from '../components/icons/Diablito'
 import Engelchen from '../components/icons/Engelchen'
+import { coachingTipForScores } from '../lib/coaching'
 import {
   DEFAULT_TERMINOLOGY,
   fetchRatingDetail,
@@ -141,6 +142,11 @@ export default function BewertungDetail() {
                 <span>{t(lang, detail.flag.reason === 'problem' ? 'bewertungDetail.flagProblem' : 'bewertungDetail.flagSuper')}</span>
                 <span className="text-xs text-diabla-muted">{flagStatusLabel(detail.flag.status, lang)}</span>
               </div>
+              {detail.flag.reason === 'problem' && (
+                <p className="mt-2 border-t border-diabla-red/20 pt-2 text-xs text-diabla-muted">
+                  {coachingTipForScores(detail.scores, lang)}
+                </p>
+              )}
               {isAdmin && detail.flag.status === 'offen' && (
                 <div className="mt-2 flex gap-2">
                   <button

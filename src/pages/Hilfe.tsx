@@ -124,19 +124,38 @@ const SECTIONS: HelpSection[] = [
     title: { de: 'Problemgast-/Traumgast-Kriterien', en: 'Problem-guest / dream-guest criteria', es: 'Criterios de cliente problemático / soñado' },
     body: {
       de: [
-        'Unter Profil → „Schichten & Öffnungszeiten" stellt ihr ein, ab welcher Stufe (1–5) und in wie vielen Kategorien eine Bewertung automatisch als Problem- bzw. Traumgast zählt.',
+        'Unter Admin → „Problemgast-/Traumgast-Kriterien" stellt ihr ein, ab welcher Stufe (1–5) und in wie vielen Kategorien eine Bewertung automatisch als Problem- bzw. Traumgast zählt.',
         'Beispiel: „Problemgast ab Stufe 4 in mindestens 1 Kategorie" bedeutet: Sobald irgendeine Kategorie mit Teufel-4 oder Teufel-5 bewertet wurde, gilt die Bewertung als Problemfall. Höhere Mindestanzahl = strengeres Kriterium (erst bei mehreren schlechten Kategorien gleichzeitig).',
         'Diese Einstellung wirkt überall, wo Flags berechnet werden: Schichtübergabe und Gästeprofil-Statistik.'
       ],
       en: [
-        'Under Profile → "Shifts & opening hours" you set from which level (1–5) and in how many categories a rating automatically counts as a problem or dream guest.',
+        'Under Admin → "Problem-guest / dream-guest criteria" you set from which level (1–5) and in how many categories a rating automatically counts as a problem or dream guest.',
         'Example: "Problem guest from level 4 in at least 1 category" means: as soon as any category gets a devil-4 or devil-5, the rating counts as a problem case. A higher minimum count = a stricter rule (only triggers with several bad categories at once).',
         'This setting affects every place flags get calculated: shift handover and the guest-profile statistics.'
       ],
       es: [
-        'En Perfil → "Turnos y horarios" configuras a partir de qué nivel (1–5) y en cuántas categorías una valoración cuenta automáticamente como cliente problemático o soñado.',
+        'En Admin → "Criterios de cliente problemático / soñado" configuras a partir de qué nivel (1–5) y en cuántas categorías una valoración cuenta automáticamente como cliente problemático o soñado.',
         'Ejemplo: "Cliente problemático desde nivel 4 en al menos 1 categoría" significa: en cuanto cualquier categoría reciba un diablo-4 o diablo-5, la valoración cuenta como caso problemático. Un número mínimo más alto = un criterio más estricto (solo se activa con varias categorías malas a la vez).',
         'Este ajuste afecta a todos los lugares donde se calculan las marcas: relevo de turno y estadísticas del perfil de cliente.'
+      ]
+    }
+  },
+  {
+    id: 'admin',
+    icon: '🗂️',
+    title: { de: 'Admin-Übersicht', en: 'Admin overview', es: 'Resumen de administración' },
+    body: {
+      de: [
+        'Manager/Inhaber erreichen den Admin-Bereich über Profil → „Admin öffnen". Dort sind alle Einstellungen nach Funktionsbereich in Kacheln gruppiert: Team & Zugang, Bewertungssystem, Betrieb und Bezeichnungen.',
+        'Jede Kachel führt direkt zur passenden Unterseite — Details dazu in den jeweils eigenen Abschnitten dieses Handbuchs.'
+      ],
+      en: [
+        'Managers/owners reach the admin area via Profile → "Open admin". There, every setting is grouped by function into tiles: Team & access, Rating system, Operations and Wording.',
+        'Each tile leads straight to the matching sub-page — details in that topic’s own section of this manual.'
+      ],
+      es: [
+        'Los gerentes/propietarios acceden al área de administración desde Perfil → "Abrir administración". Allí todos los ajustes están agrupados por función en tarjetas: Equipo y acceso, Sistema de valoración, Operativa y Terminología.',
+        'Cada tarjeta lleva directamente a la subpágina correspondiente — más detalles en la sección propia de cada tema en este manual.'
       ]
     }
   },
@@ -184,17 +203,17 @@ const SECTIONS: HelpSection[] = [
     title: { de: 'Eigene Bezeichnungen (branchenneutral)', en: 'Custom wording (industry-neutral)', es: 'Terminología propia (neutral por sector)' },
     body: {
       de: [
-        'Die Wörter „Tisch" und „Schicht" sind nur Standard-Voreinstellungen für ein Restaurant — oben in „Tische & Bereiche" bzw. „Schichten & Öffnungszeiten" lässt sich das in einem kleinen Feld „Eigene Bezeichnung" pro Sprache umbenennen, mit Einzahl und Mehrzahl getrennt.',
+        'Die Wörter „Tisch" und „Schicht" sind nur Standard-Voreinstellungen für ein Restaurant — unter Admin → „Bezeichnungen" lässt sich das pro Sprache umbenennen, mit Einzahl und Mehrzahl getrennt.',
         'Ein Hotel nennt es vielleicht „Zimmer"/„Zimmer", ein Beautysalon „Kabine"/„Kabinen", ein Club „Loge"/„Logen". Die Änderung wirkt sofort überall dort, wo das Wort in der Oberfläche auftaucht — Dropdown-Platzhalter, Admin-Titel, Schichtübergabe-Texte usw.',
         'Das Feature „Schichtübergabe" selbst behält seinen Namen (der Begriff „Schicht" ist über alle Hospitality-Branchen hinweg gebräuchlich), nur die konkrete Bezeichnung des Zeitfensters folgt eurer Wahl.'
       ],
       en: [
-        'The words "table" and "shift" are just restaurant-flavored defaults — up in "Tables & areas" resp. "Shifts & opening hours" there is a small "Custom wording" field per language to rename them, with singular and plural kept separate.',
+        'The words "table" and "shift" are just restaurant-flavored defaults — under Admin → "Wording" you can rename them per language, with singular and plural kept separate.',
         'A hotel might call it "room"/"rooms", a spa "cabin"/"cabins", a club "booth"/"booths". The change applies immediately everywhere that word appears in the interface — dropdown placeholders, admin titles, shift-handover texts, etc.',
         'The "shift handover" feature itself keeps its name (the word "shift" is common across hospitality anyway) — only the concrete name for the time window follows your choice.'
       ],
       es: [
-        'Las palabras "mesa" y "turno" son solo valores por defecto con sabor a restaurante — arriba en "Mesas y zonas" o "Turnos y horarios" hay un pequeño campo "Terminología propia" por idioma para renombrarlas, con singular y plural por separado.',
+        'Las palabras "mesa" y "turno" son solo valores por defecto con sabor a restaurante — en Admin → "Terminología" puedes renombrarlas por idioma, con singular y plural por separado.',
         'Un hotel podría llamarlo "habitación"/"habitaciones", un spa "cabina"/"cabinas", un club "reservado"/"reservados". El cambio se aplica de inmediato en todos los lugares de la interfaz donde aparece esa palabra — marcadores de menús desplegables, títulos de administración, textos del relevo de turno, etc.',
         'La función "relevo de turno" conserva su nombre (la palabra "turno" es común en toda la hostelería) — solo el nombre concreto de la franja horaria sigue vuestra elección.'
       ]
@@ -207,15 +226,15 @@ const SECTIONS: HelpSection[] = [
     body: {
       de: [
         'Optional: benannte Tische/Plätze anlegen (z. B. „Bar 4", „Zimmer 12"), mit optionalem Bereich und Sitzplatzzahl. Sobald mindestens einer existiert, wird in „Neue Bewertung" automatisch ein Dropdown daraus — vorher bleibt es ein freies Textfeld.',
-        'Ganz oben auf dieser Seite lässt sich außerdem festlegen, wie euer Team „Tisch" nennt — siehe Abschnitt „Eigene Bezeichnungen".'
+        'Wie euer Team „Tisch" nennt, legt ihr an anderer Stelle fest — siehe Abschnitt „Eigene Bezeichnungen" bzw. Admin → „Bezeichnungen".'
       ],
       en: [
         'Optional: create named tables/spots (e.g. "Bar 4", "Room 12"), with an optional area and seat count. As soon as at least one exists, "New rating" automatically shows a dropdown instead of the free-text field.',
-        'At the top of this page you can also set what your team calls a "table" — see the "Custom wording" section.'
+        'What your team calls a "table" is set elsewhere — see the "Custom wording" section, or Admin → "Wording".'
       ],
       es: [
         'Opcional: crea mesas/puestos con nombre (p. ej. "Barra 4", "Habitación 12"), con zona y número de asientos opcionales. En cuanto exista al menos una, "Nueva valoración" muestra automáticamente un menú desplegable en lugar del campo de texto libre.',
-        'En la parte superior de esta página también puedes definir cómo llama tu equipo a una "mesa" — ver la sección "Terminología propia".'
+        'Cómo llama tu equipo a una "mesa" se define en otro lugar — ver la sección "Terminología propia", o Admin → "Terminología".'
       ]
     }
   },
@@ -228,19 +247,19 @@ const SECTIONS: HelpSection[] = [
         'Schalter „Schichten verwenden": ganz aus, wenn euer Betrieb keine Schichten braucht — dann entfällt die Schichtabfrage bei „Neue Bewertung" komplett.',
         'Schichten mit Name + Zeitfenster anlegen (auch über Mitternacht hinweg möglich, z. B. 18:00–02:00). Die aktuell laufende Schicht wird automatisch vorausgewählt.',
         'Öffnungszeiten pro Wochentag, inkl. „geschlossen"-Schalter.',
-        'Ganz oben auf dieser Seite lässt sich außerdem festlegen, wie euer Team „Schicht" nennt — siehe Abschnitt „Eigene Bezeichnungen".'
+        'Wie euer Team „Schicht" nennt, legt ihr an anderer Stelle fest — siehe Abschnitt „Eigene Bezeichnungen" bzw. Admin → „Bezeichnungen".'
       ],
       en: [
         '"Use shifts" toggle: switch off entirely if your venue doesn’t need shifts — the shift question then disappears from "New rating" completely.',
         'Create shifts with a name + time window (can span midnight, e.g. 18:00–02:00). The currently running shift is auto-selected.',
         'Opening hours per weekday, including a "closed" toggle.',
-        'At the top of this page you can also set what your team calls a "shift" — see the "Custom wording" section.'
+        'What your team calls a "shift" is set elsewhere — see the "Custom wording" section, or Admin → "Wording".'
       ],
       es: [
         'Interruptor "usar turnos": desactívalo por completo si tu local no necesita turnos — entonces la pregunta de turno desaparece de "Nueva valoración".',
         'Crea turnos con nombre + franja horaria (puede cruzar la medianoche, p. ej. 18:00–02:00). El turno en curso se preselecciona automáticamente.',
         'Horarios de apertura por día de la semana, incluido un interruptor de "cerrado".',
-        'En la parte superior de esta página también puedes definir cómo llama tu equipo a un "turno" — ver la sección "Terminología propia".'
+        'Cómo llama tu equipo a un "turno" se define en otro lugar — ver la sección "Terminología propia", o Admin → "Terminología".'
       ]
     }
   },

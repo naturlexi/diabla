@@ -518,7 +518,33 @@ const dict = {
   'bezeichnung.plural': { de: 'Mehrzahl', en: 'Plural', es: 'Plural' },
   'bezeichnung.save': { de: 'Bezeichnung speichern', en: 'Save wording', es: 'Guardar terminología' },
   'bezeichnung.saving': { de: 'Speichert …', en: 'Saving …', es: 'Guardando …' },
-  'bezeichnung.saved': { de: 'Gespeichert ✓', en: 'Saved ✓', es: 'Guardado ✓' }
+  'bezeichnung.saved': { de: 'Gespeichert ✓', en: 'Saved ✓', es: 'Guardado ✓' },
+
+  // --- Admin-Übersicht: Kachel-Dashboard, nach Funktionsbereich gruppiert ---
+  'adminHome.title': { de: 'Admin', en: 'Admin', es: 'Admin' },
+  'adminHome.openLink': { de: 'Admin öffnen', en: 'Open admin', es: 'Abrir administración' },
+  'adminHome.openLinkHint': { de: 'Team, Bewertungssystem, Betrieb & Bezeichnungen', en: 'Team, rating system, operations & wording', es: 'Equipo, sistema de valoración, operativa y terminología' },
+  'adminHome.groupTeam': { de: 'Team & Zugang', en: 'Team & access', es: 'Equipo y acceso' },
+  'adminHome.groupBewertung': { de: 'Bewertungssystem', en: 'Rating system', es: 'Sistema de valoración' },
+  'adminHome.groupBetrieb': { de: 'Betrieb', en: 'Operations', es: 'Operativa' },
+  'adminHome.groupBezeichnungen': { de: 'Bezeichnungen', en: 'Wording', es: 'Terminología' },
+  'adminHome.tileMitarbeiterDesc': { de: 'Rollen, PINs, Einladungscode', en: 'Roles, PINs, invite code', es: 'Roles, PIN, código de invitación' },
+  'adminHome.tileKategorienDesc': { de: 'Bewertungs-Kategorien & Tags', en: 'Rating categories & tags', es: 'Categorías y etiquetas de valoración' },
+  'adminHome.tileKriterienDesc': { de: 'Ab wann Problem-/Traumgast', en: 'When a guest counts as problem/dream', es: 'Cuándo cuenta como problemático/soñado' },
+  'adminHome.tileTischeDesc': { de: 'Benannte Plätze fürs Dropdown', en: 'Named spots for the dropdown', es: 'Puestos con nombre para el menú' },
+  'adminHome.tileSchichtenDesc': { de: 'Zeitfenster & Öffnungszeiten', en: 'Time windows & opening hours', es: 'Franjas horarias y horarios' },
+  'adminHome.tileBezeichnungenDesc': { de: 'Tisch/Schicht individuell benennen', en: 'Rename table/shift to fit your venue', es: 'Renombrar mesa/turno a tu gusto' },
+
+  'adminKriterien.title': { de: 'Problemgast-/Traumgast-Kriterien', en: 'Problem-guest / dream-guest criteria', es: 'Criterios de cliente problemático / soñado' },
+
+  'adminBezeichnungen.title': { de: 'Bezeichnungen', en: 'Custom wording', es: 'Terminología propia' },
+  'adminBezeichnungen.hint': {
+    de: 'Legt fest, wie euer Team die Standard-Begriffe „Tisch" und „Schicht" nennt. Wirkt sich sofort auf die ganze App aus — egal ob Restaurant, Hotel oder Club.',
+    en: 'Sets what your team calls the default terms "table" and "shift". Applies immediately across the whole app — whether you run a restaurant, hotel or club.',
+    es: 'Define cómo llama tu equipo a los términos estándar "mesa" y "turno". Se aplica de inmediato en toda la app, ya sea un restaurante, un hotel o un club.'
+  },
+  'adminBezeichnungen.tableHeading': { de: 'Statt „Tisch"', en: 'Instead of "table"', es: 'En vez de "mesa"' },
+  'adminBezeichnungen.shiftHeading': { de: 'Statt „Schicht"', en: 'Instead of "shift"', es: 'En vez de "turno"' }
 } as const
 
 export type TranslationKey = keyof typeof dict

@@ -3,23 +3,18 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import {
   createShift,
-  DEFAULT_SCORING_CONFIG,
   DEFAULT_TERMINOLOGY,
   fetchOpeningHours,
   fetchShifts,
   fetchVenue,
   setVenueUsesShifts,
-  updateScoringConfig,
   updateShift,
-  updateTerminology,
   upsertOpeningHour,
   type OpeningHour,
-  type ScoringConfig,
   type TerminologyConfig,
   type VenueShift
 } from '../lib/supabase'
-import { normalizeLang, t, terminology, type Lang } from '../lib/i18n'
-import TermEditorRow from '../components/TermEditorRow'
+import { normalizeLang, t, terminology } from '../lib/i18n'
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0] // Montag zuerst
 
@@ -36,12 +31,7 @@ export default function AdminSchichten() {
   const [shifts, setShifts] = useState<VenueShift[]>([])
   const [hours, setHours] = useState<Record<number, OpeningHour | undefined>>({})
   const [usesShifts, setUsesShifts] = useState(true)
-  const [scoring, setScoring] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG)
-  const [savingScoring, setSavingScoring] = useState(false)
-  const [scoringSaved, setScoringSaved] = useState(false)
   const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
-  const [savingTc, setSavingTc] = useState(false)
-  const [tcSaved, setTcSaved] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [busyKey, setBusyKey] = useState<string | null>(null)
@@ -67,7 +57,6 @@ export default function AdminSchichten() {
         setHours(byWeekday)
         if (venueData) {
           setUsesShifts(venueData.uses_shifts ?? true)
-          setScoring(venueData.scoring_config ?? DEFAULT_SCORING_CONFIG)
           setTc(venueData.terminology ?? DEFAULT_TERMINOLOGY)
         }
       })
@@ -87,36 +76,6 @@ export default function AdminSchichten() {
         <p className="mt-4 text-sm text-diabla-muted">{t(lang, 'categories.noAccess')}</p>
       </div>
     )
-  }
-
-  const handleSaveTc = async () => {
-    if (!profile) return
-    setSavingTc(true)
-    setTcSaved(false)
-    setError(null)
-    try {
-      await updateTerminology(profile.venue_id, tc)
-      setTcSaved(true)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t(lang, 'categories.actionError'))
-    } finally {
-      setSavingTc(false)
-    }
-  }
-
-  const handleSaveScoring = async () => {
-    if (!profile) return
-    setSavingScoring(true)
-    setScoringSaved(false)
-    setError(null)
-    try {
-      await updateScoringConfig(profile.venue_id, scoring)
-      setScoringSaved(true)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t(lang, 'categories.actionError'))
-    } finally {
-      setSavingScoring(false)
-    }
   }
 
   const handleToggleUsesShifts = async () => {
@@ -198,45 +157,9 @@ export default function AdminSchichten() {
         <h1 className="text-lg font-semibold">{terminology.shiftsTitle(lang, tc)}</h1>
         <div className="flex items-center gap-2">
           <Link to="/hilfe#schichten" aria-label={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2 py-0.5 text-sm">❔</Link>
-          <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'common.back')}</Link>
+          <Link to="/admin" className="text-sm text-diabla-muted">{t(lang, 'common.back')}</Link>
         </div>
       </header>
-
-      <div className="rounded-xl border border-diabla-outline/40 p-3">
-        <div className="text-sm font-medium">{t(lang, 'bezeichnung.heading')}</div>
-        <p className="mt-1 text-xs text-diabla-muted">{t(lang, 'bezeichnung.hintShift')}</p>
-        <div className="mt-2 flex items-center gap-2 text-xs text-diabla-muted">
-          <span className="w-16 shrink-0" />
-          <span className="w-1/2">{t(lang, 'bezeichnung.singular')}</span>
-          <span className="w-1/2">{t(lang, 'bezeichnung.plural')}</span>
-        </div>
-        <div className="mt-1 space-y-1.5">
-          {(['de', 'en', 'es'] as Lang[]).map((l) => (
-            <TermEditorRow
-              key={l}
-              lang={l}
-              singular={tc.shift_singular[l]}
-              plural={tc.shift_plural[l]}
-              onChange={(patch) => {
-                setTc((prev) => ({
-                  ...prev,
-                  shift_singular: patch.singular !== undefined ? { ...prev.shift_singular, [l]: patch.singular } : prev.shift_singular,
-                  shift_plural: patch.plural !== undefined ? { ...prev.shift_plural, [l]: patch.plural } : prev.shift_plural
-                }))
-                setTcSaved(false)
-              }}
-            />
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={handleSaveTc}
-          disabled={savingTc}
-          className="mt-2 w-full rounded-lg bg-diabla-gold py-2 text-sm font-semibold text-diabla-bg disabled:opacity-50"
-        >
-          {savingTc ? t(lang, 'bezeichnung.saving') : tcSaved ? t(lang, 'bezeichnung.saved') : t(lang, 'bezeichnung.save')}
-        </button>
-      </div>
 
       {error && <p className="mt-2 text-sm text-diabla-red">{error}</p>}
       {loading && <p className="mt-4 text-sm text-diabla-muted">{t(lang, 'common.loading')}</p>}
@@ -357,71 +280,6 @@ export default function AdminSchichten() {
           )
         })}
       </ul>
-
-      <h2 className="mt-6 flex items-center gap-2 text-sm font-semibold text-diabla-muted">
-        {t(lang, 'scoring.heading')}
-        <Link to="/hilfe#kriterien" aria-label={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-1.5 text-xs font-normal">❔</Link>
-      </h2>
-      <p className="mt-1 text-xs text-diabla-muted">{t(lang, 'scoring.hint')}</p>
-
-      <div className="mt-3 space-y-3 rounded-xl border border-diabla-red/40 bg-diabla-red/5 p-4">
-        <div className="text-sm font-medium">{t(lang, 'scoring.problemHeading')}</div>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-diabla-muted">{t(lang, 'scoring.magnitudeLabel')}</span>
-          <select
-            value={scoring.problem_magnitude}
-            onChange={(e) => { setScoring((s) => ({ ...s, problem_magnitude: Number(e.target.value) as 1 | 2 | 3 | 4 | 5 })); setScoringSaved(false) }}
-            className="rounded-lg border border-diabla-outline bg-transparent px-2 py-1"
-          >
-            {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-        </div>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-diabla-muted">{t(lang, 'scoring.minCategoriesLabel')}</span>
-          <input
-            type="number"
-            min={1}
-            max={10}
-            value={scoring.problem_min_categories}
-            onChange={(e) => { setScoring((s) => ({ ...s, problem_min_categories: Math.max(1, Number(e.target.value)) })); setScoringSaved(false) }}
-            className="w-16 rounded-lg border border-diabla-outline bg-transparent px-2 py-1"
-          />
-        </div>
-      </div>
-
-      <div className="mt-3 space-y-3 rounded-xl border border-diabla-gold/40 bg-diabla-gold/5 p-4">
-        <div className="text-sm font-medium">{t(lang, 'scoring.superHeading')}</div>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-diabla-muted">{t(lang, 'scoring.magnitudeLabel')}</span>
-          <select
-            value={scoring.super_magnitude}
-            onChange={(e) => { setScoring((s) => ({ ...s, super_magnitude: Number(e.target.value) as 1 | 2 | 3 | 4 | 5 })); setScoringSaved(false) }}
-            className="rounded-lg border border-diabla-outline bg-transparent px-2 py-1"
-          >
-            {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-        </div>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-diabla-muted">{t(lang, 'scoring.minCategoriesLabel')}</span>
-          <input
-            type="number"
-            min={1}
-            max={10}
-            value={scoring.super_min_categories}
-            onChange={(e) => { setScoring((s) => ({ ...s, super_min_categories: Math.max(1, Number(e.target.value)) })); setScoringSaved(false) }}
-            className="w-16 rounded-lg border border-diabla-outline bg-transparent px-2 py-1"
-          />
-        </div>
-      </div>
-
-      <button
-        type="button"
-        onClick={handleSaveScoring}
-        disabled={savingScoring}
-        className="mt-3 w-full rounded-lg bg-diabla-gold py-2.5 text-sm font-semibold text-diabla-bg disabled:opacity-50"
-      >
-        {savingScoring ? t(lang, 'scoring.saving') : scoringSaved ? t(lang, 'scoring.saved') : t(lang, 'scoring.save')}
-      </button>
     </div>
   )
 }

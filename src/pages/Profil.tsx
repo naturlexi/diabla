@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { DEFAULT_TERMINOLOGY, fetchVenue, signOut, updateOwnLanguage, type TerminologyConfig } from '../lib/supabase'
-import { LANGUAGE_NAMES, SUPPORTED_LANGS, normalizeLang, roleLabel, t, terminology, type Lang } from '../lib/i18n'
+import { signOut, updateOwnLanguage } from '../lib/supabase'
+import { LANGUAGE_NAMES, SUPPORTED_LANGS, normalizeLang, roleLabel, t, type Lang } from '../lib/i18n'
 
 export default function Profil() {
   const { profile, session, refreshProfile } = useAuth()
@@ -10,13 +10,7 @@ export default function Profil() {
   const [busy, setBusy] = useState(false)
   const [savingLang, setSavingLang] = useState(false)
   const [savedHint, setSavedHint] = useState(false)
-  const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const lang = normalizeLang(profile?.language)
-
-  useEffect(() => {
-    if (!profile) return
-    fetchVenue(profile.venue_id).then((v) => setTc(v?.terminology ?? DEFAULT_TERMINOLOGY)).catch(() => {})
-  }, [profile?.venue_id])
 
   const handleSignOut = async () => {
     setBusy(true)
@@ -87,32 +81,16 @@ export default function Profil() {
       </div>
 
       {(profile?.role === 'manager' || profile?.role === 'inhaber') && (
-        <div className="mt-6 space-y-2">
-          <Link
-            to="/admin/mitarbeiter"
-            className="block w-full rounded-lg border border-diabla-gold/50 py-2.5 text-center text-sm font-semibold text-diabla-gold"
-          >
-            {t(lang, 'profil.adminLink')}
-          </Link>
-          <Link
-            to="/admin/kategorien"
-            className="block w-full rounded-lg border border-diabla-gold/50 py-2.5 text-center text-sm font-semibold text-diabla-gold"
-          >
-            {t(lang, 'profil.categoriesLink')}
-          </Link>
-          <Link
-            to="/admin/tische"
-            className="block w-full rounded-lg border border-diabla-gold/50 py-2.5 text-center text-sm font-semibold text-diabla-gold"
-          >
-            {terminology.tablesLink(lang, tc)}
-          </Link>
-          <Link
-            to="/admin/schichten"
-            className="block w-full rounded-lg border border-diabla-gold/50 py-2.5 text-center text-sm font-semibold text-diabla-gold"
-          >
-            {terminology.shiftsTitle(lang, tc)}
-          </Link>
-        </div>
+        <Link
+          to="/admin"
+          className="mt-6 flex items-center justify-between rounded-xl border border-diabla-gold/50 bg-diabla-gold/5 p-4"
+        >
+          <div>
+            <div className="text-sm font-semibold text-diabla-gold">{t(lang, 'adminHome.openLink')}</div>
+            <div className="mt-0.5 text-xs text-diabla-muted">{t(lang, 'adminHome.openLinkHint')}</div>
+          </div>
+          <span className="text-diabla-gold">→</span>
+        </Link>
       )}
 
       <button

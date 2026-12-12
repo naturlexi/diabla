@@ -6,10 +6,13 @@ import Register from './pages/Register'
 import PinLogin from './pages/PinLogin'
 import Onboarding from './pages/Onboarding'
 import Profil from './pages/Profil'
+import AdminHome from './pages/AdminHome'
 import AdminMitarbeiter from './pages/AdminMitarbeiter'
 import AdminKategorien from './pages/AdminKategorien'
+import AdminKriterien from './pages/AdminKriterien'
 import AdminTische from './pages/AdminTische'
 import AdminSchichten from './pages/AdminSchichten'
+import AdminBezeichnungen from './pages/AdminBezeichnungen'
 import Gaeste from './pages/Gaeste'
 import GastProfil from './pages/GastProfil'
 import Hilfe from './pages/Hilfe'
@@ -38,10 +41,13 @@ export default function App() {
             <Route path="/onboarding" element={<Onboarding />} />
 
             <Route path="/profil" element={<RequireAuth><Profil /></RequireAuth>} />
+            <Route path="/admin" element={<RequireAuth><AdminHome /></RequireAuth>} />
             <Route path="/admin/mitarbeiter" element={<RequireAuth><AdminMitarbeiter /></RequireAuth>} />
             <Route path="/admin/kategorien" element={<RequireAuth><AdminKategorien /></RequireAuth>} />
+            <Route path="/admin/kriterien" element={<RequireAuth><AdminKriterien /></RequireAuth>} />
             <Route path="/admin/tische" element={<RequireAuth><AdminTische /></RequireAuth>} />
             <Route path="/admin/schichten" element={<RequireAuth><AdminSchichten /></RequireAuth>} />
+            <Route path="/admin/bezeichnungen" element={<RequireAuth><AdminBezeichnungen /></RequireAuth>} />
             <Route path="/gaeste" element={<RequireAuth><Gaeste /></RequireAuth>} />
             <Route path="/gast/:id" element={<RequireAuth><GastProfil /></RequireAuth>} />
             <Route path="/hilfe" element={<RequireAuth><Hilfe /></RequireAuth>} />

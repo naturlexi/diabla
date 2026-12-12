@@ -58,9 +58,9 @@ export default function Verlauf() {
 
   return (
     <div className="mx-auto max-w-md p-5">
-      <header className="flex items-center justify-between py-3">
+      <header className="py-3">
         <h1 className="text-lg font-semibold">{t(lang, 'nav.verlauf')}</h1>
-        <div className="flex items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           <Link to="/profil" aria-label={t(lang, 'nav.profil')} title={t(lang, 'nav.profil')} className="rounded-full border border-diabla-outline px-2.5 py-1">
             👤
           </Link>

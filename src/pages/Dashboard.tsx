@@ -78,13 +78,15 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-md p-5">
-      <header className="flex items-center justify-between py-3">
-        <h1 className="text-lg font-semibold">Dashboard</h1>
-        <div className="flex items-center gap-2">
+      <header className="py-3">
+        <div className="flex items-center justify-between">
+          <h1 className="text-lg font-semibold">Dashboard</h1>
+          <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'nav.verlauf')}</Link>
+        </div>
+        <div className="mt-2 flex items-center gap-2">
           <Link to="/leaderboard" aria-label={t(lang, 'leaderboard.title')} title={t(lang, 'leaderboard.title')} className="rounded-full border border-diabla-outline px-2.5 py-1">
             🏆
           </Link>
-          <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'nav.verlauf')}</Link>
         </div>
       </header>
 

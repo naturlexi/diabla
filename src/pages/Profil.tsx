@@ -34,11 +34,13 @@ export default function Profil() {
 
   return (
     <div className="mx-auto max-w-md p-5">
-      <header className="flex items-center justify-between py-3">
-        <h1 className="text-lg font-semibold">{t(lang, 'profil.title')}</h1>
-        <div className="flex items-center gap-2">
-          <Link to="/hilfe" aria-label={t(lang, 'nav.hilfe')} title={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2 py-0.5 text-sm">❔</Link>
+      <header className="py-3">
+        <div className="flex items-center justify-between">
+          <h1 className="text-lg font-semibold">{t(lang, 'profil.title')}</h1>
           <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'profil.back')}</Link>
+        </div>
+        <div className="mt-2 flex items-center gap-2">
+          <Link to="/hilfe" aria-label={t(lang, 'nav.hilfe')} title={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2 py-0.5 text-sm">❔</Link>
         </div>
       </header>
 

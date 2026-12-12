@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { signOut, updateOwnLanguage } from '../lib/supabase'
-import { LANGUAGE_NAMES, SUPPORTED_LANGS, normalizeLang, roleLabel, t, type Lang } from '../lib/i18n'
+import { DEFAULT_TERMINOLOGY, fetchVenue, signOut, updateOwnLanguage, type TerminologyConfig } from '../lib/supabase'
+import { LANGUAGE_NAMES, SUPPORTED_LANGS, normalizeLang, roleLabel, t, terminology, type Lang } from '../lib/i18n'
 
 export default function Profil() {
   const { profile, session, refreshProfile } = useAuth()
@@ -10,7 +10,13 @@ export default function Profil() {
   const [busy, setBusy] = useState(false)
   const [savingLang, setSavingLang] = useState(false)
   const [savedHint, setSavedHint] = useState(false)
+  const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const lang = normalizeLang(profile?.language)
+
+  useEffect(() => {
+    if (!profile) return
+    fetchVenue(profile.venue_id).then((v) => setTc(v?.terminology ?? DEFAULT_TERMINOLOGY)).catch(() => {})
+  }, [profile?.venue_id])
 
   const handleSignOut = async () => {
     setBusy(true)
@@ -98,13 +104,13 @@ export default function Profil() {
             to="/admin/tische"
             className="block w-full rounded-lg border border-diabla-gold/50 py-2.5 text-center text-sm font-semibold text-diabla-gold"
           >
-            {t(lang, 'profil.tablesLink')}
+            {terminology.tablesLink(lang, tc)}
           </Link>
           <Link
             to="/admin/schichten"
             className="block w-full rounded-lg border border-diabla-gold/50 py-2.5 text-center text-sm font-semibold text-diabla-gold"
           >
-            {t(lang, 'profil.shiftsLink')}
+            {terminology.shiftsTitle(lang, tc)}
           </Link>
         </div>
       )}

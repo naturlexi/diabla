@@ -2,9 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Diablito from '../components/icons/Diablito'
 import Engelchen from '../components/icons/Engelchen'
-import { fetchRatings, guestDisplayName, type RatingListItem } from '../lib/supabase'
+import {
+  DEFAULT_TERMINOLOGY,
+  fetchRatings,
+  fetchVenue,
+  guestDisplayName,
+  type RatingListItem,
+  type TerminologyConfig
+} from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
-import { normalizeLang, t } from '../lib/i18n'
+import { normalizeLang, t, terminology } from '../lib/i18n'
 
 const LOCALE_BY_LANG = { de: 'de-DE', en: 'en-US', es: 'es-PA' } as const
 
@@ -13,14 +20,18 @@ export default function Verlauf() {
   const lang = normalizeLang(profile?.language)
   const [seasonal, setSeasonal] = useState(false)
   const [entries, setEntries] = useState<RatingListItem[]>([])
+  const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!profile) return
     setLoading(true)
-    fetchRatings(profile.venue_id)
-      .then(setEntries)
+    Promise.all([fetchRatings(profile.venue_id), fetchVenue(profile.venue_id)])
+      .then(([data, venue]) => {
+        setEntries(data)
+        setTc(venue?.terminology ?? DEFAULT_TERMINOLOGY)
+      })
       .catch((err) => setError(err instanceof Error ? err.message : t(lang, 'verlauf.loadError')))
       .finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -72,7 +83,7 @@ export default function Verlauf() {
               >
                 <div>
                   <div className="text-sm font-medium">
-                    {guestName ?? e.table_ref ?? t(lang, 'verlauf.noTable')}
+                    {guestName ?? e.table_ref ?? terminology.noTable(lang, tc)}
                   </div>
                   <div className="text-xs text-diabla-muted">
                     {guestName && e.table_ref ? `${e.table_ref} · ` : ''}{time}

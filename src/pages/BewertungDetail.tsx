@@ -2,9 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Diablito from '../components/icons/Diablito'
 import Engelchen from '../components/icons/Engelchen'
-import { fetchRatingDetail, guestDisplayName, type RatingDetail } from '../lib/supabase'
+import {
+  DEFAULT_TERMINOLOGY,
+  fetchRatingDetail,
+  fetchVenue,
+  guestDisplayName,
+  type RatingDetail,
+  type TerminologyConfig
+} from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
-import { normalizeLang, t, type Lang } from '../lib/i18n'
+import { normalizeLang, t, terminology, type Lang } from '../lib/i18n'
 
 const LOCALE_BY_LANG = { de: 'de-DE', en: 'en-US', es: 'es-PA' } as const
 
@@ -19,6 +26,7 @@ export default function BewertungDetail() {
   const { profile } = useAuth()
   const lang = normalizeLang(profile?.language)
   const [detail, setDetail] = useState<RatingDetail | null>(null)
+  const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -26,7 +34,10 @@ export default function BewertungDetail() {
     if (!id) return
     setLoading(true)
     fetchRatingDetail(id)
-      .then(setDetail)
+      .then((d) => {
+        setDetail(d)
+        if (d) fetchVenue(d.venue_id).then((v) => setTc(v?.terminology ?? DEFAULT_TERMINOLOGY)).catch(() => {})
+      })
       .catch((err) => setError(err instanceof Error ? err.message : t(lang, 'bewertungDetail.loadError')))
       .finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -55,7 +66,7 @@ export default function BewertungDetail() {
           )}
           <div className="flex items-center justify-between">
             <div className="text-sm text-diabla-muted">
-              {detail.table_ref || t(lang, 'verlauf.noTable')} ·{' '}
+              {detail.table_ref || terminology.noTable(lang, tc)} ·{' '}
               {new Date(detail.created_at).toLocaleString(LOCALE_BY_LANG[lang], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
             </div>
             {detail.created_by_name && (

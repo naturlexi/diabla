@@ -6,6 +6,119 @@ export function normalizeLang(value?: string | null): Lang {
   return (SUPPORTED_LANGS as string[]).includes(value ?? '') ? (value as Lang) : 'de'
 }
 
+// --- Branchenneutrales Label-System: "Tisch"/"Schicht" sind pro Venue umbenennbar ---
+// (ein Hotel nennt es vielleicht "Zimmer", ein Club "Loge", eine Küche "Station" usw.)
+
+export interface TerminologyConfig {
+  unit_singular: Record<Lang, string>
+  unit_plural: Record<Lang, string>
+  shift_singular: Record<Lang, string>
+  shift_plural: Record<Lang, string>
+}
+
+export const DEFAULT_TERMINOLOGY: TerminologyConfig = {
+  unit_singular: { de: 'Tisch', en: 'Table', es: 'Mesa' },
+  unit_plural: { de: 'Tische', en: 'Tables', es: 'Mesas' },
+  shift_singular: { de: 'Schicht', en: 'Shift', es: 'Turno' },
+  shift_plural: { de: 'Schichten', en: 'Shifts', es: 'Turnos' }
+}
+
+function lcFirst(lang: Lang, word: string): string {
+  // Deutsche Nomen bleiben großgeschrieben, EN/ES klein für natürlichen Satzbau.
+  return lang === 'de' ? word : word.charAt(0).toLowerCase() + word.slice(1)
+}
+
+export const terminology = {
+  tableNrPlaceholder(lang: Lang, tc: TerminologyConfig): string {
+    const u = tc.unit_singular[lang]
+    if (lang === 'de') return `${u}-Nr.`
+    if (lang === 'es') return `N.º de ${lcFirst(lang, u)}`
+    return `${u} no.`
+  },
+  tableSelectPlaceholder(lang: Lang, tc: TerminologyConfig): string {
+    const u = tc.unit_singular[lang]
+    if (lang === 'de') return `${u} wählen …`
+    if (lang === 'es') return `Elegir ${lcFirst(lang, u)} …`
+    return `Choose ${lcFirst(lang, u)} …`
+  },
+  noTable(lang: Lang, tc: TerminologyConfig): string {
+    const u = tc.unit_singular[lang]
+    if (lang === 'de') return `Ohne ${u}`
+    if (lang === 'es') return `Sin ${lcFirst(lang, u)}`
+    return `No ${lcFirst(lang, u)}`
+  },
+  tablesTitle(lang: Lang, tc: TerminologyConfig): string {
+    const p = tc.unit_plural[lang]
+    if (lang === 'de') return `${p} & Bereiche`
+    if (lang === 'es') return `${p} y zonas`
+    return `${p} & areas`
+  },
+  tablesAddButton(lang: Lang, tc: TerminologyConfig): string {
+    return `+ ${tc.unit_singular[lang]}`
+  },
+  tablesLink(lang: Lang, tc: TerminologyConfig): string {
+    const p = tc.unit_plural[lang]
+    if (lang === 'de') return `${p} & Bereiche verwalten`
+    if (lang === 'es') return `Gestionar ${lcFirst(lang, p)} y zonas`
+    return `Manage ${lcFirst(lang, p)} & areas`
+  },
+  tablesNoneYet(lang: Lang, tc: TerminologyConfig): string {
+    const p = lcFirst(lang, tc.unit_plural[lang])
+    const singular = lcFirst(lang, tc.unit_singular[lang])
+    if (lang === 'de') return `Noch keine ${tc.unit_plural[lang]} angelegt. Solange keine existieren, wird in „Neue Bewertung" ein freies Textfeld angezeigt.`
+    if (lang === 'es') return `Aún no hay ${p}. Mientras no existan, "Nueva valoración" mostrará un campo de texto libre.`
+    return `No ${p} yet. Until ${singular}s exist, "New rating" shows a free-text field instead.`
+  },
+  shiftSelectPlaceholder(lang: Lang, tc: TerminologyConfig): string {
+    const s = tc.shift_singular[lang]
+    if (lang === 'de') return `${s} wählen …`
+    if (lang === 'es') return `Elegir ${lcFirst(lang, s)} …`
+    return `Choose ${lcFirst(lang, s)} …`
+  },
+  shiftsTitle(lang: Lang, tc: TerminologyConfig): string {
+    const p = tc.shift_plural[lang]
+    if (lang === 'de') return `${p} & Öffnungszeiten`
+    if (lang === 'es') return `${p} y horarios`
+    return `${p} & opening hours`
+  },
+  shiftsUsesLabel(lang: Lang, tc: TerminologyConfig): string {
+    const p = tc.shift_plural[lang]
+    if (lang === 'de') return `${p} verwenden`
+    if (lang === 'es') return `Usar ${lcFirst(lang, p)}`
+    return `Use ${lcFirst(lang, p)}`
+  },
+  shiftsUsesHint(lang: Lang, tc: TerminologyConfig): string {
+    const s = lcFirst(lang, tc.shift_singular[lang])
+    if (lang === 'de') return `Wenn aus, wird bei neuen Bewertungen keine ${tc.shift_singular[lang]} abgefragt.`
+    if (lang === 'es') return `Si está desactivado, las nuevas valoraciones no pedirán un ${s}.`
+    return `If off, new ratings won’t ask for a ${s}.`
+  },
+  shiftsHeading(lang: Lang, tc: TerminologyConfig): string {
+    return tc.shift_plural[lang]
+  },
+  shiftsAddButton(lang: Lang, tc: TerminologyConfig): string {
+    return `+ ${tc.shift_singular[lang]}`
+  },
+  shiftScope(lang: Lang, tc: TerminologyConfig): string {
+    const s = tc.shift_singular[lang]
+    if (lang === 'de') return `Diese ${s}`
+    if (lang === 'es') return `Este ${lcFirst(lang, s)}`
+    return `This ${lcFirst(lang, s)}`
+  },
+  shiftLoading(lang: Lang, tc: TerminologyConfig): string {
+    const s = tc.shift_singular[lang]
+    if (lang === 'de') return `Werte ${s} aus …`
+    if (lang === 'es') return `Analizando el ${lcFirst(lang, s)} …`
+    return `Crunching ${lcFirst(lang, s)} data …`
+  },
+  shiftHighlightsTitle(lang: Lang, tc: TerminologyConfig): string {
+    const s = tc.shift_singular[lang]
+    if (lang === 'de') return `Highlights der ${s}`
+    if (lang === 'es') return `Lo más destacado del ${lcFirst(lang, s)}`
+    return `${s} highlights`
+  }
+}
+
 const dict = {
   'rating.good': { de: 'Gut', en: 'Good', es: 'Bueno' },
   'rating.bad': { de: 'Schlecht', en: 'Bad', es: 'Malo' },
@@ -382,7 +495,24 @@ const dict = {
   'guestProfil.historyHeading': { de: 'Bewertungshistorie', en: 'Rating history', es: 'Historial de valoraciones' },
   'guestProfil.noRatings': { de: 'Noch keine Bewertungen für diesen Gast.', en: 'No ratings for this guest yet.', es: 'Aún no hay valoraciones para este cliente.' },
   'guestProfil.deactivate': { de: 'Gast archivieren', en: 'Archive guest', es: 'Archivar cliente' },
-  'guestProfil.notFound': { de: 'Gast nicht gefunden.', en: 'Guest not found.', es: 'Cliente no encontrado.' }
+  'guestProfil.notFound': { de: 'Gast nicht gefunden.', en: 'Guest not found.', es: 'Cliente no encontrado.' },
+
+  'bezeichnung.heading': { de: 'Eigene Bezeichnung', en: 'Custom wording', es: 'Terminología propia' },
+  'bezeichnung.hintTable': {
+    de: 'Nennt ihr das anders als „Tisch"? Z. B. „Zimmer" im Hotel oder „Loge" im Club. Wirkt sich auf die ganze App aus.',
+    en: 'Call it something other than "table"? E.g. "room" in a hotel or "booth" in a club. Affects the whole app.',
+    es: '¿Lo llamáis de otra forma que "mesa"? P. ej. "habitación" en un hotel o "reservado" en un club. Afecta a toda la app.'
+  },
+  'bezeichnung.hintShift': {
+    de: 'Nennt ihr das anders als „Schicht"? Wirkt sich auf die ganze App aus.',
+    en: 'Call it something other than "shift"? Affects the whole app.',
+    es: '¿Lo llamáis de otra forma que "turno"? Afecta a toda la app.'
+  },
+  'bezeichnung.singular': { de: 'Einzahl', en: 'Singular', es: 'Singular' },
+  'bezeichnung.plural': { de: 'Mehrzahl', en: 'Plural', es: 'Plural' },
+  'bezeichnung.save': { de: 'Bezeichnung speichern', en: 'Save wording', es: 'Guardar terminología' },
+  'bezeichnung.saving': { de: 'Speichert …', en: 'Saving …', es: 'Guardando …' },
+  'bezeichnung.saved': { de: 'Gespeichert ✓', en: 'Saved ✓', es: 'Guardado ✓' }
 } as const
 
 export type TranslationKey = keyof typeof dict

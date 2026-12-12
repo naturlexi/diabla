@@ -5,6 +5,7 @@ import {
   createGuest,
   createRating,
   currentShiftFor,
+  DEFAULT_TERMINOLOGY,
   fetchCategories,
   fetchShifts,
   fetchTables,
@@ -15,11 +16,12 @@ import {
   type Polarity,
   type RatingCategory,
   type RatingScoreInput,
+  type TerminologyConfig,
   type VenueShift,
   type VenueTable
 } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
-import { normalizeLang, t } from '../lib/i18n'
+import { normalizeLang, t, terminology } from '../lib/i18n'
 
 function categoryLabel(c: RatingCategory, lang: 'de' | 'en' | 'es') {
   if (lang === 'en') return c.label_en
@@ -37,6 +39,7 @@ export default function NeueBewertung() {
   const [tables, setTables] = useState<VenueTable[]>([])
   const [shifts, setShifts] = useState<VenueShift[]>([])
   const [usesShifts, setUsesShifts] = useState(true)
+  const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const [tableRef, setTableRef] = useState('')
   const [shiftName, setShiftName] = useState('')
   const [comment, setComment] = useState('')
@@ -100,6 +103,7 @@ export default function NeueBewertung() {
         setShifts(shfts)
         const usesShiftsNow = venueData?.uses_shifts ?? true
         setUsesShifts(usesShiftsNow)
+        setTc(venueData?.terminology ?? DEFAULT_TERMINOLOGY)
         if (usesShiftsNow) {
           const current = currentShiftFor(shfts)
           if (current) setShiftName(current.name)
@@ -154,7 +158,7 @@ export default function NeueBewertung() {
             onChange={(e) => setTableRef(e.target.value)}
             className="w-32 rounded-lg border border-diabla-outline bg-transparent px-2 py-1.5 text-sm"
           >
-            <option value="">{t(lang, 'neueBewertung.tableSelectPlaceholder')}</option>
+            <option value="">{terminology.tableSelectPlaceholder(lang, tc)}</option>
             {tables.map((tbl) => (
               <option key={tbl.id} value={tbl.name}>
                 {tbl.name}{tbl.area ? ` (${tbl.area})` : ''}
@@ -165,7 +169,7 @@ export default function NeueBewertung() {
           <input
             value={tableRef}
             onChange={(e) => setTableRef(e.target.value)}
-            placeholder={t(lang, 'neueBewertung.tablePlaceholder')}
+            placeholder={terminology.tableNrPlaceholder(lang, tc)}
             className="w-28 rounded-lg border border-diabla-outline bg-transparent px-3 py-1.5 text-sm"
           />
         )}
@@ -187,7 +191,7 @@ export default function NeueBewertung() {
           onChange={(e) => setShiftName(e.target.value)}
           className="mt-2 w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-1.5 text-sm"
         >
-          <option value="">{t(lang, 'neueBewertung.shiftSelectPlaceholder')}</option>
+          <option value="">{terminology.shiftSelectPlaceholder(lang, tc)}</option>
           {shifts.map((s) => (
             <option key={s.id} value={s.name}>{s.name}</option>
           ))}

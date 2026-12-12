@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { normalizeLang, t } from '../lib/i18n'
+import { normalizeLang, t, terminology } from '../lib/i18n'
 import {
   computeRatingFlag,
   currentShiftFor,
   DEFAULT_SCORING_CONFIG,
+  DEFAULT_TERMINOLOGY,
   fetchRatingsSince,
   fetchShifts,
   fetchVenue,
   topFlagCategoryLabel,
   type RatingSummaryItem,
-  type ScoringConfig
+  type ScoringConfig,
+  type TerminologyConfig
 } from '../lib/supabase'
 
 function startOfTodayISO(): string {
@@ -28,6 +30,7 @@ export default function Schichtuebergabe() {
   const [error, setError] = useState<string | null>(null)
   const [ratings, setRatings] = useState<RatingSummaryItem[]>([])
   const [scoring, setScoring] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG)
+  const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const [scopeLabel, setScopeLabel] = useState<string>('')
 
   useEffect(() => {
@@ -41,12 +44,14 @@ export default function Schichtuebergabe() {
       .then(([venue, shifts, allRatings]) => {
         const config = venue?.scoring_config ?? DEFAULT_SCORING_CONFIG
         setScoring(config)
+        const termConfig = venue?.terminology ?? DEFAULT_TERMINOLOGY
+        setTc(termConfig)
 
         const usesShifts = venue?.uses_shifts ?? true
         const active = usesShifts ? currentShiftFor(shifts) : null
 
         if (active) {
-          setScopeLabel(`${t(lang, 'schicht.scopeShift')} · ${active.name}`)
+          setScopeLabel(`${terminology.shiftScope(lang, termConfig)} · ${active.name}`)
           setRatings(allRatings.filter((r) => r.shift === active.name))
         } else {
           setScopeLabel(t(lang, 'schicht.scopeToday'))
@@ -81,7 +86,7 @@ export default function Schichtuebergabe() {
       {error && <p className="mt-3 text-sm text-diabla-red">{error}</p>}
 
       {loading ? (
-        <p className="mt-4 text-sm text-diabla-muted">{t(lang, 'schicht.loading')}</p>
+        <p className="mt-4 text-sm text-diabla-muted">{terminology.shiftLoading(lang, tc)}</p>
       ) : (
         <>
           <div className="grid grid-cols-3 gap-2">
@@ -99,7 +104,7 @@ export default function Schichtuebergabe() {
             </div>
           </div>
 
-          <h2 className="mt-5 text-sm font-semibold text-diabla-muted">{t(lang, 'schicht.highlightsTitle')}</h2>
+          <h2 className="mt-5 text-sm font-semibold text-diabla-muted">{terminology.shiftHighlightsTitle(lang, tc)}</h2>
           {ratings.length === 0 ? (
             <p className="mt-2 text-sm text-diabla-muted">{t(lang, 'schicht.noRatings')}</p>
           ) : highlights.length === 0 ? (

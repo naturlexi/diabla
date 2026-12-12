@@ -4,15 +4,17 @@ import { useAuth } from '../context/AuthContext'
 import {
   computeRatingFlag,
   DEFAULT_SCORING_CONFIG,
+  DEFAULT_TERMINOLOGY,
   fetchGuest,
   fetchRatingsForGuest,
   fetchVenue,
   updateGuest,
   type Guest,
   type RatingSummaryItem,
-  type ScoringConfig
+  type ScoringConfig,
+  type TerminologyConfig
 } from '../lib/supabase'
-import { normalizeLang, t } from '../lib/i18n'
+import { normalizeLang, t, terminology } from '../lib/i18n'
 
 const LOCALE_BY_LANG = { de: 'de-DE', en: 'en-US', es: 'es-PA' } as const
 
@@ -24,6 +26,7 @@ export default function GastProfil() {
   const [guest, setGuest] = useState<Guest | null>(null)
   const [ratings, setRatings] = useState<RatingSummaryItem[]>([])
   const [scoring, setScoring] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG)
+  const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -41,6 +44,7 @@ export default function GastProfil() {
         setGuest(g)
         setRatings(r)
         setScoring(venue?.scoring_config ?? DEFAULT_SCORING_CONFIG)
+        setTc(venue?.terminology ?? DEFAULT_TERMINOLOGY)
         if (g) {
           setName(g.name ?? '')
           setNickname(g.nickname ?? '')
@@ -135,7 +139,7 @@ export default function GastProfil() {
                 <li key={rating.id}>
                   <Link to={`/bewertung/${rating.id}`} className="flex items-center justify-between rounded-xl border border-diabla-outline/40 p-3 text-sm">
                     <div>
-                      <div className="font-medium">{rating.table_ref || t(lang, 'verlauf.noTable')}</div>
+                      <div className="font-medium">{rating.table_ref || terminology.noTable(lang, tc)}</div>
                       <div className="text-xs text-diabla-muted">
                         {new Date(rating.created_at).toLocaleString(LOCALE_BY_LANG[lang], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                       </div>

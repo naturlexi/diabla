@@ -1,4 +1,5 @@
 import { createClient, type Session } from '@supabase/supabase-js'
+import { DEFAULT_TERMINOLOGY, type TerminologyConfig } from './i18n'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
@@ -115,6 +116,7 @@ export interface Venue {
   invite_code: string | null
   uses_shifts?: boolean
   scoring_config?: ScoringConfig
+  terminology?: TerminologyConfig
 }
 
 export interface VenueTable {
@@ -339,6 +341,14 @@ export async function updateScoringConfig(venueId: string, config: ScoringConfig
   const { error } = await supabase.from('venues').update({ scoring_config: config }).eq('id', venueId)
   if (error) throw error
 }
+
+export async function updateTerminology(venueId: string, config: TerminologyConfig): Promise<void> {
+  const { error } = await supabase.from('venues').update({ terminology: config }).eq('id', venueId)
+  if (error) throw error
+}
+
+export { DEFAULT_TERMINOLOGY }
+export type { TerminologyConfig }
 
 export type RatingFlagKind = 'problem' | 'super' | null
 

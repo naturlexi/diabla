@@ -179,18 +179,43 @@ const SECTIONS: HelpSection[] = [
     }
   },
   {
+    id: 'bezeichnungen',
+    icon: '🏷️',
+    title: { de: 'Eigene Bezeichnungen (branchenneutral)', en: 'Custom wording (industry-neutral)', es: 'Terminología propia (neutral por sector)' },
+    body: {
+      de: [
+        'Die Wörter „Tisch" und „Schicht" sind nur Standard-Voreinstellungen für ein Restaurant — oben in „Tische & Bereiche" bzw. „Schichten & Öffnungszeiten" lässt sich das in einem kleinen Feld „Eigene Bezeichnung" pro Sprache umbenennen, mit Einzahl und Mehrzahl getrennt.',
+        'Ein Hotel nennt es vielleicht „Zimmer"/„Zimmer", ein Beautysalon „Kabine"/„Kabinen", ein Club „Loge"/„Logen". Die Änderung wirkt sofort überall dort, wo das Wort in der Oberfläche auftaucht — Dropdown-Platzhalter, Admin-Titel, Schichtübergabe-Texte usw.',
+        'Das Feature „Schichtübergabe" selbst behält seinen Namen (der Begriff „Schicht" ist über alle Hospitality-Branchen hinweg gebräuchlich), nur die konkrete Bezeichnung des Zeitfensters folgt eurer Wahl.'
+      ],
+      en: [
+        'The words "table" and "shift" are just restaurant-flavored defaults — up in "Tables & areas" resp. "Shifts & opening hours" there is a small "Custom wording" field per language to rename them, with singular and plural kept separate.',
+        'A hotel might call it "room"/"rooms", a spa "cabin"/"cabins", a club "booth"/"booths". The change applies immediately everywhere that word appears in the interface — dropdown placeholders, admin titles, shift-handover texts, etc.',
+        'The "shift handover" feature itself keeps its name (the word "shift" is common across hospitality anyway) — only the concrete name for the time window follows your choice.'
+      ],
+      es: [
+        'Las palabras "mesa" y "turno" son solo valores por defecto con sabor a restaurante — arriba en "Mesas y zonas" o "Turnos y horarios" hay un pequeño campo "Terminología propia" por idioma para renombrarlas, con singular y plural por separado.',
+        'Un hotel podría llamarlo "habitación"/"habitaciones", un spa "cabina"/"cabinas", un club "reservado"/"reservados". El cambio se aplica de inmediato en todos los lugares de la interfaz donde aparece esa palabra — marcadores de menús desplegables, títulos de administración, textos del relevo de turno, etc.',
+        'La función "relevo de turno" conserva su nombre (la palabra "turno" es común en toda la hostelería) — solo el nombre concreto de la franja horaria sigue vuestra elección.'
+      ]
+    }
+  },
+  {
     id: 'tische',
     icon: '🪑',
     title: { de: 'Admin: Tische & Bereiche', en: 'Admin: tables & areas', es: 'Admin: mesas y zonas' },
     body: {
       de: [
-        'Optional: benannte Tische/Plätze anlegen (z. B. „Bar 4", „Zimmer 12"), mit optionalem Bereich und Sitzplatzzahl. Sobald mindestens einer existiert, wird in „Neue Bewertung" automatisch ein Dropdown daraus — vorher bleibt es ein freies Textfeld.'
+        'Optional: benannte Tische/Plätze anlegen (z. B. „Bar 4", „Zimmer 12"), mit optionalem Bereich und Sitzplatzzahl. Sobald mindestens einer existiert, wird in „Neue Bewertung" automatisch ein Dropdown daraus — vorher bleibt es ein freies Textfeld.',
+        'Ganz oben auf dieser Seite lässt sich außerdem festlegen, wie euer Team „Tisch" nennt — siehe Abschnitt „Eigene Bezeichnungen".'
       ],
       en: [
-        'Optional: create named tables/spots (e.g. "Bar 4", "Room 12"), with an optional area and seat count. As soon as at least one exists, "New rating" automatically shows a dropdown instead of the free-text field.'
+        'Optional: create named tables/spots (e.g. "Bar 4", "Room 12"), with an optional area and seat count. As soon as at least one exists, "New rating" automatically shows a dropdown instead of the free-text field.',
+        'At the top of this page you can also set what your team calls a "table" — see the "Custom wording" section.'
       ],
       es: [
-        'Opcional: crea mesas/puestos con nombre (p. ej. "Barra 4", "Habitación 12"), con zona y número de asientos opcionales. En cuanto exista al menos una, "Nueva valoración" muestra automáticamente un menú desplegable en lugar del campo de texto libre.'
+        'Opcional: crea mesas/puestos con nombre (p. ej. "Barra 4", "Habitación 12"), con zona y número de asientos opcionales. En cuanto exista al menos una, "Nueva valoración" muestra automáticamente un menú desplegable en lugar del campo de texto libre.',
+        'En la parte superior de esta página también puedes definir cómo llama tu equipo a una "mesa" — ver la sección "Terminología propia".'
       ]
     }
   },
@@ -202,17 +227,20 @@ const SECTIONS: HelpSection[] = [
       de: [
         'Schalter „Schichten verwenden": ganz aus, wenn euer Betrieb keine Schichten braucht — dann entfällt die Schichtabfrage bei „Neue Bewertung" komplett.',
         'Schichten mit Name + Zeitfenster anlegen (auch über Mitternacht hinweg möglich, z. B. 18:00–02:00). Die aktuell laufende Schicht wird automatisch vorausgewählt.',
-        'Öffnungszeiten pro Wochentag, inkl. „geschlossen"-Schalter.'
+        'Öffnungszeiten pro Wochentag, inkl. „geschlossen"-Schalter.',
+        'Ganz oben auf dieser Seite lässt sich außerdem festlegen, wie euer Team „Schicht" nennt — siehe Abschnitt „Eigene Bezeichnungen".'
       ],
       en: [
         '"Use shifts" toggle: switch off entirely if your venue doesn’t need shifts — the shift question then disappears from "New rating" completely.',
         'Create shifts with a name + time window (can span midnight, e.g. 18:00–02:00). The currently running shift is auto-selected.',
-        'Opening hours per weekday, including a "closed" toggle.'
+        'Opening hours per weekday, including a "closed" toggle.',
+        'At the top of this page you can also set what your team calls a "shift" — see the "Custom wording" section.'
       ],
       es: [
         'Interruptor "usar turnos": desactívalo por completo si tu local no necesita turnos — entonces la pregunta de turno desaparece de "Nueva valoración".',
         'Crea turnos con nombre + franja horaria (puede cruzar la medianoche, p. ej. 18:00–02:00). El turno en curso se preselecciona automáticamente.',
-        'Horarios de apertura por día de la semana, incluido un interruptor de "cerrado".'
+        'Horarios de apertura por día de la semana, incluido un interruptor de "cerrado".',
+        'En la parte superior de esta página también puedes definir cómo llama tu equipo a un "turno" — ver la sección "Terminología propia".'
       ]
     }
   },

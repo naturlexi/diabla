@@ -254,15 +254,18 @@ const SECTIONS: HelpSection[] = [
     body: {
       de: [
         'Optional: benannte Tische/Plätze anlegen (z. B. „Bar 4", „Zimmer 12"), mit optionalem Bereich und Sitzplatzzahl. Sobald mindestens einer existiert, wird in „Neue Bewertung" automatisch ein Dropdown daraus — vorher bleibt es ein freies Textfeld.',
-        'Wie euer Team „Tisch" nennt, legt ihr an anderer Stelle fest — siehe Abschnitt „Eigene Bezeichnungen" bzw. Admin → „Bezeichnungen".'
+        'Wie euer Team „Tisch" nennt, legt ihr an anderer Stelle fest — siehe Abschnitt „Eigene Bezeichnungen" bzw. Admin → „Bezeichnungen".',
+        'Pro Tisch lässt sich ein 🔳 QR-Code erzeugen und herunterladen (z. B. zum Ausdrucken und an den Tisch kleben). Scannt ein Teammitglied ihn mit seinem (eingeloggten) Handy, öffnet sich „Neue Bewertung" direkt mit vorausgewähltem Tisch — spart das manuelle Suchen in der Liste. Ein Login ist weiterhin nötig, der QR-Code ersetzt keine Authentifizierung.'
       ],
       en: [
         'Optional: create named tables/spots (e.g. "Bar 4", "Room 12"), with an optional area and seat count. As soon as at least one exists, "New rating" automatically shows a dropdown instead of the free-text field.',
-        'What your team calls a "table" is set elsewhere — see the "Custom wording" section, or Admin → "Wording".'
+        'What your team calls a "table" is set elsewhere — see the "Custom wording" section, or Admin → "Wording".',
+        'Each table can generate a downloadable 🔳 QR code (handy to print and stick on the table). When a team member scans it with their (logged-in) phone, "New rating" opens directly with that table pre-selected — no more hunting through the list. A login is still required; the QR code is not a substitute for authentication.'
       ],
       es: [
         'Opcional: crea mesas/puestos con nombre (p. ej. "Barra 4", "Habitación 12"), con zona y número de asientos opcionales. En cuanto exista al menos una, "Nueva valoración" muestra automáticamente un menú desplegable en lugar del campo de texto libre.',
-        'Cómo llama tu equipo a una "mesa" se define en otro lugar — ver la sección "Terminología propia", o Admin → "Terminología".'
+        'Cómo llama tu equipo a una "mesa" se define en otro lugar — ver la sección "Terminología propia", o Admin → "Terminología".',
+        'Para cada mesa se puede generar un código 🔳 QR descargable (útil para imprimir y pegar en la mesa). Si un miembro del equipo lo escanea con su teléfono (ya con sesión iniciada), se abre "Nueva valoración" con la mesa ya seleccionada — ahorra tener que buscarla en la lista. Sigue siendo necesario iniciar sesión; el código QR no sustituye la autenticación.'
       ]
     }
   },

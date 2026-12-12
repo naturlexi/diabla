@@ -137,6 +137,11 @@ const dict = {
     en: '📞 Phone number from guest check will be linked to this rating.',
     es: '📞 El número de teléfono de la verificación se vinculará a esta valoración.'
   },
+  'neueBewertung.tableFromQrHint': {
+    de: '🔳 Tisch „{{table}}" wurde per QR-Code vorausgewählt.',
+    en: '🔳 Table "{{table}}" was pre-selected via QR code.',
+    es: '🔳 La mesa «{{table}}» se seleccionó automáticamente desde el código QR.'
+  },
   'neueBewertung.audioLinkedButton': {
     de: '🎙️ Sprachnotiz angehängt — ersetzen',
     en: '🎙️ Voice note attached — replace',
@@ -476,6 +481,14 @@ const dict = {
     en: 'No tables yet. Until tables exist, "New rating" shows a free-text field instead.',
     es: 'Aún no hay mesas. Mientras no existan mesas, "Nueva valoración" mostrará un campo de texto libre.'
   },
+  'tables.qrButton': { de: 'QR-Code', en: 'QR code', es: 'Código QR' },
+  'tables.qrHint': {
+    de: 'Ausdrucken und an den Tisch kleben/stellen: Scan öffnet „Neue Bewertung" mit vorbelegtem Tisch (Login bleibt nötig).',
+    en: 'Print and place at the table: scanning opens "New rating" with the table pre-filled (staff login still required).',
+    es: 'Imprime y colócalo en la mesa: al escanear se abre "Nueva valoración" con la mesa ya seleccionada (sigue requiriendo inicio de sesión).'
+  },
+  'tables.qrDownload': { de: 'Herunterladen', en: 'Download', es: 'Descargar' },
+  'tables.qrError': { de: 'QR-Code konnte nicht erzeugt werden', en: 'Could not generate QR code', es: 'No se pudo generar el código QR' },
 
   'shifts.title': { de: 'Schichten & Öffnungszeiten', en: 'Shifts & opening hours', es: 'Turnos y horarios' },
   'shifts.usesShifts': { de: 'Schichten verwenden', en: 'Use shifts', es: 'Usar turnos' },

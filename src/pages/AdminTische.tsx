@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import QRCode from 'qrcode'
 import { useAuth } from '../context/AuthContext'
 import {
   createTable,
@@ -11,6 +12,11 @@ import {
   type VenueTable
 } from '../lib/supabase'
 import { normalizeLang, t, terminology } from '../lib/i18n'
+
+/** Link, den der QR-Code codiert: öffnet Neue Bewertung mit vorbelegtem Tisch (Login weiterhin nötig). */
+function tableRatingUrl(tableName: string): string {
+  return `${window.location.origin}/neue-bewertung?tisch=${encodeURIComponent(tableName)}`
+}
 
 export default function AdminTische() {
   const { profile } = useAuth()
@@ -28,6 +34,27 @@ export default function AdminTische() {
   const [area, setArea] = useState('')
   const [seats, setSeats] = useState('')
   const [creating, setCreating] = useState(false)
+
+  const [qrForId, setQrForId] = useState<string | null>(null)
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
+  const [qrError, setQrError] = useState<string | null>(null)
+
+  const toggleQr = async (tbl: VenueTable) => {
+    if (qrForId === tbl.id) {
+      setQrForId(null)
+      setQrDataUrl(null)
+      return
+    }
+    setQrForId(tbl.id)
+    setQrDataUrl(null)
+    setQrError(null)
+    try {
+      const dataUrl = await QRCode.toDataURL(tableRatingUrl(tbl.name), { margin: 1, width: 320 })
+      setQrDataUrl(dataUrl)
+    } catch {
+      setQrError(t(lang, 'tables.qrError'))
+    }
+  }
 
   const load = () => {
     if (!profile) return
@@ -166,30 +193,59 @@ export default function AdminTische() {
 
       <ul className="mt-3 space-y-2">
         {sorted.map((tbl, i) => (
-          <li key={tbl.id} className={`flex items-center justify-between rounded-xl border border-diabla-outline/40 p-3 ${!tbl.is_active ? 'opacity-50' : ''}`}>
-            <div>
-              <div className="text-sm font-medium">{tbl.name}</div>
-              <div className="text-xs text-diabla-muted">
-                {[tbl.area, tbl.seats ? `${tbl.seats} 👤` : null].filter(Boolean).join(' · ')}
-                {!tbl.is_active && <> · {t(lang, 'categories.inactiveBadge')}</>}
+          <li key={tbl.id} className={`rounded-xl border border-diabla-outline/40 p-3 ${!tbl.is_active ? 'opacity-50' : ''}`}>
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm font-medium">{tbl.name}</div>
+                <div className="text-xs text-diabla-muted">
+                  {[tbl.area, tbl.seats ? `${tbl.seats} 👤` : null].filter(Boolean).join(' · ')}
+                  {!tbl.is_active && <> · {t(lang, 'categories.inactiveBadge')}</>}
+                </div>
+              </div>
+              <div className="flex items-center gap-1">
+                <button type="button" disabled={busyId === tbl.id || i === 0} onClick={() => moveTable(tbl, -1)} className="h-7 w-7 rounded-full border border-diabla-outline text-xs disabled:opacity-30">
+                  {t(lang, 'categories.moveUp')}
+                </button>
+                <button type="button" disabled={busyId === tbl.id || i === sorted.length - 1} onClick={() => moveTable(tbl, 1)} className="h-7 w-7 rounded-full border border-diabla-outline text-xs disabled:opacity-30">
+                  {t(lang, 'categories.moveDown')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleQr(tbl)}
+                  className={`ml-1 rounded-lg border px-2 py-1 text-xs ${qrForId === tbl.id ? 'border-diabla-gold text-diabla-gold' : 'border-diabla-outline text-diabla-muted'}`}
+                >
+                  🔳 {t(lang, 'tables.qrButton')}
+                </button>
+                <button
+                  type="button"
+                  disabled={busyId === tbl.id}
+                  onClick={() => toggleActive(tbl)}
+                  className="ml-1 rounded-lg border border-diabla-outline px-2 py-1 text-xs text-diabla-muted disabled:opacity-50"
+                >
+                  {tbl.is_active ? t(lang, 'categories.deactivate') : t(lang, 'categories.reactivate')}
+                </button>
               </div>
             </div>
-            <div className="flex items-center gap-1">
-              <button type="button" disabled={busyId === tbl.id || i === 0} onClick={() => moveTable(tbl, -1)} className="h-7 w-7 rounded-full border border-diabla-outline text-xs disabled:opacity-30">
-                {t(lang, 'categories.moveUp')}
-              </button>
-              <button type="button" disabled={busyId === tbl.id || i === sorted.length - 1} onClick={() => moveTable(tbl, 1)} className="h-7 w-7 rounded-full border border-diabla-outline text-xs disabled:opacity-30">
-                {t(lang, 'categories.moveDown')}
-              </button>
-              <button
-                type="button"
-                disabled={busyId === tbl.id}
-                onClick={() => toggleActive(tbl)}
-                className="ml-1 rounded-lg border border-diabla-outline px-2 py-1 text-xs text-diabla-muted disabled:opacity-50"
-              >
-                {tbl.is_active ? t(lang, 'categories.deactivate') : t(lang, 'categories.reactivate')}
-              </button>
-            </div>
+
+            {qrForId === tbl.id && (
+              <div className="mt-3 flex flex-col items-center gap-2 border-t border-diabla-outline/30 pt-3">
+                {qrError && <p className="text-xs text-diabla-red">{qrError}</p>}
+                {!qrError && !qrDataUrl && <p className="text-xs text-diabla-muted">{t(lang, 'common.loading')}</p>}
+                {qrDataUrl && (
+                  <>
+                    <img src={qrDataUrl} alt={tbl.name} className="h-40 w-40 rounded-lg bg-white p-2" />
+                    <p className="text-center text-xs text-diabla-muted">{t(lang, 'tables.qrHint')}</p>
+                    <a
+                      href={qrDataUrl}
+                      download={`qr-${tbl.name.replace(/[^a-z0-9]+/gi, '-')}.png`}
+                      className="rounded-lg border border-diabla-gold px-3 py-1.5 text-xs font-semibold text-diabla-gold"
+                    >
+                      {t(lang, 'tables.qrDownload')}
+                    </a>
+                  </>
+                )}
+              </div>
+            )}
           </li>
         ))}
       </ul>

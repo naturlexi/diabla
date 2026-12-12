@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import RatingFlame, { scoreToValue } from '../components/RatingFlame'
 import { playEngelchenChime, playTeufelSting } from '../lib/sound'
 import { enqueueRating } from '../lib/offlineQueue'
@@ -40,8 +40,13 @@ function categoryLabel(c: RatingCategory, lang: 'de' | 'en' | 'es') {
 export default function NeueBewertung() {
   const navigate = useNavigate()
   const location = useLocation()
+  const [searchParams] = useSearchParams()
   const { session, profile } = useAuth()
   const lang = normalizeLang(profile?.language)
+
+  // Von einem Tisch-QR-Code übergebener Tischname (siehe Admin → Tische): wählt den Tisch
+  // vorab aus, damit beim Scannen am Tisch nicht mehr manuell ausgewählt werden muss.
+  const tischFromQr = searchParams.get('tisch') ?? ''
 
   // Von /gast-check übergebene Telefonnummer (Doppel-Erfassungs-Schutz): wird beim Speichern
   // als guest_phone_hash mitgeschrieben, damit künftige Gast-Checks diese Bewertung finden.
@@ -57,7 +62,7 @@ export default function NeueBewertung() {
   const [usesShifts, setUsesShifts] = useState(true)
   const [scoring, setScoring] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG)
   const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
-  const [tableRef, setTableRef] = useState('')
+  const [tableRef, setTableRef] = useState(tischFromQr)
   const [shiftName, setShiftName] = useState('')
   const [comment, setComment] = useState('')
   const [offline, setOffline] = useState(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false))
@@ -220,6 +225,9 @@ export default function NeueBewertung() {
 
       {incomingPhone && (
         <p className="mb-2 text-xs text-diabla-muted">{t(lang, 'neueBewertung.phoneLinkedHint')}</p>
+      )}
+      {tischFromQr && (
+        <p className="mb-2 text-xs text-diabla-muted">{t(lang, 'neueBewertung.tableFromQrHint', { table: tischFromQr })}</p>
       )}
 
       <div className="flex items-center gap-2">

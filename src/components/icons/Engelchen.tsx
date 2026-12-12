@@ -2,23 +2,25 @@ interface Props {
   filled?: boolean
   size?: number
   className?: string
+  color?: string
+  opacity?: number
 }
 
 /** Engelsgesicht – positive (Engel) Bewertungsseite: Heiligenschein, sanftes Lächeln. */
-export default function Engelchen({ filled = true, size = 18, className }: Props) {
-  const color = filled ? '#D4AF37' : 'none'
+export default function Engelchen({ filled = true, size = 18, className, color = '#D4AF37', opacity = 1 }: Props) {
+  const fill = filled ? color : 'none'
   const stroke = filled ? 'none' : '#4A4A4A'
-  const haloStroke = filled ? '#D4AF37' : '#4A4A4A'
+  const haloStroke = filled ? color : '#4A4A4A'
   const strokeWidth = filled ? 0 : 1.3
   const feature = '#141212'
 
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" className={className}>
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} style={{ opacity }}>
       {/* Heiligenschein */}
       <ellipse cx="12" cy="4.6" rx="5" ry="1.9" fill="none" stroke={haloStroke} strokeWidth={1.6} />
 
       {/* Kopf */}
-      <circle cx="12" cy="14" r="8" fill={color} stroke={stroke} strokeWidth={strokeWidth} />
+      <circle cx="12" cy="14" r="8" fill={fill} stroke={stroke} strokeWidth={strokeWidth} />
 
       {filled && (
         <>

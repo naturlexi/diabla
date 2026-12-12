@@ -247,3 +247,9 @@ export async function createOwnProfile(input: { id: string; venue_id: string; na
   if (error) throw error
   return data as Profile
 }
+
+export async function updateOwnLanguage(userId: string, language: string) {
+  const { data, error } = await supabase.from('profiles').update({ language }).eq('id', userId).select().single()
+  if (error) throw error
+  return data as Profile
+}

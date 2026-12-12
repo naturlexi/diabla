@@ -29,7 +29,7 @@ export default function Dashboard() {
 
       <div className="mt-4 flex items-center gap-4 rounded-2xl border border-diabla-gold/35 bg-gradient-to-br from-diabla-gold/10 to-diabla-red/5 p-4">
         <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-diabla-gold">
-          <Engelchen size={22} filled className="[&_rect]:fill-diabla-bg [&_polygon]:fill-diabla-bg" />
+          <Engelchen size={22} filled color="#141212" />
         </div>
         <div className="flex-1">
           <div className="text-sm font-bold">🏆 Komplize des Monats: „Die Aufräumerin" (Tisch 3)</div>

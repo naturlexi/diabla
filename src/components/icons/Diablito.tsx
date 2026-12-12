@@ -2,25 +2,27 @@ interface Props {
   filled?: boolean
   size?: number
   className?: string
+  color?: string
+  opacity?: number
 }
 
 /** Teufelsfratze – negative (Teufel) Bewertungsseite: Hörner, finstere Brauen, Grinsen. */
-export default function Diablito({ filled = true, size = 18, className }: Props) {
-  const color = filled ? '#D4AF37' : 'none'
+export default function Diablito({ filled = true, size = 18, className, color = '#8C0F26', opacity = 1 }: Props) {
+  const fill = filled ? color : 'none'
   const stroke = filled ? 'none' : '#4A4A4A'
   const strokeWidth = filled ? 0 : 1.3
   const feature = '#141212'
 
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" className={className}>
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} style={{ opacity }}>
       {/* Hörner */}
-      <polygon points="4,8 8,8.5 3.2,1.5" fill={color} stroke={stroke} strokeWidth={strokeWidth} />
-      <polygon points="20,8 16,8.5 20.8,1.5" fill={color} stroke={stroke} strokeWidth={strokeWidth} />
+      <polygon points="4,8 8,8.5 3.2,1.5" fill={fill} stroke={stroke} strokeWidth={strokeWidth} />
+      <polygon points="20,8 16,8.5 20.8,1.5" fill={fill} stroke={stroke} strokeWidth={strokeWidth} />
 
       {/* Kopf mit spitzem Kinn (Bart) */}
       <path
         d="M4,13 C4,8 7.5,5 12,5 C16.5,5 20,8 20,13 C20,18 16,22 12,23 C8,22 4,18 4,13 Z"
-        fill={color}
+        fill={fill}
         stroke={stroke}
         strokeWidth={strokeWidth}
       />

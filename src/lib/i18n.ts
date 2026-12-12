@@ -3,7 +3,7 @@ export type Lang = 'de' | 'en' | 'es'
 export const SUPPORTED_LANGS: Lang[] = ['de', 'en', 'es']
 
 export function normalizeLang(value?: string | null): Lang {
-  return (SUPPORTED_LANGS as string[]).includes(value ?? '') ? (value as Lang) : 'de'
+  return (SUPPORTED_LANGS as string[]).includes(value ?? '') ? (value as Lang) : 'en'
 }
 
 // --- Branchenneutrales Label-System: "Tisch"/"Schicht" sind pro Venue umbenennbar ---
@@ -204,6 +204,12 @@ const dict = {
 
   'nav.verlauf': { de: 'Verlauf', en: 'History', es: 'Historial' },
 
+  'login.heroTagline': { de: 'Heiligenschein oder Hörner — jeder Gast bekommt sein Urteil.', en: 'Halo or horns — every guest gets judged.', es: 'Aureola o cuernos — cada huésped recibe su veredicto.' },
+  'login.heroSubtitle': {
+    de: 'Die Gästebewertungs-App fürs Service-Team: Traumgäste feiern, Problemgäste im Blick behalten — in Sekunden, direkt am Tisch.',
+    en: 'The guest-rating app for hospitality teams: celebrate the dream guests, keep an eye on the nightmares — in seconds, right at the table.',
+    es: 'La app de valoración de huéspedes para equipos de hostelería: celebra a los clientes soñados, vigila a los problemáticos — en segundos, en la misma mesa.'
+  },
   'login.subtitle': { de: 'Melde dich mit deinem Team-Account an.', en: 'Sign in with your team account.', es: 'Inicia sesión con tu cuenta de equipo.' },
   'login.email': { de: 'E-Mail', en: 'Email', es: 'Correo electrónico' },
   'login.emailPlaceholder': { de: 'du@beispiel.com', en: 'you@example.com', es: 'tu@ejemplo.com' },
@@ -532,10 +538,10 @@ export function tRaw(lang: Lang, key: TranslationKey): string {
   return dict[key][lang] ?? dict[key].de
 }
 
-/** Für Komponenten ohne AuthContext (z. B. vor dem Login): beste Vermutung aus der Browsersprache. */
+/** Für Komponenten ohne AuthContext (z. B. vor dem Login): App-Standardsprache ist immer Englisch.
+ * Jede:r Mitarbeiter:in stellt die eigene Sprache danach im Profil um (dort gilt normalizeLang(profile.language)). */
 export function detectLang(): Lang {
-  if (typeof navigator === 'undefined') return 'de'
-  return normalizeLang(navigator.language?.slice(0, 2))
+  return 'en'
 }
 
 export const STAFF_ROLE_LABELS: Record<string, Record<Lang, string>> = {

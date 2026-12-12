@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { signInWithPassword } from '../lib/supabase'
 import { LANGUAGE_NAMES, SUPPORTED_LANGS, detectLang, t, type Lang } from '../lib/i18n'
+import Engelchen from '../components/icons/Engelchen'
+import Diablito from '../components/icons/Diablito'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -26,64 +28,91 @@ export default function Login() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-diabla-gold">Diabla</h1>
-        <select
-          value={lang}
-          onChange={(e) => setLang(e.target.value as Lang)}
-          className="rounded-lg border border-diabla-outline bg-transparent px-2 py-1 text-xs"
-        >
-          {SUPPORTED_LANGS.map((l) => (
-            <option key={l} value={l}>{LANGUAGE_NAMES[l]}</option>
-          ))}
-        </select>
+    <div className="relative min-h-screen overflow-hidden">
+      {/* Glow-Hintergrund: Teufelsrot links, Engelsgold rechts */}
+      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-diabla-red/25 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-diabla-gold/20 blur-3xl" />
+
+      <div className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center p-6">
+        <div className="flex justify-end">
+          <select
+            value={lang}
+            onChange={(e) => setLang(e.target.value as Lang)}
+            className="rounded-lg border border-diabla-outline bg-transparent px-2 py-1 text-xs text-diabla-muted"
+          >
+            {SUPPORTED_LANGS.map((l) => (
+              <option key={l} value={l}>{LANGUAGE_NAMES[l]}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Hero: Logo + Engelchen vs. Diablito + Tagline */}
+        <div className="mt-2 flex flex-col items-center text-center">
+          <div className="flex items-center gap-4">
+            <div className="rounded-full border border-diabla-gold/40 bg-diabla-gold/10 p-3 shadow-[0_0_24px_rgba(212,175,55,0.25)]">
+              <Engelchen filled size={40} />
+            </div>
+            <span className="text-xl font-black text-diabla-muted">×</span>
+            <div className="rounded-full border border-diabla-red/40 bg-diabla-red/10 p-3 shadow-[0_0_24px_rgba(140,15,38,0.35)]">
+              <Diablito filled size={40} />
+            </div>
+          </div>
+
+          <h1 className="mt-5 text-4xl font-black tracking-tight text-diabla-gold drop-shadow-[0_0_18px_rgba(140,15,38,0.45)]">
+            Diabla
+          </h1>
+          <p className="mt-2 text-sm font-semibold italic text-diabla-ivory">
+            {t(lang, 'login.heroTagline')}
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-diabla-muted">
+            {t(lang, 'login.heroSubtitle')}
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-8 space-y-4 rounded-2xl border border-diabla-outline/40 bg-black/10 p-5">
+          <label className="block text-sm">
+            {t(lang, 'login.email')}
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-2"
+              placeholder={t(lang, 'login.emailPlaceholder')}
+            />
+          </label>
+          <label className="block text-sm">
+            {t(lang, 'login.password')}
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-2"
+            />
+          </label>
+
+          {error && <p className="text-sm text-diabla-red">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="w-full rounded-lg bg-diabla-gold py-2.5 font-semibold text-diabla-bg transition hover:brightness-110 disabled:opacity-50"
+          >
+            {busy ? t(lang, 'login.submitting') : t(lang, 'login.submit')}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-diabla-muted">
+          {t(lang, 'login.noAccount')}{' '}
+          <Link to="/register" className="text-diabla-gold">
+            {t(lang, 'login.registerLink')}
+          </Link>
+        </p>
+        <p className="mt-2 text-center text-sm">
+          <Link to="/pin" className="text-diabla-muted">{t(lang, 'pinLogin.title')} →</Link>
+        </p>
       </div>
-      <p className="mt-1 text-sm text-diabla-muted">{t(lang, 'login.subtitle')}</p>
-
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-        <label className="block text-sm">
-          {t(lang, 'login.email')}
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-2"
-            placeholder={t(lang, 'login.emailPlaceholder')}
-          />
-        </label>
-        <label className="block text-sm">
-          {t(lang, 'login.password')}
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-2"
-          />
-        </label>
-
-        {error && <p className="text-sm text-diabla-red">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={busy}
-          className="w-full rounded-lg bg-diabla-gold py-2.5 font-semibold text-diabla-bg disabled:opacity-50"
-        >
-          {busy ? t(lang, 'login.submitting') : t(lang, 'login.submit')}
-        </button>
-      </form>
-
-      <p className="mt-6 text-center text-sm text-diabla-muted">
-        {t(lang, 'login.noAccount')}{' '}
-        <Link to="/register" className="text-diabla-gold">
-          {t(lang, 'login.registerLink')}
-        </Link>
-      </p>
-      <p className="mt-2 text-center text-sm">
-        <Link to="/pin" className="text-diabla-muted">{t(lang, 'pinLogin.title')} →</Link>
-      </p>
     </div>
   )
 }

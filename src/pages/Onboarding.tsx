@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { createOwnProfile, fetchVenueByInviteCode, type StaffRole, type Venue } from '../lib/supabase'
-import { LANGUAGE_NAMES, SUPPORTED_LANGS, normalizeLang, roleLabel, t, type Lang } from '../lib/i18n'
+import { LANGUAGE_NAMES, SUPPORTED_LANGS, roleLabel, t, type Lang } from '../lib/i18n'
 
 const ROLES: StaffRole[] = ['kellner', 'barkeeper', 'host', 'koch', 'schichtleiter', 'manager', 'inhaber']
 
@@ -15,7 +15,7 @@ export default function Onboarding() {
   const [venue, setVenue] = useState<Venue | null>(null)
   const [name, setName] = useState('')
   const [role, setRole] = useState<StaffRole>('kellner')
-  const [language, setLanguage] = useState<Lang>(normalizeLang(navigator.language.slice(0, 2)))
+  const [language, setLanguage] = useState<Lang>('en')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 

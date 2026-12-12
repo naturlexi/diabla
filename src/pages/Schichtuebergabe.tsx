@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { coachingTipForScores } from '../lib/coaching'
 import { normalizeLang, t, terminology } from '../lib/i18n'
+import { isTtsSupported, speak, stopSpeaking } from '../lib/tts'
 import {
   computeRatingFlag,
   currentShiftFor,
@@ -33,6 +34,9 @@ export default function Schichtuebergabe() {
   const [scoring, setScoring] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG)
   const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const [scopeLabel, setScopeLabel] = useState<string>('')
+  const [speaking, setSpeaking] = useState(false)
+
+  useEffect(() => () => stopSpeaking(), [])
 
   useEffect(() => {
     if (!profile) return
@@ -77,6 +81,32 @@ export default function Schichtuebergabe() {
     tip: flag === 'problem' ? coachingTipForScores(rating.scores, lang) : null
   }))
 
+  const problemTables = flagged
+    .filter((x) => x.flag === 'problem')
+    .map((x) => x.rating.table_ref)
+    .filter((ref): ref is string => Boolean(ref))
+    .slice(0, 3)
+
+  const summaryText =
+    ratings.length === 0
+      ? t(lang, 'schicht.ttsSummaryNone')
+      : [
+          t(lang, 'schicht.ttsSummaryBase', { count: String(ratings.length), problem: String(problemCount), dream: String(superCount) }),
+          problemTables.length > 0 ? t(lang, 'schicht.ttsSummaryTables', { tables: problemTables.join(', ') }) : ''
+        ]
+          .filter(Boolean)
+          .join(' ')
+
+  const handleToggleSpeak = () => {
+    if (speaking) {
+      stopSpeaking()
+      setSpeaking(false)
+      return
+    }
+    setSpeaking(true)
+    speak(summaryText, lang, () => setSpeaking(false))
+  }
+
   return (
     <div className="mx-auto max-w-md p-5">
       <header className="py-3">
@@ -105,6 +135,18 @@ export default function Schichtuebergabe() {
               <div className="mt-1 text-xl font-semibold">{superCount}</div>
             </div>
           </div>
+
+          {isTtsSupported() && (
+            <button
+              type="button"
+              onClick={handleToggleSpeak}
+              className={`mt-4 w-full rounded-xl border py-2 text-sm font-semibold ${
+                speaking ? 'border-diabla-red/50 bg-diabla-red/10 text-diabla-red' : 'border-diabla-gold/50 bg-diabla-gold/10 text-diabla-gold'
+              }`}
+            >
+              {speaking ? t(lang, 'schicht.stopReading') : t(lang, 'schicht.readAloud')}
+            </button>
+          )}
 
           <h2 className="mt-5 text-sm font-semibold text-diabla-muted">{terminology.shiftHighlightsTitle(lang, tc)}</h2>
           {ratings.length === 0 ? (

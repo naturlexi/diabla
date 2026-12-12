@@ -343,6 +343,25 @@ const SECTIONS: HelpSection[] = [
     }
   },
   {
+    id: 'vorlesen',
+    icon: '🔊',
+    title: { de: 'Schichtübergabe vorlesen lassen', en: 'Have the shift handover read aloud', es: 'Escuchar el relevo de turno' },
+    body: {
+      de: [
+        'Über „🔊 Zusammenfassung vorlesen" in der Schichtübergabe liest das Gerät eine kurze gesprochene Zusammenfassung vor (Anzahl Bewertungen, herausfordernde Fälle, Traumgäste, betroffene Tische) — praktisch, wenn Hände oder Augen gerade anderweitig gebraucht werden.',
+        'Nutzt die Sprachausgabe des Geräts/Browsers in der jeweils eingestellten Sprache (DE/EN/ES). Auf manchen älteren Browsern ist der Button evtl. nicht sichtbar, wenn Sprachausgabe nicht unterstützt wird.'
+      ],
+      en: [
+        'The "🔊 Read summary aloud" button in the shift handover has the device speak a short summary out loud (number of ratings, challenging cases, dream guests, affected tables) — handy when hands or eyes are busy elsewhere.',
+        'Uses the device/browser\'s built-in speech output in the currently set language (DE/EN/ES). On some older browsers the button may not appear if speech output isn\'t supported.'
+      ],
+      es: [
+        'El botón "🔊 Leer resumen en voz alta" en el relevo de turno hace que el dispositivo lea en voz alta un resumen breve (número de valoraciones, casos difíciles, clientes soñados, mesas afectadas) — útil cuando las manos o los ojos están ocupados.',
+        'Usa la síntesis de voz del dispositivo/navegador en el idioma configurado (DE/EN/ES). En algunos navegadores antiguos el botón puede no aparecer si no se admite la síntesis de voz.'
+      ]
+    }
+  },
+  {
     id: 'bezeichnungen',
     icon: '🏷️',
     title: { de: 'Eigene Bezeichnungen (branchenneutral)', en: 'Custom wording (industry-neutral)', es: 'Terminología propia (neutral por sector)' },

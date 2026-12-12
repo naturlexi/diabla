@@ -262,12 +262,16 @@ const dict = {
   'schicht.problemGuests': { de: 'Problemgäste', en: 'Problem guests', es: 'Clientes problemáticos' },
   'schicht.dreamGuest': { de: 'Traumgast', en: 'Dream guest', es: 'Cliente soñado' },
   'schicht.highlightsTitle': { de: 'Highlights der Schicht', en: 'Shift highlights', es: 'Lo más destacado del turno' },
-  'schicht.summary': {
-    de: 'Fazit: Ruhiger Abend, zwei Problemfälle dokumentiert und geflaggt, ein Stammgast hat sich besonders hervorgetan. Nächste Schicht sollte Tisch 12 im Blick behalten.',
-    en: 'Summary: Quiet evening, two problem cases documented and flagged, one regular stood out positively. Next shift should keep an eye on table 12.',
-    es: 'Resumen: noche tranquila, dos casos problemáticos documentados y marcados, un cliente habitual destacó positivamente. El siguiente turno debería vigilar la mesa 12.'
-  },
   'schicht.confirmRead': { de: 'Als gelesen bestätigen', en: 'Mark as read', es: 'Confirmar lectura' },
+  'schicht.ttsSummaryBase': {
+    de: '{{count}} Bewertungen in dieser Schicht, davon {{problem}} herausfordernd und {{dream}} Traumgäste.',
+    en: '{{count}} ratings this shift, including {{problem}} challenging and {{dream}} dream guests.',
+    es: '{{count}} valoraciones en este turno, incluidas {{problem}} difíciles y {{dream}} clientes soñados.'
+  },
+  'schicht.ttsSummaryTables': { de: 'Im Blick behalten: {{tables}}.', en: 'Keep an eye on: {{tables}}.', es: 'Vigilar: {{tables}}.' },
+  'schicht.ttsSummaryNone': { de: 'Keine Bewertungen in dieser Schicht.', en: 'No ratings this shift.', es: 'Sin valoraciones en este turno.' },
+  'schicht.readAloud': { de: '🔊 Zusammenfassung vorlesen', en: '🔊 Read summary aloud', es: '🔊 Leer resumen en voz alta' },
+  'schicht.stopReading': { de: '⏹ Stopp', en: '⏹ Stop', es: '⏹ Detener' },
 
   'gastcheck.title': { de: 'Gast-Check', en: 'Guest check', es: 'Verificación de cliente' },
   'gastcheck.intro': {

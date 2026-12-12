@@ -26,6 +26,7 @@ import Dashboard from './pages/Dashboard'
 import BewertungDetail from './pages/BewertungDetail'
 import Schichtuebergabe from './pages/Schichtuebergabe'
 import Analytics from './pages/Analytics'
+import Leaderboard from './pages/Leaderboard'
 
 export default function App() {
   return (
@@ -72,6 +73,7 @@ export default function App() {
             <Route path="/bewertung/:id" element={<RequireAuth><BewertungDetail /></RequireAuth>} />
             <Route path="/schichtuebergabe" element={<RequireAuth><Schichtuebergabe /></RequireAuth>} />
             <Route path="/admin/analytics" element={<RequireAuth><Analytics /></RequireAuth>} />
+            <Route path="/leaderboard" element={<RequireAuth><Leaderboard /></RequireAuth>} />
           </Routes>
         </div>
       </BrowserRouter>

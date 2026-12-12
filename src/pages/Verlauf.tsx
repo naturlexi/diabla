@@ -70,6 +70,9 @@ export default function Verlauf() {
           <Link to="/gast-check" aria-label={t(lang, 'nav.gastCheck')} title={t(lang, 'nav.gastCheck')} className="rounded-full border border-diabla-outline px-2.5 py-1">
             📞
           </Link>
+          <Link to="/dashboard" aria-label="Dashboard" title="Dashboard" className="rounded-full border border-diabla-outline px-2.5 py-1">
+            📈
+          </Link>
           <Link to="/hilfe" aria-label={t(lang, 'nav.hilfe')} title={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2.5 py-1">
             ❔
           </Link>

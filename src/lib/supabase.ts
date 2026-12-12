@@ -597,6 +597,7 @@ export interface RatingSummaryItem {
   table_ref: string | null
   shift: string | null
   created_at: string
+  created_by: string | null
   scores: RatingSummaryScore[]
 }
 
@@ -615,7 +616,7 @@ export async function fetchRatingsSince(venueId: string, sinceISO: string): Prom
   const [{ data, error }, categories] = await Promise.all([
     supabase
       .from('ratings')
-      .select('id, table_ref, shift, created_at, rating_scores(category_id, polarity, magnitude)')
+      .select('id, table_ref, shift, created_at, created_by, rating_scores(category_id, polarity, magnitude)')
       .eq('venue_id', venueId)
       .gte('created_at', sinceISO)
       .order('created_at', { ascending: false }),
@@ -631,6 +632,7 @@ export async function fetchRatingsSince(venueId: string, sinceISO: string): Prom
       table_ref: r.table_ref,
       shift: r.shift,
       created_at: r.created_at,
+      created_by: r.created_by,
       scores: rawScores.map((s) => {
         const cat = categoryById.get(s.category_id)
         return {
@@ -643,6 +645,58 @@ export async function fetchRatingsSince(venueId: string, sinceISO: string): Prom
       })
     }
   })
+}
+
+export interface LeaderboardEntry {
+  profile_id: string
+  name: string
+  role: StaffRole
+  ratingCount: number
+  points: number
+  avgMood: number
+  superCount: number
+}
+
+/**
+ * Echtes Gamification-Leaderboard: rankt Mitarbeiter:innen nach den Bewertungen, die sie selbst
+ * erfasst haben (created_by) – "Punkte" = Summe aus Engelchen-Magnitude minus Teufel-Magnitude
+ * über alle eigenen Bewertungen im Zeitraum, plus Ø-Stimmung und Traumgast-Treffer als Zusatzinfo.
+ * Nur Bewertungen mit mind. 1 Score fließen ein; wer im Zeitraum nichts erfasst hat, taucht nicht auf.
+ */
+export async function fetchStaffLeaderboard(venueId: string, sinceISO: string, config: ScoringConfig): Promise<LeaderboardEntry[]> {
+  const [ratings, staff] = await Promise.all([fetchRatingsSince(venueId, sinceISO), fetchStaff(venueId)])
+  const staffById = new Map(staff.map((s) => [s.id, s]))
+
+  const byStaff = new Map<string, { points: number; moodSum: number; moodN: number; ratingCount: number; superCount: number }>()
+  for (const r of ratings) {
+    if (!r.created_by || !r.scores.length) continue
+    const entry = byStaff.get(r.created_by) ?? { points: 0, moodSum: 0, moodN: 0, ratingCount: 0, superCount: 0 }
+    entry.ratingCount += 1
+    for (const s of r.scores) {
+      const signed = s.polarity === 'engel' ? s.magnitude : -s.magnitude
+      entry.points += signed
+      entry.moodSum += signed
+      entry.moodN += 1
+    }
+    if (computeRatingFlag(r.scores, config) === 'super') entry.superCount += 1
+    byStaff.set(r.created_by, entry)
+  }
+
+  const result: LeaderboardEntry[] = []
+  for (const [profileId, agg] of byStaff) {
+    const p = staffById.get(profileId)
+    if (!p) continue // z.B. deaktiviertes/gelöschtes Profil
+    result.push({
+      profile_id: profileId,
+      name: p.name,
+      role: p.role,
+      ratingCount: agg.ratingCount,
+      points: agg.points,
+      avgMood: agg.moodN ? agg.moodSum / agg.moodN : 0,
+      superCount: agg.superCount
+    })
+  }
+  return result.sort((a, b) => b.points - a.points)
 }
 
 export async function fetchVenue(venueId: string): Promise<Venue | null> {
@@ -975,7 +1029,7 @@ export async function fetchGuestOfTheMonth(
 export async function fetchRatingsForGuest(guestId: string): Promise<RatingSummaryItem[]> {
   const { data, error } = await supabase
     .from('ratings')
-    .select('id, venue_id, table_ref, shift, created_at, rating_scores(category_id, polarity, magnitude)')
+    .select('id, venue_id, table_ref, shift, created_at, created_by, rating_scores(category_id, polarity, magnitude)')
     .eq('guest_id', guestId)
     .order('created_at', { ascending: false })
   if (error) throw error
@@ -993,6 +1047,7 @@ export async function fetchRatingsForGuest(guestId: string): Promise<RatingSumma
       table_ref: r.table_ref,
       shift: r.shift,
       created_at: r.created_at,
+      created_by: r.created_by,
       scores: rawScores.map((s) => {
         const cat = categoryById.get(s.category_id)
         return {

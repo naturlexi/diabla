@@ -229,6 +229,25 @@ const SECTIONS: HelpSection[] = [
     }
   },
   {
+    id: 'leaderboard',
+    icon: '🏆',
+    title: { de: 'Bestenliste (Gamification)', en: 'Leaderboard (gamification)', es: 'Clasificación (gamificación)' },
+    body: {
+      de: [
+        'Über das 🏆-Icon im Dashboard gelangt ihr zur Bestenliste: eine Rangliste des Teams nach den selbst erfassten Bewertungen (7/30/90 Tage wählbar). Punkte = Summe aller Engelchen- minus Teufel-Werte der eigenen Bewertungen, plus Anzeige der Traumgast-Treffer (😇).',
+        'Nur Mitarbeiter:innen, die im gewählten Zeitraum selbst mindestens eine Bewertung erfasst haben, tauchen auf. Der eigene Platz ist golden hervorgehoben.'
+      ],
+      en: [
+        'The 🏆 icon on the Dashboard opens the leaderboard: a team ranking based on the ratings each person recorded themselves (choose 7/30/90 days). Points = sum of all dream minus problem scores from your own ratings, plus a count of dream-guest hits (😇).',
+        'Only staff who recorded at least one rating in the chosen range show up. Your own spot is highlighted in gold.'
+      ],
+      es: [
+        'El icono 🏆 en el Dashboard abre la clasificación: un ranking del equipo según las valoraciones que cada persona registró (elige 7/30/90 días). Puntos = suma de todos los valores positivos menos los negativos de tus propias valoraciones, más el número de aciertos de cliente soñado (😇).',
+        'Solo aparece el personal que registró al menos una valoración en el período elegido. Tu propio puesto se resalta en dorado.'
+      ]
+    }
+  },
+  {
     id: 'branding',
     icon: '🎨',
     title: { de: 'Admin: Branding (Logo & Farbe)', en: 'Admin: branding (logo & color)', es: 'Admin: identidad visual (logo y color)' },

@@ -679,6 +679,18 @@ const dict = {
   'adminBranding.logoHint': { de: 'PNG, JPG, WebP oder SVG, am besten mit transparentem Hintergrund.', en: 'PNG, JPG, WebP or SVG, ideally with a transparent background.', es: 'PNG, JPG, WebP o SVG, idealmente con fondo transparente.' },
   'adminBranding.removeLogo': { de: 'Logo entfernen', en: 'Remove logo', es: 'Eliminar logo' },
 
+  'leaderboard.title': { de: 'Bestenliste', en: 'Leaderboard', es: 'Clasificación' },
+  'leaderboard.hint': {
+    de: 'Rangliste nach euren eigenen Bewertungskriterien – Punkte = Summe aus allen erfassten Engelchen- minus Teufel-Werten.',
+    en: 'Ranking by your own rating criteria – points = sum of all recorded dream minus problem scores.',
+    es: 'Clasificación según vuestros propios criterios de valoración – puntos = suma de todos los puntos positivos menos los negativos registrados.'
+  },
+  'leaderboard.loadError': { de: 'Bestenliste konnte nicht geladen werden', en: 'Leaderboard could not be loaded', es: 'No se pudo cargar la clasificación' },
+  'leaderboard.empty': { de: 'Für diesen Zeitraum liegen noch keine Bewertungen vor.', en: 'No ratings yet for this time range.', es: 'Todavía no hay valoraciones para este período.' },
+  'leaderboard.youBadge': { de: 'Du', en: 'You', es: 'Tú' },
+  'leaderboard.ratingCount': { de: '{{count}} Bewertungen', en: '{{count}} ratings', es: '{{count}} valoraciones' },
+  'leaderboard.pointsLabel': { de: 'Punkte', en: 'points', es: 'puntos' },
+
   'adminKriterien.title': { de: 'Problemgast-/Traumgast-Kriterien', en: 'Problem-guest / dream-guest criteria', es: 'Criterios de cliente problemático / soñado' },
 
   'adminBezeichnungen.title': { de: 'Bezeichnungen', en: 'Custom wording', es: 'Terminología propia' },

@@ -54,7 +54,9 @@ export default function AdminMitarbeiter() {
     setCreating(true)
     setError(null)
     try {
-      const result = await createStaffWithPin({ name: newName.trim(), role: newRole, language: lang })
+      // Neue Mitarbeiter:innen starten IMMER auf Englisch, unabhaengig von der Sprache
+      // des anlegenden Managers – jede:r stellt die eigene Sprache danach selbst im Profil um.
+      const result = await createStaffWithPin({ name: newName.trim(), role: newRole, language: 'en' })
       setRevealedPin({ name: result.name, pin: result.pin })
       setShowAdd(false)
       setNewName('')

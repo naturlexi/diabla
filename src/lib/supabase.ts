@@ -41,6 +41,7 @@ export interface RatingScoreInput {
 
 export interface NewRatingInput {
   venue_id: string
+  created_by: string
   table_ref?: string
   guest_phone_hash?: string
   comment?: string
@@ -48,6 +49,24 @@ export interface NewRatingInput {
   shift?: string
   scores: RatingScoreInput[]
   tag_keys?: string[]
+}
+
+export interface RatingListItem {
+  id: string
+  table_ref: string | null
+  created_at: string
+  top_score: { polarity: Polarity; magnitude: number } | null
+}
+
+export interface RatingDetail {
+  id: string
+  venue_id: string
+  table_ref: string | null
+  comment: string | null
+  created_at: string
+  created_by_name: string | null
+  scores: { category_key: string; label_de: string; polarity: Polarity; magnitude: number }[]
+  tags: string[]
 }
 
 export interface Profile {
@@ -87,6 +106,7 @@ export async function createRating(input: NewRatingInput) {
     .from('ratings')
     .insert({
       venue_id: input.venue_id,
+      created_by: input.created_by,
       table_ref: input.table_ref,
       guest_phone_hash: input.guest_phone_hash,
       comment: input.comment,
@@ -117,6 +137,69 @@ export async function createRating(input: NewRatingInput) {
   }
 
   return rating
+}
+
+/** Verlauf-Liste: neueste Bewertungen der eigenen Venue, mit dem stärksten Score als Badge. */
+export async function fetchRatings(venueId: string, limit = 50): Promise<RatingListItem[]> {
+  const { data, error } = await supabase
+    .from('ratings')
+    .select('id, table_ref, created_at, rating_scores(polarity, magnitude)')
+    .eq('venue_id', venueId)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+
+  return (data ?? []).map((r) => {
+    const scores = (r.rating_scores ?? []) as { polarity: Polarity; magnitude: number }[]
+    const top = scores.reduce<{ polarity: Polarity; magnitude: number } | null>((best, s) => {
+      if (!best || s.magnitude > best.magnitude) return s
+      return best
+    }, null)
+    return { id: r.id, table_ref: r.table_ref, created_at: r.created_at, top_score: top }
+  })
+}
+
+/** Eine einzelne Bewertung mit allen Kategorie-Scores, Tags und dem Namen des Erfassers. */
+export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail | null> {
+  const { data: rating, error: ratingErr } = await supabase
+    .from('ratings')
+    .select('id, venue_id, table_ref, comment, created_at, created_by')
+    .eq('id', ratingId)
+    .maybeSingle()
+  if (ratingErr) throw ratingErr
+  if (!rating) return null
+
+  const [{ data: scores, error: scoresErr }, { data: tagLinks, error: tagsErr }, categories] = await Promise.all([
+    supabase.from('rating_scores').select('category_key, polarity, magnitude').eq('rating_id', ratingId),
+    supabase.from('rating_tag_links').select('tag_key').eq('rating_id', ratingId),
+    fetchCategories()
+  ])
+  if (scoresErr) throw scoresErr
+  if (tagsErr) throw tagsErr
+
+  let createdByName: string | null = null
+  if (rating.created_by) {
+    const { data: creator } = await supabase.from('profiles').select('name').eq('id', rating.created_by).maybeSingle()
+    createdByName = creator?.name ?? null
+  }
+
+  const labelByKey = new Map(categories.map((c) => [c.key, c.label_de]))
+
+  return {
+    id: rating.id,
+    venue_id: rating.venue_id,
+    table_ref: rating.table_ref,
+    comment: rating.comment,
+    created_at: rating.created_at,
+    created_by_name: createdByName,
+    scores: (scores ?? []).map((s) => ({
+      category_key: s.category_key,
+      label_de: labelByKey.get(s.category_key) ?? s.category_key,
+      polarity: s.polarity as Polarity,
+      magnitude: s.magnitude
+    })),
+    tags: (tagLinks ?? []).map((t) => t.tag_key)
+  }
 }
 
 // --- Auth & Onboarding ---

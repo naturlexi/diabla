@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import RatingFlame from '../components/RatingFlame'
-import type { Polarity, RatingScoreInput } from '../lib/supabase'
+import { createRating, type Polarity, type RatingScoreInput } from '../lib/supabase'
+import { useAuth } from '../context/AuthContext'
 
 const CATEGORY_DEFS: { key: string; label: string; polarity: Polarity }[] = [
   { key: 'freundlichkeit', label: 'Freundlichkeit', polarity: 'engel' },
@@ -12,9 +13,14 @@ const CATEGORY_DEFS: { key: string; label: string; polarity: Polarity }[] = [
 ]
 
 export default function NeueBewertung() {
+  const navigate = useNavigate()
+  const { session, profile } = useAuth()
   const [tableRef, setTableRef] = useState('')
+  const [comment, setComment] = useState('')
   const [offline, setOffline] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [scores, setScores] = useState<Record<string, RatingScoreInput>>({})
 
   const handleChange = (key: string) => (polarity: Polarity, magnitude: number) => {
@@ -27,6 +33,26 @@ export default function NeueBewertung() {
       )
     } else {
       setToast(null)
+    }
+  }
+
+  const handleSave = async () => {
+    if (!session || !profile) return
+    setError(null)
+    setSaving(true)
+    try {
+      await createRating({
+        venue_id: profile.venue_id,
+        created_by: session.user.id,
+        table_ref: tableRef || undefined,
+        comment: comment || undefined,
+        scores: Object.values(scores)
+      })
+      navigate('/verlauf')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Bewertung konnte nicht gespeichert werden')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -67,13 +93,22 @@ export default function NeueBewertung() {
       </div>
 
       <textarea
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
         placeholder="Kommentar (optional)"
         className="mt-4 w-full rounded-lg border border-diabla-outline bg-transparent p-3 text-sm"
         rows={3}
       />
 
-      <button type="button" className="mt-4 w-full rounded-lg bg-diabla-gold py-2.5 font-semibold text-diabla-bg">
-        Bewertung speichern
+      {error && <p className="mt-3 text-sm text-diabla-red">{error}</p>}
+
+      <button
+        type="button"
+        onClick={handleSave}
+        disabled={saving || Object.keys(scores).length === 0}
+        className="mt-4 w-full rounded-lg bg-diabla-gold py-2.5 font-semibold text-diabla-bg disabled:opacity-50"
+      >
+        {saving ? 'Speichert …' : 'Bewertung speichern'}
       </button>
 
       {toast && (

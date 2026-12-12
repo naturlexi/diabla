@@ -151,43 +151,116 @@ export interface OpeningHour {
   close_time: string | null
 }
 
+type TranslatableEntity = 'rating_category' | 'rating_tag'
+
+interface LabelSet {
+  label_de: string
+  label_en: string
+  label_es: string
+}
+
+/**
+ * Übersetzungen (siehe Tabelle "translations") für eine Reihe von Entity-IDs auf einmal laden.
+ * Normalisiert die früher festen label_de/en/es-Spalten von rating_categories/rating_tags_catalog
+ * in eine generische, erweiterbare Tabelle – neue Sprachen brauchen künftig keine Schema-Änderung.
+ */
+async function fetchLabelsFor(entityType: TranslatableEntity, entityIds: string[]): Promise<Map<string, LabelSet>> {
+  const map = new Map<string, LabelSet>()
+  if (entityIds.length === 0) return map
+  const { data, error } = await supabase
+    .from('translations')
+    .select('entity_id, locale, label')
+    .eq('entity_type', entityType)
+    .in('entity_id', entityIds)
+  if (error) throw error
+  for (const row of data ?? []) {
+    const labels = map.get(row.entity_id) ?? { label_de: '?', label_en: '?', label_es: '?' }
+    if (row.locale === 'de') labels.label_de = row.label
+    else if (row.locale === 'en') labels.label_en = row.label
+    else if (row.locale === 'es') labels.label_es = row.label
+    map.set(row.entity_id, labels)
+  }
+  return map
+}
+
+async function writeLabels(entityType: TranslatableEntity, entityId: string, labels: LabelSet): Promise<void> {
+  const rows = [
+    { entity_type: entityType, entity_id: entityId, locale: 'de', label: labels.label_de },
+    { entity_type: entityType, entity_id: entityId, locale: 'en', label: labels.label_en },
+    { entity_type: entityType, entity_id: entityId, locale: 'es', label: labels.label_es }
+  ]
+  const { error } = await supabase.from('translations').upsert(rows, { onConflict: 'entity_type,entity_id,locale' })
+  if (error) throw error
+}
+
 /** Kategorien der eigenen Venue. Für die Bewertungs-Erfassung nur aktive, fürs Admin-Panel alle. */
 export async function fetchCategories(venueId: string, opts: { includeInactive?: boolean } = {}): Promise<RatingCategory[]> {
-  let query = supabase.from('rating_categories').select('*').eq('venue_id', venueId).order('sort_order', { ascending: true })
+  let query = supabase.from('rating_categories').select('id, venue_id, key, sort_order, is_active').eq('venue_id', venueId).order('sort_order', { ascending: true })
   if (!opts.includeInactive) query = query.eq('is_active', true)
   const { data, error } = await query
   if (error) throw error
-  return data ?? []
+  const rows = data ?? []
+  const labels = await fetchLabelsFor('rating_category', rows.map((r) => r.id))
+  return rows.map((r) => ({ ...r, ...(labels.get(r.id) ?? { label_de: '?', label_en: '?', label_es: '?' }) }))
 }
 
 export async function fetchTags(venueId: string, opts: { includeInactive?: boolean } = {}): Promise<RatingTag[]> {
-  let query = supabase.from('rating_tags_catalog').select('*').eq('venue_id', venueId)
+  let query = supabase.from('rating_tags_catalog').select('id, venue_id, key, is_active').eq('venue_id', venueId)
   if (!opts.includeInactive) query = query.eq('is_active', true)
   const { data, error } = await query
   if (error) throw error
-  return data ?? []
+  const rows = data ?? []
+  const labels = await fetchLabelsFor('rating_tag', rows.map((r) => r.id))
+  return rows.map((r) => ({ ...r, ...(labels.get(r.id) ?? { label_de: '?', label_en: '?', label_es: '?' }) }))
 }
 
-export async function createCategory(input: { venue_id: string; key: string; label_de: string; label_en: string; label_es: string; sort_order: number }) {
-  const { data, error } = await supabase.from('rating_categories').insert(input).select().single()
+export async function createCategory(input: { venue_id: string; key: string; label_de: string; label_en: string; label_es: string; sort_order: number }): Promise<RatingCategory> {
+  const { label_de, label_en, label_es, ...rest } = input
+  const { data, error } = await supabase.from('rating_categories').insert(rest).select('id, venue_id, key, sort_order, is_active').single()
   if (error) throw error
-  return data as RatingCategory
+  await writeLabels('rating_category', data.id, { label_de, label_en, label_es })
+  return { ...data, label_de, label_en, label_es }
 }
 
 export async function updateCategory(id: string, patch: Partial<Pick<RatingCategory, 'label_de' | 'label_en' | 'label_es' | 'sort_order' | 'is_active'>>) {
-  const { error } = await supabase.from('rating_categories').update(patch).eq('id', id)
-  if (error) throw error
+  const { label_de, label_en, label_es, ...rest } = patch
+  if (Object.keys(rest).length > 0) {
+    const { error } = await supabase.from('rating_categories').update(rest).eq('id', id)
+    if (error) throw error
+  }
+  if (label_de !== undefined || label_en !== undefined || label_es !== undefined) {
+    // translations hat keine Teilspalten – für ein Teil-Update erst die aktuellen Labels holen.
+    const current = (await fetchLabelsFor('rating_category', [id])).get(id) ?? { label_de: '', label_en: '', label_es: '' }
+    await writeLabels('rating_category', id, {
+      label_de: label_de ?? current.label_de,
+      label_en: label_en ?? current.label_en,
+      label_es: label_es ?? current.label_es
+    })
+  }
 }
 
-export async function createTag(input: { venue_id: string; key: string; label_de: string; label_en: string; label_es: string }) {
-  const { data, error } = await supabase.from('rating_tags_catalog').insert(input).select().single()
+export async function createTag(input: { venue_id: string; key: string; label_de: string; label_en: string; label_es: string }): Promise<RatingTag> {
+  const { label_de, label_en, label_es, ...rest } = input
+  const { data, error } = await supabase.from('rating_tags_catalog').insert(rest).select('id, venue_id, key, is_active').single()
   if (error) throw error
-  return data as RatingTag
+  await writeLabels('rating_tag', data.id, { label_de, label_en, label_es })
+  return { ...data, label_de, label_en, label_es }
 }
 
 export async function updateTag(id: string, patch: Partial<Pick<RatingTag, 'label_de' | 'label_en' | 'label_es' | 'is_active'>>) {
-  const { error } = await supabase.from('rating_tags_catalog').update(patch).eq('id', id)
-  if (error) throw error
+  const { label_de, label_en, label_es, ...rest } = patch
+  if (Object.keys(rest).length > 0) {
+    const { error } = await supabase.from('rating_tags_catalog').update(rest).eq('id', id)
+    if (error) throw error
+  }
+  if (label_de !== undefined || label_en !== undefined || label_es !== undefined) {
+    const current = (await fetchLabelsFor('rating_tag', [id])).get(id) ?? { label_de: '', label_en: '', label_es: '' }
+    await writeLabels('rating_tag', id, {
+      label_de: label_de ?? current.label_de,
+      label_en: label_en ?? current.label_en,
+      label_es: label_es ?? current.label_es
+    })
+  }
 }
 
 /**
@@ -498,32 +571,35 @@ export function topFlagCategoryLabel(scores: RatingSummaryScore[], flag: RatingF
 
 /** Bewertungen der Venue seit einem Zeitpunkt, mit vollen Scores inkl. Kategorie-Labels (für Schichtübergabe-Auswertung). */
 export async function fetchRatingsSince(venueId: string, sinceISO: string): Promise<RatingSummaryItem[]> {
-  const { data, error } = await supabase
-    .from('ratings')
-    .select('id, table_ref, shift, created_at, rating_scores(polarity, magnitude, rating_categories(label_de, label_en, label_es))')
-    .eq('venue_id', venueId)
-    .gte('created_at', sinceISO)
-    .order('created_at', { ascending: false })
+  const [{ data, error }, categories] = await Promise.all([
+    supabase
+      .from('ratings')
+      .select('id, table_ref, shift, created_at, rating_scores(category_id, polarity, magnitude)')
+      .eq('venue_id', venueId)
+      .gte('created_at', sinceISO)
+      .order('created_at', { ascending: false }),
+    fetchCategories(venueId, { includeInactive: true })
+  ])
   if (error) throw error
+  const categoryById = new Map(categories.map((c) => [c.id, c]))
 
   return (data ?? []).map((r) => {
-    const rawScores = (r.rating_scores ?? []) as unknown as {
-      polarity: Polarity
-      magnitude: number
-      rating_categories: { label_de: string; label_en: string; label_es: string } | null
-    }[]
+    const rawScores = (r.rating_scores ?? []) as unknown as { category_id: string; polarity: Polarity; magnitude: number }[]
     return {
       id: r.id,
       table_ref: r.table_ref,
       shift: r.shift,
       created_at: r.created_at,
-      scores: rawScores.map((s) => ({
-        polarity: s.polarity,
-        magnitude: s.magnitude,
-        label_de: s.rating_categories?.label_de ?? '?',
-        label_en: s.rating_categories?.label_en ?? '?',
-        label_es: s.rating_categories?.label_es ?? '?'
-      }))
+      scores: rawScores.map((s) => {
+        const cat = categoryById.get(s.category_id)
+        return {
+          polarity: s.polarity,
+          magnitude: s.magnitude,
+          label_de: cat?.label_de ?? '?',
+          label_en: cat?.label_en ?? '?',
+          label_es: cat?.label_es ?? '?'
+        }
+      })
     }
   })
 }
@@ -826,29 +902,34 @@ export async function fetchGuestOfTheMonth(
 export async function fetchRatingsForGuest(guestId: string): Promise<RatingSummaryItem[]> {
   const { data, error } = await supabase
     .from('ratings')
-    .select('id, table_ref, shift, created_at, rating_scores(polarity, magnitude, rating_categories(label_de, label_en, label_es))')
+    .select('id, venue_id, table_ref, shift, created_at, rating_scores(category_id, polarity, magnitude)')
     .eq('guest_id', guestId)
     .order('created_at', { ascending: false })
   if (error) throw error
+  const rows = data ?? []
+  if (rows.length === 0) return []
 
-  return (data ?? []).map((r) => {
-    const rawScores = (r.rating_scores ?? []) as unknown as {
-      polarity: Polarity
-      magnitude: number
-      rating_categories: { label_de: string; label_en: string; label_es: string } | null
-    }[]
+  // Alle Bewertungen eines Gastprofils gehören zur selben Venue (guests ist venue-scoped).
+  const categories = await fetchCategories(rows[0].venue_id, { includeInactive: true })
+  const categoryById = new Map(categories.map((c) => [c.id, c]))
+
+  return rows.map((r) => {
+    const rawScores = (r.rating_scores ?? []) as unknown as { category_id: string; polarity: Polarity; magnitude: number }[]
     return {
       id: r.id,
       table_ref: r.table_ref,
       shift: r.shift,
       created_at: r.created_at,
-      scores: rawScores.map((s) => ({
-        polarity: s.polarity,
-        magnitude: s.magnitude,
-        label_de: s.rating_categories?.label_de ?? '?',
-        label_en: s.rating_categories?.label_en ?? '?',
-        label_es: s.rating_categories?.label_es ?? '?'
-      }))
+      scores: rawScores.map((s) => {
+        const cat = categoryById.get(s.category_id)
+        return {
+          polarity: s.polarity,
+          magnitude: s.magnitude,
+          label_de: cat?.label_de ?? '?',
+          label_en: cat?.label_en ?? '?',
+          label_es: cat?.label_es ?? '?'
+        }
+      })
     }
   })
 }

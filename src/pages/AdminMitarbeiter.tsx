@@ -202,7 +202,14 @@ export default function AdminMitarbeiter() {
           <li key={p.id} className={`rounded-xl border border-diabla-outline/40 p-3 ${p.is_active === false ? 'opacity-50' : ''}`}>
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-sm font-medium">{p.name}</div>
+                <div className="flex items-center gap-1.5 text-sm font-medium">
+                  {p.name}
+                  {p.is_demo && (
+                    <span className="rounded-full border border-diabla-gold/50 px-1.5 py-0.5 text-[10px] font-semibold text-diabla-gold">
+                      {t(lang, 'demo.badge')}
+                    </span>
+                  )}
+                </div>
                 <div className="text-xs text-diabla-muted">
                   {roleLabel(p.role, lang)}
                   {p.is_active === false && <> · {t(lang, 'admin.inactiveBadge')}</>}

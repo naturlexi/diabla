@@ -76,6 +76,7 @@ export interface RatingListItem {
   guest_name: string | null
   guest_nickname: string | null
   top_score: { polarity: Polarity; magnitude: number } | null
+  is_demo?: boolean
 }
 
 export interface RatingDetail {
@@ -105,6 +106,7 @@ export interface Profile {
   is_active?: boolean
   login_email?: string | null
   department?: Department | null
+  is_demo?: boolean
 }
 
 export interface ScoringConfig {
@@ -388,7 +390,7 @@ export async function createRating(input: NewRatingInput) {
 export async function fetchRatings(venueId: string, limit = 50): Promise<RatingListItem[]> {
   const { data, error } = await supabase
     .from('ratings')
-    .select('id, table_ref, created_at, guest_id, guests(name, nickname), rating_scores(polarity, magnitude)')
+    .select('id, table_ref, created_at, guest_id, is_demo, guests(name, nickname), rating_scores(polarity, magnitude)')
     .eq('venue_id', venueId)
     .order('created_at', { ascending: false })
     .limit(limit)
@@ -408,7 +410,8 @@ export async function fetchRatings(venueId: string, limit = 50): Promise<RatingL
       guest_id: r.guest_id,
       guest_name: guest?.name ?? null,
       guest_nickname: guest?.nickname ?? null,
-      top_score: top
+      top_score: top,
+      is_demo: Boolean(r.is_demo)
     }
   })
 }
@@ -686,6 +689,31 @@ export async function createStaffWithPin(input: { name: string; role: StaffRole;
   return data as CreateStaffResult
 }
 
+export interface DemoSeedResult {
+  staff: { name: string; role: StaffRole; pin: string }[]
+  venue_invite_code: string | null
+}
+
+/**
+ * Legt (oder erneuert) drei anschauliche, klar als "Demo" markierte Testeinträge an – Personal
+ * verschiedener Rollen/Abteilungen, Gäste, Bewertungen (positiv/negativ/wiederkehrend) – damit
+ * neue Nutzer:innen durch die App klicken können, bevor echte Daten vorhanden sind. Räumt dafür
+ * zuerst eventuell vorhandene alte Demo-Daten auf (idempotent, kein Duplikat-Wachstum bei erneutem Klick).
+ */
+export async function seedDemoData(): Promise<DemoSeedResult> {
+  const { data, error } = await supabase.functions.invoke('admin-demo-data', { body: { action: 'seed' } })
+  if (error) throw error
+  if (data?.error) throw new Error(data.error)
+  return data as DemoSeedResult
+}
+
+/** Entfernt alle mit is_demo=true markierten Mitarbeiter, Gäste und Bewertungen wieder vollständig. */
+export async function clearDemoData(): Promise<void> {
+  const { data, error } = await supabase.functions.invoke('admin-demo-data', { body: { action: 'clear' } })
+  if (error) throw error
+  if (data?.error) throw new Error(data.error)
+}
+
 export async function resetStaffPin(profileId: string): Promise<{ pin: string }> {
   const { data, error } = await supabase.functions.invoke('admin-create-staff', {
     body: { action: 'reset_pin', profile_id: profileId }
@@ -801,6 +829,7 @@ export interface Guest {
   is_active: boolean
   created_at: string
   updated_at: string
+  is_demo?: boolean
 }
 
 /** Sucht Gäste der eigenen Venue per Name/Spitzname (für die Auswahl in „Neue Bewertung"). */

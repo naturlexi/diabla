@@ -55,7 +55,14 @@ export default function Gaeste() {
         {filtered.map((g) => (
           <li key={g.id}>
             <Link to={`/gast/${g.id}`} className="block rounded-xl border border-diabla-outline/40 p-3">
-              <div className="text-sm font-medium">{guestDisplayName(g)}</div>
+              <div className="flex items-center gap-1.5 text-sm font-medium">
+                {guestDisplayName(g)}
+                {g.is_demo && (
+                  <span className="rounded-full border border-diabla-gold/50 px-1.5 py-0.5 text-[10px] font-semibold text-diabla-gold">
+                    {t(lang, 'demo.badge')}
+                  </span>
+                )}
+              </div>
               <div className="mt-0.5 line-clamp-1 text-xs text-diabla-muted">
                 {g.description || t(lang, 'guests.noDescription')}
               </div>

@@ -407,6 +407,7 @@ const dict = {
     es: 'Opcional, solo relevante para propiedades grandes con áreas separadas.'
   },
   'department.none': { de: 'Keine Einschränkung', en: 'No restriction', es: 'Sin restricción' },
+  'demo.badge': { de: 'Demo', en: 'Demo', es: 'Demo' },
   'admin.languageLabel': { de: 'Sprache', en: 'Language', es: 'Idioma' },
   'admin.create': { de: 'Anlegen', en: 'Create', es: 'Crear' },
   'admin.creating': { de: 'Lege an …', en: 'Creating …', es: 'Creando …' },
@@ -638,6 +639,32 @@ const dict = {
   'adminHome.tileTischeDesc': { de: 'Benannte Plätze fürs Dropdown', en: 'Named spots for the dropdown', es: 'Puestos con nombre para el menú' },
   'adminHome.tileSchichtenDesc': { de: 'Zeitfenster & Öffnungszeiten', en: 'Time windows & opening hours', es: 'Franjas horarias y horarios' },
   'adminHome.tileBezeichnungenDesc': { de: 'Tisch/Schicht individuell benennen', en: 'Rename table/shift to fit your venue', es: 'Renombrar mesa/turno a tu gusto' },
+  'adminHome.groupTestdaten': { de: 'Testdaten', en: 'Test data', es: 'Datos de prueba' },
+  'adminHome.tileTestdatenDesc': { de: 'Zum Ausprobieren anlegen/löschen', en: 'Create/remove for trying things out', es: 'Crear/eliminar para probar' },
+
+  'demoData.title': { de: 'Testdaten', en: 'Test data', es: 'Datos de prueba' },
+  'demoData.intro': {
+    de: 'Legt drei anschauliche Testeinträge an – Mitarbeiter verschiedener Rollen, Gäste und Bewertungen (gut, schlecht, wiederkehrend) – damit ihr durch die App klicken könnt, bevor echte Daten da sind. Alle Testeinträge sind deutlich mit „Demo" markiert und lassen sich jederzeit mit einem Klick wieder vollständig entfernen, ohne echte Daten zu berühren.',
+    en: 'Creates three illustrative test entries – staff with different roles, guests and ratings (good, bad, repeat visit) – so you can click through the app before real data exists. All test entries are clearly marked "Demo" and can be fully removed again with one click at any time, without touching real data.',
+    es: 'Crea tres entradas de prueba ilustrativas – personal con distintos roles, huéspedes y valoraciones (buena, mala, visita repetida) – para que puedas recorrer la app antes de tener datos reales. Todas las entradas de prueba están claramente marcadas como "Demo" y pueden eliminarse por completo en cualquier momento con un clic, sin tocar datos reales.'
+  },
+  'demoData.seedButton': { de: '🧪 Testdaten anlegen', en: '🧪 Create test data', es: '🧪 Crear datos de prueba' },
+  'demoData.clearButton': { de: 'Testdaten löschen', en: 'Delete test data', es: 'Eliminar datos de prueba' },
+  'demoData.clearConfirm': {
+    de: 'Wirklich alle Testdaten (Demo-Mitarbeiter, -Gäste, -Bewertungen) endgültig löschen? Echte Daten sind davon nicht betroffen.',
+    en: 'Really permanently delete all test data (demo staff, guests, ratings)? Real data is not affected.',
+    es: '¿Eliminar definitivamente todos los datos de prueba (personal, huéspedes y valoraciones demo)? Los datos reales no se ven afectados.'
+  },
+  'demoData.clearConfirmButton': { de: 'Ja, endgültig löschen', en: 'Yes, delete permanently', es: 'Sí, eliminar definitivamente' },
+  'demoData.working': { de: 'Einen Moment …', en: 'One moment …', es: 'Un momento …' },
+  'demoData.error': { de: 'Testdaten konnten nicht verarbeitet werden', en: 'Test data could not be processed', es: 'No se pudieron procesar los datos de prueba' },
+  'demoData.doneTitle': { de: 'Testdaten angelegt ✓', en: 'Test data created ✓', es: 'Datos de prueba creados ✓' },
+  'demoData.doneHint': {
+    de: 'Mit diesen PINs über /pin als jeweilige Demo-Rolle einloggen, um die App aus deren Sicht zu sehen.',
+    en: 'Log in via /pin with these PINs as the respective demo role to see the app from their perspective.',
+    es: 'Inicia sesión vía /pin con estos PIN como el rol demo correspondiente para ver la app desde su perspectiva.'
+  },
+  'demoData.inviteCodeHint': { de: 'Betriebs-Code für /pin: {{code}}', en: 'Venue code for /pin: {{code}}', es: 'Código del local para /pin: {{code}}' },
 
   'adminKriterien.title': { de: 'Problemgast-/Traumgast-Kriterien', en: 'Problem-guest / dream-guest criteria', es: 'Criterios de cliente problemático / soñado' },
 

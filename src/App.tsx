@@ -10,6 +10,7 @@ import AdminHome from './pages/AdminHome'
 import AdminMitarbeiter from './pages/AdminMitarbeiter'
 import AdminKategorien from './pages/AdminKategorien'
 import AdminKriterien from './pages/AdminKriterien'
+import AdminTestdaten from './pages/AdminTestdaten'
 import AdminTische from './pages/AdminTische'
 import AdminSchichten from './pages/AdminSchichten'
 import AdminBezeichnungen from './pages/AdminBezeichnungen'
@@ -54,6 +55,7 @@ export default function App() {
             <Route path="/admin/mitarbeiter" element={<RequireAuth><AdminMitarbeiter /></RequireAuth>} />
             <Route path="/admin/kategorien" element={<RequireAuth><AdminKategorien /></RequireAuth>} />
             <Route path="/admin/kriterien" element={<RequireAuth><AdminKriterien /></RequireAuth>} />
+            <Route path="/admin/testdaten" element={<RequireAuth><AdminTestdaten /></RequireAuth>} />
             <Route path="/admin/tische" element={<RequireAuth><AdminTische /></RequireAuth>} />
             <Route path="/admin/schichten" element={<RequireAuth><AdminSchichten /></RequireAuth>} />
             <Route path="/admin/bezeichnungen" element={<RequireAuth><AdminBezeichnungen /></RequireAuth>} />

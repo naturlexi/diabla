@@ -114,8 +114,13 @@ export default function Verlauf() {
                 className="row-card flex items-center justify-between rounded-xl border border-diabla-outline/40 p-3"
               >
                 <div>
-                  <div className="text-sm font-medium">
+                  <div className="flex items-center gap-1.5 text-sm font-medium">
                     {guestName ?? e.table_ref ?? terminology.noTable(lang, tc)}
+                    {e.is_demo && (
+                      <span className="rounded-full border border-diabla-gold/50 px-1.5 py-0.5 text-[10px] font-semibold text-diabla-gold">
+                        {t(lang, 'demo.badge')}
+                      </span>
+                    )}
                   </div>
                   <div className="text-xs text-diabla-muted">
                     {guestName && e.table_ref ? `${e.table_ref} · ` : ''}{time}

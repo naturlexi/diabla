@@ -229,6 +229,25 @@ const SECTIONS: HelpSection[] = [
     }
   },
   {
+    id: 'testdaten',
+    icon: '🧪',
+    title: { de: 'Admin: Testdaten', en: 'Admin: test data', es: 'Admin: datos de prueba' },
+    body: {
+      de: [
+        'Unter Admin → „Testdaten" lassen sich mit einem Klick drei anschauliche Beispiel-Einträge anlegen: Mitarbeiter verschiedener Rollen (inkl. PIN zum Einloggen), zwei Gäste und drei Bewertungen (ein Traumgast-Moment, eine Beschwerde mit Problem-Flag, ein versöhnlicher zweiter Besuch) — so lässt sich Dashboard, Verlauf, Analytics & Co. direkt ausprobieren, bevor echte Daten da sind.',
+        'Alle Testeinträge sind überall mit einem goldenen „Demo"-Badge markiert. Über denselben Button lassen sie sich jederzeit wieder vollständig entfernen (inkl. der Demo-Logins) — echte Daten bleiben davon unberührt.'
+      ],
+      en: [
+        'Under Admin → "Test data" you can create three illustrative example entries with one click: staff with different roles (incl. a PIN to log in), two guests, and three ratings (a dream-guest moment, a complaint with a problem flag, and a conciliatory second visit) — so you can try out the Dashboard, History, Analytics and more right away, before real data exists.',
+        'Every test entry is marked everywhere with a gold "Demo" badge. The same button also removes them completely again at any time (including the demo logins) — real data stays untouched.'
+      ],
+      es: [
+        'En Admin → "Datos de prueba" puedes crear con un clic tres entradas de ejemplo ilustrativas: personal con distintos roles (con PIN para iniciar sesión), dos huéspedes y tres valoraciones (un momento de cliente soñado, una queja con marca de problema, y una segunda visita conciliadora) — así puedes probar el Dashboard, el Historial, Analytics y más antes de tener datos reales.',
+        'Todas las entradas de prueba están marcadas en todas partes con una insignia dorada "Demo". El mismo botón también las elimina por completo en cualquier momento (incluidos los accesos demo) — los datos reales no se ven afectados.'
+      ]
+    }
+  },
+  {
     id: 'abteilungen',
     icon: '🗂️',
     title: { de: 'Abteilungstrennung (Front Office/F&B)', en: 'Department split (Front Office/F&B)', es: 'Separación por departamentos (Front Office/F&B)' },

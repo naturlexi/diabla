@@ -1,12 +1,18 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-
-const ROLES = ['kellner', 'barkeeper', 'host', 'koch', 'schichtleiter', 'manager', 'inhaber'] as const
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { signOut } from '../lib/supabase'
 
 export default function Profil() {
-  const [name, setName] = useState('')
-  const [role, setRole] = useState<string>('kellner')
-  const [language, setLanguage] = useState('de')
+  const { profile, session } = useAuth()
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+
+  const handleSignOut = async () => {
+    setBusy(true)
+    await signOut()
+    navigate('/login')
+  }
 
   return (
     <div className="mx-auto max-w-md p-5">
@@ -23,50 +29,33 @@ export default function Profil() {
         </p>
       </div>
 
-      <form className="mt-5 space-y-4">
-        <label className="block text-sm">
-          Name
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-2 text-diabla-ivory"
-            placeholder="Dein Name"
-          />
-        </label>
+      <div className="mt-5 space-y-3 rounded-xl border border-diabla-outline/40 p-4 text-sm">
+        <div className="flex justify-between">
+          <span className="text-diabla-muted">Name</span>
+          <span>{profile?.name ?? '—'}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-diabla-muted">Rolle</span>
+          <span>{profile?.role ?? '—'}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-diabla-muted">E-Mail</span>
+          <span>{session?.user.email}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-diabla-muted">Sprache</span>
+          <span>{profile?.language ?? 'de'}</span>
+        </div>
+      </div>
 
-        <label className="block text-sm">
-          Rolle
-          <select
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-diabla-outline bg-diabla-bg px-3 py-2 text-diabla-ivory"
-          >
-            {ROLES.map((r) => (
-              <option key={r} value={r}>{r}</option>
-            ))}
-          </select>
-        </label>
-
-        <label className="block text-sm">
-          Sprache
-          <select
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-diabla-outline bg-diabla-bg px-3 py-2 text-diabla-ivory"
-          >
-            <option value="de">Deutsch</option>
-            <option value="en">English</option>
-            <option value="es">Español</option>
-          </select>
-        </label>
-
-        <button
-          type="submit"
-          className="w-full rounded-lg bg-diabla-gold py-2.5 font-semibold text-diabla-bg"
-        >
-          Speichern
-        </button>
-      </form>
+      <button
+        type="button"
+        onClick={handleSignOut}
+        disabled={busy}
+        className="mt-6 w-full rounded-lg border border-diabla-outline py-2.5 text-sm text-diabla-muted disabled:opacity-50"
+      >
+        Abmelden
+      </button>
     </div>
   )
 }

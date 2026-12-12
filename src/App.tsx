@@ -1,4 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
+import RequireAuth from './components/RequireAuth'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import Onboarding from './pages/Onboarding'
 import Profil from './pages/Profil'
 import NeueBewertung from './pages/NeueBewertung'
 import Sprachnotiz from './pages/Sprachnotiz'
@@ -10,20 +15,26 @@ import Schichtuebergabe from './pages/Schichtuebergabe'
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <div className="min-h-screen bg-diabla-bg text-diabla-ivory font-sans">
-        <Routes>
-          <Route path="/" element={<Navigate to="/verlauf" replace />} />
-          <Route path="/profil" element={<Profil />} />
-          <Route path="/neue-bewertung" element={<NeueBewertung />} />
-          <Route path="/sprachnotiz" element={<Sprachnotiz />} />
-          <Route path="/verlauf" element={<Verlauf />} />
-          <Route path="/gast-check" element={<GastCheck />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/bewertung/:id" element={<BewertungDetail />} />
-          <Route path="/schichtuebergabe" element={<Schichtuebergabe />} />
-        </Routes>
-      </div>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="min-h-screen bg-diabla-bg text-diabla-ivory font-sans">
+          <Routes>
+            <Route path="/" element={<Navigate to="/verlauf" replace />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+
+            <Route path="/profil" element={<RequireAuth><Profil /></RequireAuth>} />
+            <Route path="/neue-bewertung" element={<RequireAuth><NeueBewertung /></RequireAuth>} />
+            <Route path="/sprachnotiz" element={<RequireAuth><Sprachnotiz /></RequireAuth>} />
+            <Route path="/verlauf" element={<RequireAuth><Verlauf /></RequireAuth>} />
+            <Route path="/gast-check" element={<RequireAuth><GastCheck /></RequireAuth>} />
+            <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+            <Route path="/bewertung/:id" element={<RequireAuth><BewertungDetail /></RequireAuth>} />
+            <Route path="/schichtuebergabe" element={<RequireAuth><Schichtuebergabe /></RequireAuth>} />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }

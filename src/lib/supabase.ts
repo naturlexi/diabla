@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type Session } from '@supabase/supabase-js'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
@@ -13,6 +13,10 @@ export const supabase = createClient(url, anonKey)
 // --- Typen, die dem Supabase-Schema (siehe README) entsprechen ---
 
 export type Polarity = 'engel' | 'teufel'
+
+export type StaffRole =
+  | 'kellner' | 'barkeeper' | 'host' | 'spueler' | 'kuechenhilfe' | 'koch'
+  | 'sous_chef' | 'kuechenchef' | 'schichtleiter' | 'manager' | 'inhaber' | 'azubi'
 
 export interface RatingCategory {
   key: string
@@ -44,6 +48,23 @@ export interface NewRatingInput {
   shift?: string
   scores: RatingScoreInput[]
   tag_keys?: string[]
+}
+
+export interface Profile {
+  id: string
+  venue_id: string
+  name: string
+  role: StaffRole
+  language: string
+  created_at: string
+}
+
+export interface Venue {
+  id: string
+  name: string
+  venue_type: string
+  location: string | null
+  invite_code: string | null
 }
 
 export async function fetchCategories(): Promise<RatingCategory[]> {
@@ -96,4 +117,50 @@ export async function createRating(input: NewRatingInput) {
   }
 
   return rating
+}
+
+// --- Auth & Onboarding ---
+
+export async function getSession(): Promise<Session | null> {
+  const { data } = await supabase.auth.getSession()
+  return data.session
+}
+
+export async function signUpWithPassword(email: string, password: string) {
+  const { data, error } = await supabase.auth.signUp({ email, password })
+  if (error) throw error
+  return data
+}
+
+export async function signInWithPassword(email: string, password: string) {
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+  if (error) throw error
+  return data
+}
+
+export async function signOut() {
+  const { error } = await supabase.auth.signOut()
+  if (error) throw error
+}
+
+export async function fetchOwnProfile(userId: string): Promise<Profile | null> {
+  const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
+  if (error) throw error
+  return data
+}
+
+export async function fetchVenueByInviteCode(code: string): Promise<Venue | null> {
+  const { data, error } = await supabase
+    .from('venues')
+    .select('*')
+    .eq('invite_code', code.trim().toUpperCase())
+    .maybeSingle()
+  if (error) throw error
+  return data
+}
+
+export async function createOwnProfile(input: { id: string; venue_id: string; name: string; role: StaffRole; language: string }) {
+  const { data, error } = await supabase.from('profiles').insert(input).select().single()
+  if (error) throw error
+  return data as Profile
 }

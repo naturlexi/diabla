@@ -6,6 +6,7 @@ import {
   DEFAULT_TERMINOLOGY,
   fetchRatingDetail,
   fetchVenue,
+  getSignedVoiceNoteUrl,
   guestDisplayName,
   type RatingDetail,
   type TerminologyConfig
@@ -29,6 +30,7 @@ export default function BewertungDetail() {
   const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [audioSrc, setAudioSrc] = useState<string | null>(null)
 
   useEffect(() => {
     if (!id) return
@@ -36,7 +38,10 @@ export default function BewertungDetail() {
     fetchRatingDetail(id)
       .then((d) => {
         setDetail(d)
-        if (d) fetchVenue(d.venue_id).then((v) => setTc(v?.terminology ?? DEFAULT_TERMINOLOGY)).catch(() => {})
+        if (d) {
+          fetchVenue(d.venue_id).then((v) => setTc(v?.terminology ?? DEFAULT_TERMINOLOGY)).catch(() => {})
+          if (d.audio_url) getSignedVoiceNoteUrl(d.audio_url).then(setAudioSrc).catch(() => setAudioSrc(null))
+        }
       })
       .catch((err) => setError(err instanceof Error ? err.message : t(lang, 'bewertungDetail.loadError')))
       .finally(() => setLoading(false))
@@ -97,6 +102,8 @@ export default function BewertungDetail() {
           )}
 
           {detail.comment && <p className="mt-4 text-sm text-diabla-muted">{detail.comment}</p>}
+
+          {audioSrc && <audio controls src={audioSrc} className="mt-3 w-full" />}
         </>
       )}
     </div>

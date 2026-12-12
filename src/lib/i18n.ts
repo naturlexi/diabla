@@ -126,6 +126,7 @@ const dict = {
   'nav.schichtuebergabe': { de: 'Schichtübergabe', en: 'Shift handover', es: 'Relevo de turno' },
   'nav.neueBewertung': { de: 'Neue Bewertung', en: 'New rating', es: 'Nueva valoración' },
   'nav.gaeste': { de: 'Gäste', en: 'Guests', es: 'Clientes' },
+  'nav.gastCheck': { de: 'Gast-Check', en: 'Guest check', es: 'Verificación de cliente' },
   'nav.hilfe': { de: 'Hilfe', en: 'Help', es: 'Ayuda' },
   'nav.profil': { de: 'Profil', en: 'Profile', es: 'Perfil' },
 
@@ -135,6 +136,16 @@ const dict = {
     de: '📞 Telefonnummer aus Gast-Check wird mit dieser Bewertung verknüpft.',
     en: '📞 Phone number from guest check will be linked to this rating.',
     es: '📞 El número de teléfono de la verificación se vinculará a esta valoración.'
+  },
+  'neueBewertung.audioLinkedButton': {
+    de: '🎙️ Sprachnotiz angehängt — ersetzen',
+    en: '🎙️ Voice note attached — replace',
+    es: '🎙️ Nota de voz adjunta — reemplazar'
+  },
+  'neueBewertung.addAudioButton': {
+    de: '🎙️ Sprachnotiz aufnehmen',
+    en: '🎙️ Record voice note',
+    es: '🎙️ Grabar nota de voz'
   },
   'neueBewertung.tablePlaceholder': { de: 'Tisch-Nr.', en: 'Table no.', es: 'N.º de mesa' },
   'neueBewertung.online': { de: 'Online', en: 'Online', es: 'En línea' },
@@ -301,6 +312,18 @@ const dict = {
   'sprachnotiz.start': { de: 'Aufnahme starten', en: 'Start recording', es: 'Iniciar grabación' },
   'sprachnotiz.stop': { de: 'Aufnahme stoppen', en: 'Stop recording', es: 'Detener grabación' },
   'sprachnotiz.attach': { de: 'An Bewertung anhängen', en: 'Attach to rating', es: 'Adjuntar a la valoración' },
+  'sprachnotiz.uploading': { de: 'Wird hochgeladen …', en: 'Uploading …', es: 'Subiendo …' },
+  'sprachnotiz.rerecord': { de: 'Neu aufnehmen', en: 'Re-record', es: 'Grabar de nuevo' },
+  'sprachnotiz.permissionError': {
+    de: 'Mikrofon-Zugriff nicht möglich. Bitte in den Browser-/App-Einstellungen erlauben.',
+    en: 'Could not access the microphone. Please allow it in your browser/app settings.',
+    es: 'No se pudo acceder al micrófono. Permítelo en los ajustes del navegador/app.'
+  },
+  'sprachnotiz.uploadError': {
+    de: 'Hochladen fehlgeschlagen',
+    en: 'Upload failed',
+    es: 'Error al subir'
+  },
 
   'dashboard.avgMood': { de: 'Ø Gesamtstimmung', en: 'Avg. overall mood', es: 'Ánimo medio general' },
   'dashboard.ratingsToday': { de: 'Bewertungen heute', en: 'Ratings today', es: 'Valoraciones hoy' },

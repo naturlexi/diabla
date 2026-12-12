@@ -38,7 +38,10 @@ export default function NeueBewertung() {
 
   // Von /gast-check übergebene Telefonnummer (Doppel-Erfassungs-Schutz): wird beim Speichern
   // als guest_phone_hash mitgeschrieben, damit künftige Gast-Checks diese Bewertung finden.
-  const incomingPhone = (location.state as { phone?: string } | null)?.phone ?? ''
+  // Von /sprachnotiz übergebener Storage-Pfad der aufgenommenen Sprachnotiz (siehe audio_url).
+  const navState = location.state as { phone?: string; audioPath?: string } | null
+  const incomingPhone = navState?.phone ?? ''
+  const incomingAudioPath = navState?.audioPath ?? ''
 
   const [categories, setCategories] = useState<RatingCategory[]>([])
   const [loadingCategories, setLoadingCategories] = useState(true)
@@ -140,6 +143,7 @@ export default function NeueBewertung() {
         table_ref: tableRef || undefined,
         guest_id: selectedGuest?.id,
         guest_phone_hash: guestPhoneHash,
+        audio_url: incomingAudioPath || undefined,
         shift: usesShifts ? shiftName || undefined : undefined,
         comment: comment || undefined,
         scores: Object.values(scores)
@@ -320,6 +324,16 @@ export default function NeueBewertung() {
         className="mt-4 w-full rounded-lg border border-diabla-outline bg-transparent p-3 text-sm"
         rows={3}
       />
+
+      <button
+        type="button"
+        onClick={() => navigate('/sprachnotiz', { state: { phone: incomingPhone || undefined } })}
+        className={`mt-2 w-full rounded-lg border py-2 text-sm ${
+          incomingAudioPath ? 'border-diabla-gold text-diabla-gold' : 'border-diabla-outline text-diabla-muted'
+        }`}
+      >
+        {t(lang, incomingAudioPath ? 'neueBewertung.audioLinkedButton' : 'neueBewertung.addAudioButton')}
+      </button>
 
       {error && <p className="mt-3 text-sm text-diabla-red">{error}</p>}
 

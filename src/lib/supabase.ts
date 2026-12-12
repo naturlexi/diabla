@@ -79,6 +79,8 @@ export interface RatingDetail {
   guest_id: string | null
   guest_name: string | null
   guest_nickname: string | null
+  /** Pfad im "voice-notes"-Storage-Bucket (nicht die fertige URL) – siehe getSignedVoiceNoteUrl(). */
+  audio_url: string | null
   scores: { category_key: string; label_de: string; label_en: string; label_es: string; polarity: Polarity; magnitude: number }[]
   tags: string[]
 }
@@ -237,6 +239,28 @@ export async function findPriorRatingsByPhone(venueId: string, phoneHash: string
   }))
 }
 
+const VOICE_NOTES_BUCKET = 'voice-notes'
+
+/**
+ * Lädt eine aufgenommene Sprachnotiz in den privaten "voice-notes"-Bucket hoch.
+ * Gibt den Objekt-Pfad zurück (NICHT die URL) – der gehört als audio_url ans Rating und wird
+ * erst bei Bedarf über getSignedVoiceNoteUrl() in eine kurzlebige, abspielbare URL verwandelt.
+ */
+export async function uploadVoiceNote(venueId: string, blob: Blob): Promise<string> {
+  const ext = blob.type.includes('mp4') ? 'm4a' : 'webm'
+  const path = `${venueId}/${Date.now()}-${crypto.randomUUID()}.${ext}`
+  const { error } = await supabase.storage.from(VOICE_NOTES_BUCKET).upload(path, blob, { contentType: blob.type })
+  if (error) throw error
+  return path
+}
+
+/** Erzeugt aus einem gespeicherten audio_url-Pfad eine zeitlich begrenzte, abspielbare URL. */
+export async function getSignedVoiceNoteUrl(path: string, expiresInSeconds = 3600): Promise<string> {
+  const { data, error } = await supabase.storage.from(VOICE_NOTES_BUCKET).createSignedUrl(path, expiresInSeconds)
+  if (error) throw error
+  return data.signedUrl
+}
+
 export async function createRating(input: NewRatingInput) {
   const { data: rating, error: ratingErr } = await supabase
     .from('ratings')
@@ -309,7 +333,7 @@ export async function fetchRatings(venueId: string, limit = 50): Promise<RatingL
 export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail | null> {
   const { data: rating, error: ratingErr } = await supabase
     .from('ratings')
-    .select('id, venue_id, table_ref, comment, created_at, created_by, guest_id, guests(name, nickname)')
+    .select('id, venue_id, table_ref, comment, audio_url, created_at, created_by, guest_id, guests(name, nickname)')
     .eq('id', ratingId)
     .maybeSingle()
   if (ratingErr) throw ratingErr
@@ -337,6 +361,7 @@ export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail 
     venue_id: rating.venue_id,
     table_ref: rating.table_ref,
     comment: rating.comment,
+    audio_url: rating.audio_url,
     created_at: rating.created_at,
     created_by_name: createdByName,
     guest_id: rating.guest_id,

@@ -41,16 +41,19 @@ const SECTIONS: HelpSection[] = [
       de: [
         'Tisch (oder Zimmer/Platz, falls im Admin angelegt), Schicht (falls aktiviert) und optional ein Gast werden oben gewählt — darunter die Kategorien-Schieberegler, ganz unten ein optionaler Kommentar.',
         'Die Bewertung lässt sich erst speichern, sobald mindestens eine Kategorie bewertet wurde. Eine 5er-Wertung (egal welche Seite) löst einen kleinen Toast-Hinweis aus — rein kosmetisch, kein zusätzlicher Speichervorgang.',
+        'Unter dem Kommentarfeld lässt sich eine 🎙️ Sprachnotiz aufnehmen und anhängen — praktisch, wenn für eine ausführliche Einschätzung gerade keine Zeit zum Tippen ist. Abspielbar später in der Bewertungsdetailansicht.',
         'Offline-Schalter oben rechts ist aktuell nur eine visuelle Markierung fürs Team („wir wissen, dass gerade kein Netz da ist") — es gibt noch keine echte Offline-Warteschlange.'
       ],
       en: [
         'Table (or room/spot, if set up in admin), shift (if enabled) and optionally a guest are chosen at the top — below that the category sliders, and an optional comment at the bottom.',
         'A rating can only be saved once at least one category has been rated. A 5-level rating (either side) triggers a small toast — purely cosmetic, no extra save step.',
+        'Below the comment field you can record and attach a 🎙️ voice note — handy when there is no time to type a detailed impression. Playable later from the rating detail view.',
         'The offline toggle top-right is currently just a visual marker for the team ("we know there’s no signal right now") — there is no real offline queue yet.'
       ],
       es: [
         'Arriba se elige la mesa (o habitación/puesto, si está configurado en admin), el turno (si está activado) y, opcionalmente, un cliente — debajo los controles de categoría, y al final un comentario opcional.',
         'Una valoración solo se puede guardar cuando al menos una categoría tiene una puntuación. Una puntuación de nivel 5 (en cualquier lado) muestra un pequeño aviso — puramente visual, no implica un guardado adicional.',
+        'Debajo del campo de comentario se puede grabar y adjuntar una 🎙️ nota de voz — útil cuando no hay tiempo de escribir una impresión detallada. Se puede reproducir luego desde el detalle de la valoración.',
         'El interruptor "sin conexión" arriba a la derecha es por ahora solo una marca visual para el equipo — todavía no existe una cola real sin conexión.'
       ]
     }

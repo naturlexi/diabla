@@ -76,6 +76,8 @@ export interface Profile {
   role: StaffRole
   language: string
   created_at: string
+  is_active?: boolean
+  login_email?: string | null
 }
 
 export interface Venue {
@@ -257,4 +259,66 @@ export async function updateOwnLanguage(userId: string, language: string) {
   const { data, error } = await supabase.from('profiles').update({ language }).eq('id', userId).select().single()
   if (error) throw error
   return data as Profile
+}
+
+// --- Admin: Mitarbeiterverwaltung ---
+
+export async function fetchStaff(venueId: string): Promise<Profile[]> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('venue_id', venueId)
+    .order('name', { ascending: true })
+  if (error) throw error
+  return data ?? []
+}
+
+export async function setStaffActive(profileId: string, isActive: boolean): Promise<void> {
+  const { error } = await supabase.from('profiles').update({ is_active: isActive }).eq('id', profileId)
+  if (error) throw error
+}
+
+export async function setStaffRole(profileId: string, role: StaffRole): Promise<void> {
+  const { error } = await supabase.from('profiles').update({ role }).eq('id', profileId)
+  if (error) throw error
+}
+
+export interface CreateStaffResult {
+  profile_id: string
+  name: string
+  role: StaffRole
+  pin: string
+}
+
+export async function createStaffWithPin(input: { name: string; role: StaffRole; language: string }): Promise<CreateStaffResult> {
+  const { data, error } = await supabase.functions.invoke('admin-create-staff', {
+    body: { action: 'create', ...input }
+  })
+  if (error) throw error
+  if (data?.error) throw new Error(data.error)
+  return data as CreateStaffResult
+}
+
+export async function resetStaffPin(profileId: string): Promise<{ pin: string }> {
+  const { data, error } = await supabase.functions.invoke('admin-create-staff', {
+    body: { action: 'reset_pin', profile_id: profileId }
+  })
+  if (error) throw error
+  if (data?.error) throw new Error(data.error)
+  return data as { pin: string }
+}
+
+// --- PIN-Login (vor dem Einloggen, daher ohne auth.uid()) ---
+
+export interface StaffDirectoryEntry {
+  id: string
+  name: string
+  role: StaffRole
+  login_email: string
+}
+
+export async function fetchStaffDirectory(venueId: string): Promise<StaffDirectoryEntry[]> {
+  const { data, error } = await supabase.rpc('staff_directory', { p_venue_id: venueId })
+  if (error) throw error
+  return (data ?? []) as StaffDirectoryEntry[]
 }

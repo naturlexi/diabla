@@ -202,7 +202,55 @@ const dict = {
     de: 'Bewertung konnte nicht geladen werden',
     en: 'Rating could not be loaded',
     es: 'No se pudo cargar la valoración'
-  }
+  },
+
+  'profil.adminLink': { de: 'Mitarbeiter verwalten', en: 'Manage staff', es: 'Gestionar personal' },
+
+  'admin.title': { de: 'Mitarbeiter', en: 'Staff', es: 'Personal' },
+  'admin.add': { de: '+ Mitarbeiter', en: '+ Staff', es: '+ Personal' },
+  'admin.addTitle': { de: 'Neuer Mitarbeiter', en: 'New staff member', es: 'Nuevo miembro del personal' },
+  'admin.nameLabel': { de: 'Name', en: 'Name', es: 'Nombre' },
+  'admin.roleLabel': { de: 'Rolle', en: 'Role', es: 'Rol' },
+  'admin.languageLabel': { de: 'Sprache', en: 'Language', es: 'Idioma' },
+  'admin.create': { de: 'Anlegen', en: 'Create', es: 'Crear' },
+  'admin.creating': { de: 'Lege an …', en: 'Creating …', es: 'Creando …' },
+  'admin.cancel': { de: 'Abbrechen', en: 'Cancel', es: 'Cancelar' },
+  'admin.pinCreatedTitle': { de: 'PIN erzeugt', en: 'PIN created', es: 'PIN creado' },
+  'admin.pinCreatedHint': {
+    de: 'Jetzt notieren und an {{name}} weitergeben — wird nicht wieder angezeigt.',
+    en: 'Write it down now and give it to {{name}} — it won’t be shown again.',
+    es: 'Anótalo ahora y entrégaselo a {{name}} — no volverá a mostrarse.'
+  },
+  'admin.close': { de: 'Schließen', en: 'Close', es: 'Cerrar' },
+  'admin.resetPin': { de: 'PIN zurücksetzen', en: 'Reset PIN', es: 'Restablecer PIN' },
+  'admin.deactivate': { de: 'Deaktivieren', en: 'Deactivate', es: 'Desactivar' },
+  'admin.reactivate': { de: 'Reaktivieren', en: 'Reactivate', es: 'Reactivar' },
+  'admin.inactiveBadge': { de: 'inaktiv', en: 'inactive', es: 'inactivo' },
+  'admin.emailLoginBadge': { de: 'E-Mail-Login', en: 'Email login', es: 'Acceso por correo' },
+  'admin.noAccess': {
+    de: 'Dieser Bereich ist nur für Manager und Inhaber.',
+    en: 'This area is for managers and owners only.',
+    es: 'Esta sección es solo para gerentes y propietarios.'
+  },
+  'admin.loadError': { de: 'Mitarbeiter konnten nicht geladen werden', en: 'Staff could not be loaded', es: 'No se pudo cargar el personal' },
+  'admin.actionError': { de: 'Aktion fehlgeschlagen', en: 'Action failed', es: 'La acción falló' },
+
+  'pinLogin.title': { de: 'Mitarbeiter-Login', en: 'Staff login', es: 'Acceso del personal' },
+  'pinLogin.codeHint': {
+    de: 'Betriebs-Code eingeben, um deinen Namen auszuwählen.',
+    en: 'Enter the venue code to select your name.',
+    es: 'Introduce el código del local para seleccionar tu nombre.'
+  },
+  'pinLogin.codeNotFound': {
+    de: 'Kein Betrieb mit diesem Code gefunden.',
+    en: 'No venue found for this code.',
+    es: 'No se encontró ningún local con este código.'
+  },
+  'pinLogin.chooseName': { de: 'Wer bist du?', en: 'Who are you?', es: '¿Quién eres?' },
+  'pinLogin.enterPin': { de: 'PIN für {{name}}', en: 'PIN for {{name}}', es: 'PIN para {{name}}' },
+  'pinLogin.wrongPin': { de: 'PIN falsch', en: 'Wrong PIN', es: 'PIN incorrecto' },
+  'pinLogin.back': { de: '← Zurück', en: '← Back', es: '← Atrás' },
+  'pinLogin.useEmailInstead': { de: 'Admin-Login mit E-Mail', en: 'Admin login with email', es: 'Acceso de administrador por correo' }
 } as const
 
 export type TranslationKey = keyof typeof dict
@@ -242,6 +290,8 @@ export const STAFF_ROLE_LABELS: Record<string, Record<Lang, string>> = {
   inhaber: { de: 'Inhaber:in', en: 'Owner', es: 'Propietario/a' },
   azubi: { de: 'Azubi', en: 'Trainee', es: 'Aprendiz' }
 }
+
+export const ALL_STAFF_ROLES = Object.keys(STAFF_ROLE_LABELS)
 
 export function roleLabel(role: string, lang: Lang): string {
   return STAFF_ROLE_LABELS[role]?.[lang] ?? role

@@ -3,8 +3,10 @@ import { AuthProvider } from './context/AuthContext'
 import RequireAuth from './components/RequireAuth'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import PinLogin from './pages/PinLogin'
 import Onboarding from './pages/Onboarding'
 import Profil from './pages/Profil'
+import AdminMitarbeiter from './pages/AdminMitarbeiter'
 import NeueBewertung from './pages/NeueBewertung'
 import Sprachnotiz from './pages/Sprachnotiz'
 import Verlauf from './pages/Verlauf'
@@ -22,9 +24,11 @@ export default function App() {
             <Route path="/" element={<Navigate to="/verlauf" replace />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/pin" element={<PinLogin />} />
             <Route path="/onboarding" element={<Onboarding />} />
 
             <Route path="/profil" element={<RequireAuth><Profil /></RequireAuth>} />
+            <Route path="/admin/mitarbeiter" element={<RequireAuth><AdminMitarbeiter /></RequireAuth>} />
             <Route path="/neue-bewertung" element={<RequireAuth><NeueBewertung /></RequireAuth>} />
             <Route path="/sprachnotiz" element={<RequireAuth><Sprachnotiz /></RequireAuth>} />
             <Route path="/verlauf" element={<RequireAuth><Verlauf /></RequireAuth>} />

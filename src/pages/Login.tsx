@@ -81,6 +81,9 @@ export default function Login() {
           {t(lang, 'login.registerLink')}
         </Link>
       </p>
+      <p className="mt-2 text-center text-sm">
+        <Link to="/pin" className="text-diabla-muted">{t(lang, 'pinLogin.title')} →</Link>
+      </p>
     </div>
   )
 }

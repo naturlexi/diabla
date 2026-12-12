@@ -3,13 +3,16 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import {
   createShift,
+  DEFAULT_SCORING_CONFIG,
   fetchOpeningHours,
   fetchShifts,
   fetchVenue,
   setVenueUsesShifts,
+  updateScoringConfig,
   updateShift,
   upsertOpeningHour,
   type OpeningHour,
+  type ScoringConfig,
   type VenueShift
 } from '../lib/supabase'
 import { normalizeLang, t } from '../lib/i18n'
@@ -29,6 +32,9 @@ export default function AdminSchichten() {
   const [shifts, setShifts] = useState<VenueShift[]>([])
   const [hours, setHours] = useState<Record<number, OpeningHour | undefined>>({})
   const [usesShifts, setUsesShifts] = useState(true)
+  const [scoring, setScoring] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG)
+  const [savingScoring, setSavingScoring] = useState(false)
+  const [scoringSaved, setScoringSaved] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [busyKey, setBusyKey] = useState<string | null>(null)
@@ -52,7 +58,10 @@ export default function AdminSchichten() {
         const byWeekday: Record<number, OpeningHour> = {}
         hourData.forEach((h) => { byWeekday[h.weekday] = h })
         setHours(byWeekday)
-        if (venueData) setUsesShifts(venueData.uses_shifts ?? true)
+        if (venueData) {
+          setUsesShifts(venueData.uses_shifts ?? true)
+          setScoring(venueData.scoring_config ?? DEFAULT_SCORING_CONFIG)
+        }
       })
       .catch((err) => setError(err instanceof Error ? err.message : t(lang, 'categories.loadError')))
       .finally(() => setLoading(false))
@@ -70,6 +79,21 @@ export default function AdminSchichten() {
         <p className="mt-4 text-sm text-diabla-muted">{t(lang, 'categories.noAccess')}</p>
       </div>
     )
+  }
+
+  const handleSaveScoring = async () => {
+    if (!profile) return
+    setSavingScoring(true)
+    setScoringSaved(false)
+    setError(null)
+    try {
+      await updateScoringConfig(profile.venue_id, scoring)
+      setScoringSaved(true)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t(lang, 'categories.actionError'))
+    } finally {
+      setSavingScoring(false)
+    }
   }
 
   const handleToggleUsesShifts = async () => {
@@ -271,6 +295,68 @@ export default function AdminSchichten() {
           )
         })}
       </ul>
+
+      <h2 className="mt-6 text-sm font-semibold text-diabla-muted">{t(lang, 'scoring.heading')}</h2>
+      <p className="mt-1 text-xs text-diabla-muted">{t(lang, 'scoring.hint')}</p>
+
+      <div className="mt-3 space-y-3 rounded-xl border border-diabla-red/40 bg-diabla-red/5 p-4">
+        <div className="text-sm font-medium">{t(lang, 'scoring.problemHeading')}</div>
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-diabla-muted">{t(lang, 'scoring.magnitudeLabel')}</span>
+          <select
+            value={scoring.problem_magnitude}
+            onChange={(e) => { setScoring((s) => ({ ...s, problem_magnitude: Number(e.target.value) as 1 | 2 | 3 | 4 | 5 })); setScoringSaved(false) }}
+            className="rounded-lg border border-diabla-outline bg-transparent px-2 py-1"
+          >
+            {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </div>
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-diabla-muted">{t(lang, 'scoring.minCategoriesLabel')}</span>
+          <input
+            type="number"
+            min={1}
+            max={10}
+            value={scoring.problem_min_categories}
+            onChange={(e) => { setScoring((s) => ({ ...s, problem_min_categories: Math.max(1, Number(e.target.value)) })); setScoringSaved(false) }}
+            className="w-16 rounded-lg border border-diabla-outline bg-transparent px-2 py-1"
+          />
+        </div>
+      </div>
+
+      <div className="mt-3 space-y-3 rounded-xl border border-diabla-gold/40 bg-diabla-gold/5 p-4">
+        <div className="text-sm font-medium">{t(lang, 'scoring.superHeading')}</div>
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-diabla-muted">{t(lang, 'scoring.magnitudeLabel')}</span>
+          <select
+            value={scoring.super_magnitude}
+            onChange={(e) => { setScoring((s) => ({ ...s, super_magnitude: Number(e.target.value) as 1 | 2 | 3 | 4 | 5 })); setScoringSaved(false) }}
+            className="rounded-lg border border-diabla-outline bg-transparent px-2 py-1"
+          >
+            {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </div>
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-diabla-muted">{t(lang, 'scoring.minCategoriesLabel')}</span>
+          <input
+            type="number"
+            min={1}
+            max={10}
+            value={scoring.super_min_categories}
+            onChange={(e) => { setScoring((s) => ({ ...s, super_min_categories: Math.max(1, Number(e.target.value)) })); setScoringSaved(false) }}
+            className="w-16 rounded-lg border border-diabla-outline bg-transparent px-2 py-1"
+          />
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={handleSaveScoring}
+        disabled={savingScoring}
+        className="mt-3 w-full rounded-lg bg-diabla-gold py-2.5 text-sm font-semibold text-diabla-bg disabled:opacity-50"
+      >
+        {savingScoring ? t(lang, 'scoring.saving') : scoringSaved ? t(lang, 'scoring.saved') : t(lang, 'scoring.save')}
+      </button>
     </div>
   )
 }

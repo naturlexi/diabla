@@ -1,53 +1,121 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { normalizeLang, t } from '../lib/i18n'
+import {
+  computeRatingFlag,
+  currentShiftFor,
+  DEFAULT_SCORING_CONFIG,
+  fetchRatingsSince,
+  fetchShifts,
+  fetchVenue,
+  topFlagCategoryLabel,
+  type RatingSummaryItem,
+  type ScoringConfig
+} from '../lib/supabase'
 
-const HIGHLIGHTS = [
-  { icon: '😈', text: 'Tisch 12 — Luis P.' },
-  { icon: '😇', text: 'Tisch 3 — Maria G.' },
-  { icon: '😈', text: 'Tisch 7 — Maria G.' }
-]
+function startOfTodayISO(): string {
+  const d = new Date()
+  d.setHours(0, 0, 0, 0)
+  return d.toISOString()
+}
 
 export default function Schichtuebergabe() {
   const { profile } = useAuth()
   const lang = normalizeLang(profile?.language)
+
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [ratings, setRatings] = useState<RatingSummaryItem[]>([])
+  const [scoring, setScoring] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG)
+  const [scopeLabel, setScopeLabel] = useState<string>('')
+
+  useEffect(() => {
+    if (!profile) return
+    setLoading(true)
+    Promise.all([
+      fetchVenue(profile.venue_id),
+      fetchShifts(profile.venue_id),
+      fetchRatingsSince(profile.venue_id, startOfTodayISO())
+    ])
+      .then(([venue, shifts, allRatings]) => {
+        const config = venue?.scoring_config ?? DEFAULT_SCORING_CONFIG
+        setScoring(config)
+
+        const usesShifts = venue?.uses_shifts ?? true
+        const active = usesShifts ? currentShiftFor(shifts) : null
+
+        if (active) {
+          setScopeLabel(`${t(lang, 'schicht.scopeShift')} · ${active.name}`)
+          setRatings(allRatings.filter((r) => r.shift === active.name))
+        } else {
+          setScopeLabel(t(lang, 'schicht.scopeToday'))
+          setRatings(allRatings)
+        }
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+      .finally(() => setLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.venue_id])
+
+  const flagged = ratings
+    .map((r) => ({ rating: r, flag: computeRatingFlag(r.scores, scoring) }))
+    .filter((x) => x.flag !== null)
+
+  const problemCount = flagged.filter((x) => x.flag === 'problem').length
+  const superCount = flagged.filter((x) => x.flag === 'super').length
+
+  const highlights = flagged.slice(0, 6).map(({ rating, flag }) => ({
+    icon: flag === 'problem' ? '😈' : '😇',
+    text: `${rating.table_ref ?? '—'} — ${topFlagCategoryLabel(rating.scores, flag, lang) ?? ''}`
+  }))
 
   return (
     <div className="mx-auto max-w-md p-5">
       <header className="py-3">
         <Link to="/verlauf" className="text-sm text-diabla-muted">← {t(lang, 'nav.verlauf')}</Link>
         <h1 className="mt-1 text-lg font-semibold">{t(lang, 'schicht.title')}</h1>
-        <p className="text-xs text-diabla-muted">{t(lang, 'schicht.subtitle')}</p>
+        <p className="text-xs text-diabla-muted">{scopeLabel}</p>
       </header>
 
-      <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-xl border border-diabla-outline/40 p-3 text-center">
-          <div className="text-xs text-diabla-muted">{t(lang, 'schicht.ratings')}</div>
-          <div className="mt-1 text-xl font-semibold">47</div>
-        </div>
-        <div className="rounded-xl border border-diabla-red/40 bg-diabla-red/10 p-3 text-center">
-          <div className="text-xs text-diabla-muted">{t(lang, 'schicht.problemGuests')}</div>
-          <div className="mt-1 text-xl font-semibold">2</div>
-        </div>
-        <div className="rounded-xl border border-diabla-gold/40 bg-diabla-gold/10 p-3 text-center">
-          <div className="text-xs text-diabla-muted">{t(lang, 'schicht.dreamGuest')}</div>
-          <div className="mt-1 text-xl font-semibold">1</div>
-        </div>
-      </div>
+      {error && <p className="mt-3 text-sm text-diabla-red">{error}</p>}
 
-      <h2 className="mt-5 text-sm font-semibold text-diabla-muted">{t(lang, 'schicht.highlightsTitle')}</h2>
-      <ul className="mt-2 space-y-2">
-        {HIGHLIGHTS.map((h, i) => (
-          <li key={i} className="flex items-center gap-2 rounded-xl border border-diabla-outline/40 p-3 text-sm">
-            <span>{h.icon}</span>
-            <span>{h.text}</span>
-          </li>
-        ))}
-      </ul>
+      {loading ? (
+        <p className="mt-4 text-sm text-diabla-muted">{t(lang, 'schicht.loading')}</p>
+      ) : (
+        <>
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-xl border border-diabla-outline/40 p-3 text-center">
+              <div className="text-xs text-diabla-muted">{t(lang, 'schicht.ratings')}</div>
+              <div className="mt-1 text-xl font-semibold">{ratings.length}</div>
+            </div>
+            <div className="rounded-xl border border-diabla-red/40 bg-diabla-red/10 p-3 text-center">
+              <div className="text-xs text-diabla-muted">{t(lang, 'schicht.problemGuests')}</div>
+              <div className="mt-1 text-xl font-semibold">{problemCount}</div>
+            </div>
+            <div className="rounded-xl border border-diabla-gold/40 bg-diabla-gold/10 p-3 text-center">
+              <div className="text-xs text-diabla-muted">{t(lang, 'schicht.dreamGuest')}</div>
+              <div className="mt-1 text-xl font-semibold">{superCount}</div>
+            </div>
+          </div>
 
-      <div className="mt-5 rounded-xl border border-diabla-gold/40 bg-diabla-gold/10 p-3 text-sm text-diabla-ivory">
-        {t(lang, 'schicht.summary')}
-      </div>
+          <h2 className="mt-5 text-sm font-semibold text-diabla-muted">{t(lang, 'schicht.highlightsTitle')}</h2>
+          {ratings.length === 0 ? (
+            <p className="mt-2 text-sm text-diabla-muted">{t(lang, 'schicht.noRatings')}</p>
+          ) : highlights.length === 0 ? (
+            <p className="mt-2 text-sm text-diabla-muted">{t(lang, 'schicht.noHighlights')}</p>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {highlights.map((h, i) => (
+                <li key={i} className="flex items-center gap-2 rounded-xl border border-diabla-outline/40 p-3 text-sm">
+                  <span>{h.icon}</span>
+                  <span>{h.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
 
       <Link
         to="/verlauf"

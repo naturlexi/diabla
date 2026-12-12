@@ -316,7 +316,31 @@ const dict = {
   'shifts.weekday.6': { de: 'Samstag', en: 'Saturday', es: 'Sábado' },
 
   'neueBewertung.tableSelectPlaceholder': { de: 'Tisch wählen …', en: 'Choose table …', es: 'Elegir mesa …' },
-  'neueBewertung.shiftSelectPlaceholder': { de: 'Schicht wählen …', en: 'Choose shift …', es: 'Elegir turno …' }
+  'neueBewertung.shiftSelectPlaceholder': { de: 'Schicht wählen …', en: 'Choose shift …', es: 'Elegir turno …' },
+
+  'scoring.heading': { de: 'Problemgast- & Traumgast-Kriterien', en: 'Problem-guest & dream-guest criteria', es: 'Criterios de cliente problemático y soñado' },
+  'scoring.hint': {
+    de: 'Legt fest, wann eine Bewertung automatisch als Problemfall oder Traumgast gilt (z. B. in der Schichtübergabe).',
+    en: 'Decides when a rating automatically counts as a problem case or a dream guest (e.g. in the shift handover).',
+    es: 'Decide cuándo una valoración cuenta automáticamente como problema o cliente soñado (p. ej. en el relevo de turno).'
+  },
+  'scoring.problemHeading': { de: '😈 Problemgast wenn …', en: '😈 Problem guest when …', es: '😈 Cliente problemático cuando …' },
+  'scoring.superHeading': { de: '😇 Traumgast wenn …', en: '😇 Dream guest when …', es: '😇 Cliente soñado cuando …' },
+  'scoring.magnitudeLabel': { de: 'mindestens Stufe', en: 'at least level', es: 'al menos nivel' },
+  'scoring.minCategoriesLabel': { de: 'in mindestens … Kategorie(n)', en: 'in at least … categor(y/ies)', es: 'en al menos … categoría(s)' },
+  'scoring.save': { de: 'Kriterien speichern', en: 'Save criteria', es: 'Guardar criterios' },
+  'scoring.saving': { de: 'Speichert …', en: 'Saving …', es: 'Guardando …' },
+  'scoring.saved': { de: 'Gespeichert ✓', en: 'Saved ✓', es: 'Guardado ✓' },
+
+  'schicht.loading': { de: 'Werte Schicht aus …', en: 'Crunching shift data …', es: 'Analizando el turno …' },
+  'schicht.noRatings': {
+    de: 'Noch keine Bewertungen in diesem Zeitraum. Ruhig hier, der Teufel schläft.',
+    en: 'No ratings yet in this window. Quiet — the devil is napping.',
+    es: 'Aún no hay valoraciones en este periodo. Tranquilo, el diablo está durmiendo.'
+  },
+  'schicht.noHighlights': { de: 'Keine besonderen Vorkommnisse.', en: 'Nothing noteworthy yet.', es: 'Nada destacable todavía.' },
+  'schicht.scopeShift': { de: 'Diese Schicht', en: 'This shift', es: 'Este turno' },
+  'schicht.scopeToday': { de: 'Heute', en: 'Today', es: 'Hoy' }
 } as const
 
 export type TranslationKey = keyof typeof dict

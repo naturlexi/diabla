@@ -86,6 +86,20 @@ export interface Profile {
   login_email?: string | null
 }
 
+export interface ScoringConfig {
+  problem_magnitude: 1 | 2 | 3 | 4 | 5
+  problem_min_categories: number
+  super_magnitude: 1 | 2 | 3 | 4 | 5
+  super_min_categories: number
+}
+
+export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
+  problem_magnitude: 4,
+  problem_min_categories: 1,
+  super_magnitude: 4,
+  super_min_categories: 1
+}
+
 export interface Venue {
   id: string
   name: string
@@ -93,6 +107,7 @@ export interface Venue {
   location: string | null
   invite_code: string | null
   uses_shifts?: boolean
+  scoring_config?: ScoringConfig
 }
 
 export interface VenueTable {
@@ -297,6 +312,83 @@ export async function fetchOwnProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
   if (error) throw error
   return data
+}
+
+export async function updateScoringConfig(venueId: string, config: ScoringConfig): Promise<void> {
+  const { error } = await supabase.from('venues').update({ scoring_config: config }).eq('id', venueId)
+  if (error) throw error
+}
+
+export type RatingFlagKind = 'problem' | 'super' | null
+
+/** Entscheidet anhand der (einstellbaren) Venue-Kriterien, ob eine Bewertung als Problem- oder Traumgast markiert wird. */
+export function computeRatingFlag(scores: { polarity: Polarity; magnitude: number }[], config: ScoringConfig): RatingFlagKind {
+  const problemCount = scores.filter((s) => s.polarity === 'teufel' && s.magnitude >= config.problem_magnitude).length
+  const superCount = scores.filter((s) => s.polarity === 'engel' && s.magnitude >= config.super_magnitude).length
+  const isProblem = problemCount >= config.problem_min_categories
+  const isSuper = superCount >= config.super_min_categories
+  if (isProblem && isSuper) return problemCount >= superCount ? 'problem' : 'super'
+  if (isProblem) return 'problem'
+  if (isSuper) return 'super'
+  return null
+}
+
+export interface RatingSummaryScore {
+  polarity: Polarity
+  magnitude: number
+  label_de: string
+  label_en: string
+  label_es: string
+}
+
+export interface RatingSummaryItem {
+  id: string
+  table_ref: string | null
+  shift: string | null
+  created_at: string
+  scores: RatingSummaryScore[]
+}
+
+/** Gibt den stärksten Score aus, der das übergebene Flag ausgelöst hat (für die Highlight-Anzeige). */
+export function topFlagCategoryLabel(scores: RatingSummaryScore[], flag: RatingFlagKind, lang: 'de' | 'en' | 'es'): string | null {
+  if (!flag) return null
+  const polarity: Polarity = flag === 'problem' ? 'teufel' : 'engel'
+  const relevant = scores.filter((s) => s.polarity === polarity).sort((a, b) => b.magnitude - a.magnitude)
+  const top = relevant[0]
+  if (!top) return null
+  return lang === 'en' ? top.label_en : lang === 'es' ? top.label_es : top.label_de
+}
+
+/** Bewertungen der Venue seit einem Zeitpunkt, mit vollen Scores inkl. Kategorie-Labels (für Schichtübergabe-Auswertung). */
+export async function fetchRatingsSince(venueId: string, sinceISO: string): Promise<RatingSummaryItem[]> {
+  const { data, error } = await supabase
+    .from('ratings')
+    .select('id, table_ref, shift, created_at, rating_scores(polarity, magnitude, rating_categories(label_de, label_en, label_es))')
+    .eq('venue_id', venueId)
+    .gte('created_at', sinceISO)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+
+  return (data ?? []).map((r) => {
+    const rawScores = (r.rating_scores ?? []) as unknown as {
+      polarity: Polarity
+      magnitude: number
+      rating_categories: { label_de: string; label_en: string; label_es: string } | null
+    }[]
+    return {
+      id: r.id,
+      table_ref: r.table_ref,
+      shift: r.shift,
+      created_at: r.created_at,
+      scores: rawScores.map((s) => ({
+        polarity: s.polarity,
+        magnitude: s.magnitude,
+        label_de: s.rating_categories?.label_de ?? '?',
+        label_en: s.rating_categories?.label_en ?? '?',
+        label_es: s.rating_categories?.label_es ?? '?'
+      }))
+    }
+  })
 }
 
 export async function fetchVenue(venueId: string): Promise<Venue | null> {

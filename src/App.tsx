@@ -7,6 +7,7 @@ import PinLogin from './pages/PinLogin'
 import Onboarding from './pages/Onboarding'
 import Profil from './pages/Profil'
 import AdminMitarbeiter from './pages/AdminMitarbeiter'
+import AdminKategorien from './pages/AdminKategorien'
 import NeueBewertung from './pages/NeueBewertung'
 import Sprachnotiz from './pages/Sprachnotiz'
 import Verlauf from './pages/Verlauf'
@@ -29,6 +30,7 @@ export default function App() {
 
             <Route path="/profil" element={<RequireAuth><Profil /></RequireAuth>} />
             <Route path="/admin/mitarbeiter" element={<RequireAuth><AdminMitarbeiter /></RequireAuth>} />
+            <Route path="/admin/kategorien" element={<RequireAuth><AdminKategorien /></RequireAuth>} />
             <Route path="/neue-bewertung" element={<RequireAuth><NeueBewertung /></RequireAuth>} />
             <Route path="/sprachnotiz" element={<RequireAuth><Sprachnotiz /></RequireAuth>} />
             <Route path="/verlauf" element={<RequireAuth><Verlauf /></RequireAuth>} />

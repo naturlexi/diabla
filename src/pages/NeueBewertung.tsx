@@ -27,14 +27,15 @@ export default function NeueBewertung() {
   const [scores, setScores] = useState<Record<string, RatingScoreInput>>({})
 
   useEffect(() => {
-    fetchCategories()
+    if (!profile) return
+    fetchCategories(profile.venue_id)
       .then(setCategories)
       .catch((err) => setError(err instanceof Error ? err.message : String(err)))
       .finally(() => setLoadingCategories(false))
-  }, [])
+  }, [profile?.venue_id])
 
-  const handleChange = (key: string) => (polarity: Polarity, magnitude: number) => {
-    setScores((prev) => ({ ...prev, [key]: { category_key: key, polarity, magnitude: magnitude as 1 | 2 | 3 | 4 | 5 } }))
+  const handleChange = (categoryId: string) => (polarity: Polarity, magnitude: number) => {
+    setScores((prev) => ({ ...prev, [categoryId]: { category_id: categoryId, polarity, magnitude: magnitude as 1 | 2 | 3 | 4 | 5 } }))
     if (magnitude === 5) {
       setToast(t(lang, polarity === 'engel' ? 'neueBewertung.toastEngel' : 'neueBewertung.toastTeufel'))
     } else {
@@ -99,14 +100,14 @@ export default function NeueBewertung() {
       ) : (
         <div className="mt-4 divide-y divide-diabla-outline/30 rounded-xl border border-diabla-outline/40 px-3">
           {categories.map((c) => {
-            const s = scores[c.key]
+            const s = scores[c.id]
             return (
               <RatingFlame
-                key={c.key}
+                key={c.id}
                 label={categoryLabel(c, lang)}
                 lang={lang}
                 value={s ? scoreToValue(s.polarity, s.magnitude) : 0}
-                onChange={handleChange(c.key)}
+                onChange={handleChange(c.id)}
               />
             )
           })}

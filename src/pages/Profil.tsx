@@ -78,12 +78,20 @@ export default function Profil() {
       </div>
 
       {(profile?.role === 'manager' || profile?.role === 'inhaber') && (
-        <Link
-          to="/admin/mitarbeiter"
-          className="mt-6 block w-full rounded-lg border border-diabla-gold/50 py-2.5 text-center text-sm font-semibold text-diabla-gold"
-        >
-          {t(lang, 'profil.adminLink')}
-        </Link>
+        <div className="mt-6 space-y-2">
+          <Link
+            to="/admin/mitarbeiter"
+            className="block w-full rounded-lg border border-diabla-gold/50 py-2.5 text-center text-sm font-semibold text-diabla-gold"
+          >
+            {t(lang, 'profil.adminLink')}
+          </Link>
+          <Link
+            to="/admin/kategorien"
+            className="block w-full rounded-lg border border-diabla-gold/50 py-2.5 text-center text-sm font-semibold text-diabla-gold"
+          >
+            {t(lang, 'profil.categoriesLink')}
+          </Link>
+        </div>
       )}
 
       <button

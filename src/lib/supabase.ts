@@ -19,22 +19,28 @@ export type StaffRole =
   | 'sous_chef' | 'kuechenchef' | 'schichtleiter' | 'manager' | 'inhaber' | 'azubi'
 
 export interface RatingCategory {
+  id: string
+  venue_id: string
   key: string
   label_de: string
   label_en: string
   label_es: string
   sort_order: number
+  is_active: boolean
 }
 
 export interface RatingTag {
+  id: string
+  venue_id: string
   key: string
   label_de: string
   label_en: string
   label_es: string
+  is_active: boolean
 }
 
 export interface RatingScoreInput {
-  category_key: string
+  category_id: string
   polarity: Polarity
   magnitude: 1 | 2 | 3 | 4 | 5
 }
@@ -48,7 +54,7 @@ export interface NewRatingInput {
   audio_url?: string
   shift?: string
   scores: RatingScoreInput[]
-  tag_keys?: string[]
+  tag_ids?: string[]
 }
 
 export interface RatingListItem {
@@ -88,19 +94,43 @@ export interface Venue {
   invite_code: string | null
 }
 
-export async function fetchCategories(): Promise<RatingCategory[]> {
-  const { data, error } = await supabase
-    .from('rating_categories')
-    .select('*')
-    .order('sort_order', { ascending: true })
+/** Kategorien der eigenen Venue. Für die Bewertungs-Erfassung nur aktive, fürs Admin-Panel alle. */
+export async function fetchCategories(venueId: string, opts: { includeInactive?: boolean } = {}): Promise<RatingCategory[]> {
+  let query = supabase.from('rating_categories').select('*').eq('venue_id', venueId).order('sort_order', { ascending: true })
+  if (!opts.includeInactive) query = query.eq('is_active', true)
+  const { data, error } = await query
   if (error) throw error
   return data ?? []
 }
 
-export async function fetchTags(): Promise<RatingTag[]> {
-  const { data, error } = await supabase.from('rating_tags_catalog').select('*')
+export async function fetchTags(venueId: string, opts: { includeInactive?: boolean } = {}): Promise<RatingTag[]> {
+  let query = supabase.from('rating_tags_catalog').select('*').eq('venue_id', venueId)
+  if (!opts.includeInactive) query = query.eq('is_active', true)
+  const { data, error } = await query
   if (error) throw error
   return data ?? []
+}
+
+export async function createCategory(input: { venue_id: string; key: string; label_de: string; label_en: string; label_es: string; sort_order: number }) {
+  const { data, error } = await supabase.from('rating_categories').insert(input).select().single()
+  if (error) throw error
+  return data as RatingCategory
+}
+
+export async function updateCategory(id: string, patch: Partial<Pick<RatingCategory, 'label_de' | 'label_en' | 'label_es' | 'sort_order' | 'is_active'>>) {
+  const { error } = await supabase.from('rating_categories').update(patch).eq('id', id)
+  if (error) throw error
+}
+
+export async function createTag(input: { venue_id: string; key: string; label_de: string; label_en: string; label_es: string }) {
+  const { data, error } = await supabase.from('rating_tags_catalog').insert(input).select().single()
+  if (error) throw error
+  return data as RatingTag
+}
+
+export async function updateTag(id: string, patch: Partial<Pick<RatingTag, 'label_de' | 'label_en' | 'label_es' | 'is_active'>>) {
+  const { error } = await supabase.from('rating_tags_catalog').update(patch).eq('id', id)
+  if (error) throw error
 }
 
 export async function createRating(input: NewRatingInput) {
@@ -123,7 +153,7 @@ export async function createRating(input: NewRatingInput) {
     const { error: scoresErr } = await supabase.from('rating_scores').insert(
       input.scores.map((s) => ({
         rating_id: rating.id,
-        category_key: s.category_key,
+        category_id: s.category_id,
         polarity: s.polarity,
         magnitude: s.magnitude
       }))
@@ -131,9 +161,9 @@ export async function createRating(input: NewRatingInput) {
     if (scoresErr) throw scoresErr
   }
 
-  if (input.tag_keys?.length) {
+  if (input.tag_ids?.length) {
     const { error: tagsErr } = await supabase.from('rating_tag_links').insert(
-      input.tag_keys.map((tag_key) => ({ rating_id: rating.id, tag_key }))
+      input.tag_ids.map((tag_id) => ({ rating_id: rating.id, tag_id }))
     )
     if (tagsErr) throw tagsErr
   }
@@ -172,9 +202,9 @@ export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail 
   if (!rating) return null
 
   const [{ data: scores, error: scoresErr }, { data: tagLinks, error: tagsErr }, categories] = await Promise.all([
-    supabase.from('rating_scores').select('category_key, polarity, magnitude').eq('rating_id', ratingId),
-    supabase.from('rating_tag_links').select('tag_key').eq('rating_id', ratingId),
-    fetchCategories()
+    supabase.from('rating_scores').select('category_id, polarity, magnitude').eq('rating_id', ratingId),
+    supabase.from('rating_tag_links').select('tag_id').eq('rating_id', ratingId),
+    fetchCategories(rating.venue_id, { includeInactive: true })
   ])
   if (scoresErr) throw scoresErr
   if (tagsErr) throw tagsErr
@@ -185,7 +215,7 @@ export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail 
     createdByName = creator?.name ?? null
   }
 
-  const categoryByKey = new Map(categories.map((c) => [c.key, c]))
+  const categoryById = new Map(categories.map((c) => [c.id, c]))
 
   return {
     id: rating.id,
@@ -195,17 +225,17 @@ export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail 
     created_at: rating.created_at,
     created_by_name: createdByName,
     scores: (scores ?? []).map((s) => {
-      const cat = categoryByKey.get(s.category_key)
+      const cat = categoryById.get(s.category_id)
       return {
-        category_key: s.category_key,
-        label_de: cat?.label_de ?? s.category_key,
-        label_en: cat?.label_en ?? s.category_key,
-        label_es: cat?.label_es ?? s.category_key,
+        category_key: cat?.key ?? s.category_id,
+        label_de: cat?.label_de ?? '?',
+        label_en: cat?.label_en ?? '?',
+        label_es: cat?.label_es ?? '?',
         polarity: s.polarity as Polarity,
         magnitude: s.magnitude
       }
     }),
-    tags: (tagLinks ?? []).map((t) => t.tag_key)
+    tags: (tagLinks ?? []).map((t) => t.tag_id)
   }
 }
 

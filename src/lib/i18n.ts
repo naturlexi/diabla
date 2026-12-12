@@ -250,7 +250,34 @@ const dict = {
   'pinLogin.enterPin': { de: 'PIN für {{name}}', en: 'PIN for {{name}}', es: 'PIN para {{name}}' },
   'pinLogin.wrongPin': { de: 'PIN falsch', en: 'Wrong PIN', es: 'PIN incorrecto' },
   'pinLogin.back': { de: '← Zurück', en: '← Back', es: '← Atrás' },
-  'pinLogin.useEmailInstead': { de: 'Admin-Login mit E-Mail', en: 'Admin login with email', es: 'Acceso de administrador por correo' }
+  'pinLogin.useEmailInstead': { de: 'Admin-Login mit E-Mail', en: 'Admin login with email', es: 'Acceso de administrador por correo' },
+
+  'profil.categoriesLink': { de: 'Kategorien & Tags verwalten', en: 'Manage categories & tags', es: 'Gestionar categorías y etiquetas' },
+  'categories.title': { de: 'Kategorien & Tags', en: 'Categories & tags', es: 'Categorías y etiquetas' },
+  'categories.categoriesHeading': { de: 'Bewertungs-Kategorien', en: 'Rating categories', es: 'Categorías de valoración' },
+  'categories.tagsHeading': { de: 'Tags', en: 'Tags', es: 'Etiquetas' },
+  'categories.add': { de: '+ Kategorie', en: '+ Category', es: '+ Categoría' },
+  'categories.addTag': { de: '+ Tag', en: '+ Tag', es: '+ Etiqueta' },
+  'categories.labelDe': { de: 'Deutsch', en: 'German', es: 'Alemán' },
+  'categories.labelEn': { de: 'Englisch', en: 'English', es: 'Inglés' },
+  'categories.labelEs': { de: 'Spanisch', en: 'Spanish', es: 'Español' },
+  'categories.create': { de: 'Anlegen', en: 'Create', es: 'Crear' },
+  'categories.creating': { de: 'Lege an …', en: 'Creating …', es: 'Creando …' },
+  'categories.cancel': { de: 'Abbrechen', en: 'Cancel', es: 'Cancelar' },
+  'categories.deactivate': { de: 'Deaktivieren', en: 'Deactivate', es: 'Desactivar' },
+  'categories.reactivate': { de: 'Reaktivieren', en: 'Reactivate', es: 'Reactivar' },
+  'categories.inactiveBadge': { de: 'inaktiv', en: 'inactive', es: 'inactivo' },
+  'categories.moveUp': { de: '↑', en: '↑', es: '↑' },
+  'categories.moveDown': { de: '↓', en: '↓', es: '↓' },
+  'categories.save': { de: 'Speichern', en: 'Save', es: 'Guardar' },
+  'categories.edit': { de: 'Bearbeiten', en: 'Edit', es: 'Editar' },
+  'categories.noAccess': {
+    de: 'Dieser Bereich ist nur für Manager und Inhaber.',
+    en: 'This area is for managers and owners only.',
+    es: 'Esta sección es solo para gerentes y propietarios.'
+  },
+  'categories.loadError': { de: 'Konnte nicht geladen werden', en: 'Could not be loaded', es: 'No se pudo cargar' },
+  'categories.actionError': { de: 'Aktion fehlgeschlagen', en: 'Action failed', es: 'La acción falló' }
 } as const
 
 export type TranslationKey = keyof typeof dict

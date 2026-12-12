@@ -666,6 +666,19 @@ const dict = {
   },
   'demoData.inviteCodeHint': { de: 'Betriebs-Code für /pin: {{code}}', en: 'Venue code for /pin: {{code}}', es: 'Código del local para /pin: {{code}}' },
 
+  'adminHome.tileBrandingDesc': { de: 'Logo & Markenfarbe eures Betriebs', en: 'Logo & brand color for your venue', es: 'Logo y color de marca de tu local' },
+  'adminBranding.title': { de: 'Branding', en: 'Branding', es: 'Identidad visual' },
+  'adminBranding.hint': {
+    de: 'Passt die App optisch an euren Betrieb an: eigenes Logo und eine eigene Akzentfarbe statt des Diabla-Standard-Golds. Wirkt überall dort, wo diese Akzentfarbe verwendet wird (Buttons, Rahmen, Hervorhebungen) – sobald ihr eingeloggt seid.',
+    en: 'Adapts the app\'s look to your venue: your own logo and your own accent color instead of the Diabla default gold. Applies everywhere that accent color is used (buttons, borders, highlights) – once you\'re logged in.',
+    es: 'Adapta el aspecto de la app a tu local: tu propio logo y tu propio color de acento en lugar del dorado por defecto de Diabla. Se aplica en todos los lugares donde se usa ese color de acento (botones, bordes, resaltados) una vez que has iniciado sesión.'
+  },
+  'adminBranding.colorLabel': { de: 'Akzentfarbe', en: 'Accent color', es: 'Color de acento' },
+  'adminBranding.resetColor': { de: 'Zurücksetzen', en: 'Reset', es: 'Restablecer' },
+  'adminBranding.logoLabel': { de: 'Logo', en: 'Logo', es: 'Logo' },
+  'adminBranding.logoHint': { de: 'PNG, JPG, WebP oder SVG, am besten mit transparentem Hintergrund.', en: 'PNG, JPG, WebP or SVG, ideally with a transparent background.', es: 'PNG, JPG, WebP o SVG, idealmente con fondo transparente.' },
+  'adminBranding.removeLogo': { de: 'Logo entfernen', en: 'Remove logo', es: 'Eliminar logo' },
+
   'adminKriterien.title': { de: 'Problemgast-/Traumgast-Kriterien', en: 'Problem-guest / dream-guest criteria', es: 'Criterios de cliente problemático / soñado' },
 
   'adminBezeichnungen.title': { de: 'Bezeichnungen', en: 'Custom wording', es: 'Terminología propia' },

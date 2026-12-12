@@ -123,6 +123,13 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
   super_min_categories: 1
 }
 
+export interface BrandingConfig {
+  primary_color: string
+  logo_path: string | null
+}
+
+export const DEFAULT_BRANDING: BrandingConfig = { primary_color: '#D4AF37', logo_path: null }
+
 export interface Venue {
   id: string
   name: string
@@ -132,6 +139,7 @@ export interface Venue {
   uses_shifts?: boolean
   scoring_config?: ScoringConfig
   terminology?: TerminologyConfig
+  branding?: BrandingConfig
 }
 
 export interface VenueTable {
@@ -514,6 +522,26 @@ export async function updateTerminology(venueId: string, config: TerminologyConf
 
 export { DEFAULT_TERMINOLOGY }
 export type { TerminologyConfig }
+
+export async function updateBranding(venueId: string, config: BrandingConfig): Promise<void> {
+  const { error } = await supabase.from('venues').update({ branding: config }).eq('id', venueId)
+  if (error) throw error
+}
+
+const VENUE_LOGOS_BUCKET = 'venue-logos'
+
+/** Lädt ein neues Venue-Logo hoch (öffentlicher Bucket, da Branding-Material) und gibt den öffentlichen Pfad zurück. */
+export async function uploadVenueLogo(venueId: string, file: Blob, extHint: string): Promise<string> {
+  const ext = extHint || 'png'
+  const path = `${venueId}/logo-${Date.now()}.${ext}`
+  const { error } = await supabase.storage.from(VENUE_LOGOS_BUCKET).upload(path, file, { contentType: file.type, upsert: true })
+  if (error) throw error
+  return path
+}
+
+export function venueLogoPublicUrl(path: string): string {
+  return supabase.storage.from(VENUE_LOGOS_BUCKET).getPublicUrl(path).data.publicUrl
+}
 
 export type RatingFlagKind = 'problem' | 'super' | null
 

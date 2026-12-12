@@ -229,6 +229,25 @@ const SECTIONS: HelpSection[] = [
     }
   },
   {
+    id: 'branding',
+    icon: '🎨',
+    title: { de: 'Admin: Branding (Logo & Farbe)', en: 'Admin: branding (logo & color)', es: 'Admin: identidad visual (logo y color)' },
+    body: {
+      de: [
+        'Unter Admin → „Branding" lässt sich das Standard-Gold von Diabla durch eure eigene Akzentfarbe ersetzen und ein eigenes Logo hochladen — praktisch für Hotelketten oder Gruppen mit mehrerer Venues, die ihr eigenes Erscheinungsbild wollen.',
+        'Die Akzentfarbe wirkt überall, wo bisher Gold verwendet wurde (Buttons, Rahmen, Hervorhebungen), direkt nach dem Speichern. Da die App-weite Farbe erst nach dem Einloggen bekannt ist, bleibt der Login-Bildschirm selbst beim Diabla-Standarddesign.'
+      ],
+      en: [
+        'Under Admin → "Branding" you can replace Diabla\'s default gold with your own accent color and upload your own logo — handy for hotel chains or groups with multiple venues who want their own look.',
+        'The accent color applies everywhere gold was used before (buttons, borders, highlights), right after saving. Since the app-wide color is only known after logging in, the login screen itself stays on the Diabla default design.'
+      ],
+      es: [
+        'En Admin → "Identidad visual" puedes reemplazar el dorado por defecto de Diabla por tu propio color de acento y subir tu propio logo — útil para cadenas hoteleras o grupos con varios locales que quieren su propia imagen.',
+        'El color de acento se aplica en todos los lugares donde antes se usaba el dorado (botones, bordes, resaltados), justo después de guardar. Como el color de toda la app solo se conoce tras iniciar sesión, la pantalla de inicio de sesión en sí conserva el diseño por defecto de Diabla.'
+      ]
+    }
+  },
+  {
     id: 'testdaten',
     icon: '🧪',
     title: { de: 'Admin: Testdaten', en: 'Admin: test data', es: 'Admin: datos de prueba' },

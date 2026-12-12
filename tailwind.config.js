@@ -6,7 +6,12 @@ export default {
       colors: {
         diabla: {
           red: '#8C0F26',
-          gold: '#D4AF37',
+          // Per-Venue überschreibbar (Branding/Theme). --brand-gold-rgb ist ein "R G B"-Triplet
+          // (Tailwinds <alpha-value>-Konvention), DAMIT Opacity-Modifier (bg-diabla-gold/10 etc.)
+          // weiter funktionieren – ein fertiger var(--x, #hex)-String würde das brechen, da
+          // Tailwind daraus keinen Alpha-Kanal mehr ableiten kann. Default in index.css gesetzt.
+          // Siehe applyVenueBranding() in App.tsx, das --brand-gold-rgb nach dem Login setzt.
+          gold: 'rgb(var(--brand-gold-rgb) / <alpha-value>)',
           bg: '#141212',
           ivory: '#F5F1E8',
           muted: '#C7C2B8',

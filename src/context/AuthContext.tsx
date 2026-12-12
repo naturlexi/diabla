@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { supabase, fetchOwnProfile, type Profile } from '../lib/supabase'
+import { supabase, fetchOwnProfile, fetchVenue, type Profile } from '../lib/supabase'
 import { flushQueue } from '../lib/offlineQueue'
+import { applyBranding } from '../lib/branding'
 
 interface AuthState {
   session: Session | null
@@ -45,6 +46,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    // Branding (Logo/Primärfarbe) ist pro Venue einstellbar (Admin → Branding) – hier zentral statt
+    // pro Seite anwenden, da document.documentElement app-weit gilt. Ohne Profil/Venue: Standard-Gold.
+    if (!profile?.venue_id) {
+      applyBranding(null)
+      return
+    }
+    let cancelled = false
+    fetchVenue(profile.venue_id)
+      .then((v) => { if (!cancelled) applyBranding(v?.branding ?? null) })
+      .catch(() => { if (!cancelled) applyBranding(null) })
+    return () => { cancelled = true }
+  }, [profile?.venue_id])
 
   useEffect(() => {
     // Beim App-Start und bei jeder Rückkehr ins Netz versuchen, wartende Offline-Bewertungen

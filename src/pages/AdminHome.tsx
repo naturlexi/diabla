@@ -84,6 +84,7 @@ export default function AdminHome() {
 
       <Group heading={t(lang, 'adminHome.groupBezeichnungen')}>
         <TileLink tile={{ to: '/admin/bezeichnungen', icon: '🔤', title: t(lang, 'adminBezeichnungen.title'), desc: t(lang, 'adminHome.tileBezeichnungenDesc') }} />
+        <TileLink tile={{ to: '/admin/branding', icon: '🎨', title: t(lang, 'adminBranding.title'), desc: t(lang, 'adminHome.tileBrandingDesc') }} />
       </Group>
 
       <Group heading={t(lang, 'adminHome.groupTestdaten')}>

@@ -18,7 +18,6 @@ const LOCALE_BY_LANG = { de: 'de-DE', en: 'en-US', es: 'es-PA' } as const
 export default function Verlauf() {
   const { profile } = useAuth()
   const lang = normalizeLang(profile?.language)
-  const [seasonal, setSeasonal] = useState(false)
   const [entries, setEntries] = useState<RatingListItem[]>([])
   const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const [loading, setLoading] = useState(true)
@@ -38,17 +37,10 @@ export default function Verlauf() {
   }, [profile])
 
   return (
-    <div className={`mx-auto max-w-md p-5 ${seasonal ? 'halloween' : ''}`}>
+    <div className="mx-auto max-w-md p-5">
       <header className="flex items-center justify-between py-3">
         <h1 className="text-lg font-semibold">{t(lang, 'nav.verlauf')}</h1>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSeasonal((v) => !v)}
-            className={`rounded-full border px-2.5 py-1 text-xs ${seasonal ? 'border-diabla-gold text-diabla-gold' : 'border-diabla-outline text-diabla-muted'}`}
-          >
-            {seasonal ? t(lang, 'verlauf.skinOn') : t(lang, 'verlauf.skinOff')}
-          </button>
           <Link to="/gaeste" aria-label={t(lang, 'nav.gaeste')} className="rounded-full border border-diabla-outline px-2.5 py-1">
             👥
           </Link>

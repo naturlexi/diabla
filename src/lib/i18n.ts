@@ -301,8 +301,6 @@ const dict = {
     es: 'Mesa 9 — cliente desconocido · disputa por la propina'
   },
 
-  'verlauf.skinOn': { de: '🎃 An', en: '🎃 On', es: '🎃 Activado' },
-  'verlauf.skinOff': { de: '🎃 Skin', en: '🎃 Skin', es: '🎃 Tema' },
   'verlauf.empty': { de: 'Noch keine Bewertungen. Leg mit „+“ los.', en: 'No ratings yet. Tap “+” to start.', es: 'Aún no hay valoraciones. Toca «+» para empezar.' },
   'verlauf.noTable': { de: 'Ohne Tisch', en: 'No table', es: 'Sin mesa' },
   'verlauf.loadError': {

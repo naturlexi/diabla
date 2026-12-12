@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import RatingFlame, { scoreToValue } from '../components/RatingFlame'
+import { playEngelchenChime, playTeufelSting } from '../lib/sound'
 import {
+  computeRatingFlag,
   createGuest,
   createRating,
   currentShiftFor,
+  DEFAULT_SCORING_CONFIG,
   DEFAULT_TERMINOLOGY,
   fetchCategories,
   fetchShifts,
@@ -12,11 +15,13 @@ import {
   fetchVenue,
   guestDisplayName,
   hashPhone,
+  persistRatingFlag,
   searchGuests,
   type Guest,
   type Polarity,
   type RatingCategory,
   type RatingScoreInput,
+  type ScoringConfig,
   type TerminologyConfig,
   type VenueShift,
   type VenueTable
@@ -48,6 +53,7 @@ export default function NeueBewertung() {
   const [tables, setTables] = useState<VenueTable[]>([])
   const [shifts, setShifts] = useState<VenueShift[]>([])
   const [usesShifts, setUsesShifts] = useState(true)
+  const [scoring, setScoring] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG)
   const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const [tableRef, setTableRef] = useState('')
   const [shiftName, setShiftName] = useState('')
@@ -112,6 +118,7 @@ export default function NeueBewertung() {
         setShifts(shfts)
         const usesShiftsNow = venueData?.uses_shifts ?? true
         setUsesShifts(usesShiftsNow)
+        setScoring(venueData?.scoring_config ?? DEFAULT_SCORING_CONFIG)
         setTc(venueData?.terminology ?? DEFAULT_TERMINOLOGY)
         if (usesShiftsNow) {
           const current = currentShiftFor(shfts)
@@ -126,6 +133,8 @@ export default function NeueBewertung() {
     setScores((prev) => ({ ...prev, [categoryId]: { category_id: categoryId, polarity, magnitude: magnitude as 1 | 2 | 3 | 4 | 5 } }))
     if (magnitude === 5) {
       setToast(t(lang, polarity === 'engel' ? 'neueBewertung.toastEngel' : 'neueBewertung.toastTeufel'))
+      if (polarity === 'engel') playEngelchenChime()
+      else playTeufelSting()
     } else {
       setToast(null)
     }
@@ -137,7 +146,8 @@ export default function NeueBewertung() {
     setSaving(true)
     try {
       const guestPhoneHash = incomingPhone ? (await hashPhone(profile.venue_id, incomingPhone)) ?? undefined : undefined
-      await createRating({
+      const scoreValues = Object.values(scores)
+      const rating = await createRating({
         venue_id: profile.venue_id,
         created_by: session.user.id,
         table_ref: tableRef || undefined,
@@ -146,8 +156,16 @@ export default function NeueBewertung() {
         audio_url: incomingAudioPath || undefined,
         shift: usesShifts ? shiftName || undefined : undefined,
         comment: comment || undefined,
-        scores: Object.values(scores)
+        scores: scoreValues
       })
+
+      const flag = computeRatingFlag(scoreValues, scoring)
+      if (flag) {
+        // Nicht blockierend: Die Bewertung selbst ist schon sicher gespeichert, das Flag ist eine
+        // nachgelagerte Zusatzinfo. Ein Fehler hier soll das Team nicht am Weiterarbeiten hindern.
+        persistRatingFlag(rating.id, flag).catch((err) => console.error('Flag konnte nicht gespeichert werden:', err))
+      }
+
       navigate('/verlauf')
     } catch (err) {
       setError(err instanceof Error ? err.message : t(lang, 'neueBewertung.saveError'))

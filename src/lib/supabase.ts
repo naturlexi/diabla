@@ -83,6 +83,7 @@ export interface RatingDetail {
   audio_url: string | null
   scores: { category_key: string; label_de: string; label_en: string; label_es: string; polarity: Polarity; magnitude: number }[]
   tags: string[]
+  flag: RatingFlagRecord | null
 }
 
 export interface Profile {
@@ -340,13 +341,15 @@ export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail 
   if (!rating) return null
   const guest = rating.guests as unknown as { name: string | null; nickname: string | null } | null
 
-  const [{ data: scores, error: scoresErr }, { data: tagLinks, error: tagsErr }, categories] = await Promise.all([
+  const [{ data: scores, error: scoresErr }, { data: tagLinks, error: tagsErr }, categories, { data: flagRow, error: flagErr }] = await Promise.all([
     supabase.from('rating_scores').select('category_id, polarity, magnitude').eq('rating_id', ratingId),
     supabase.from('rating_tag_links').select('tag_id').eq('rating_id', ratingId),
-    fetchCategories(rating.venue_id, { includeInactive: true })
+    fetchCategories(rating.venue_id, { includeInactive: true }),
+    supabase.from('rating_flags').select('id, reason, status').eq('rating_id', ratingId).maybeSingle()
   ])
   if (scoresErr) throw scoresErr
   if (tagsErr) throw tagsErr
+  if (flagErr) throw flagErr
 
   let createdByName: string | null = null
   if (rating.created_by) {
@@ -378,7 +381,8 @@ export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail 
         magnitude: s.magnitude
       }
     }),
-    tags: (tagLinks ?? []).map((t) => t.tag_id)
+    tags: (tagLinks ?? []).map((t) => t.tag_id),
+    flag: flagRow ? { id: flagRow.id, reason: flagRow.reason as RatingFlagKind, status: flagRow.status as RatingFlagStatus } : null
   }
 }
 
@@ -437,6 +441,33 @@ export function computeRatingFlag(scores: { polarity: Polarity; magnitude: numbe
   if (isProblem) return 'problem'
   if (isSuper) return 'super'
   return null
+}
+
+export type RatingFlagStatus = 'offen' | 'unauffaellig' | 'eskaliert'
+
+export interface RatingFlagRecord {
+  id: string
+  reason: RatingFlagKind
+  status: RatingFlagStatus
+}
+
+/**
+ * Schreibt das zum Erfassungszeitpunkt berechnete Flag dauerhaft fest (Tabelle existierte im Schema
+ * schon, wurde bisher aber nie befüllt – computeRatingFlag() lief nur live/clientseitig). So bleibt
+ * nachvollziehbar, welche Bewertung warum geflaggt wurde, auch wenn die Kriterien sich später ändern,
+ * und Admins können ein Flag im Nachhinein als "unauffällig" oder "eskaliert" einordnen.
+ */
+export async function persistRatingFlag(ratingId: string, reason: 'problem' | 'super'): Promise<void> {
+  const { error } = await supabase.from('rating_flags').insert({ rating_id: ratingId, reason })
+  if (error) throw error
+}
+
+export async function updateRatingFlagStatus(flagId: string, status: RatingFlagStatus, resolvedBy: string): Promise<void> {
+  const { error } = await supabase
+    .from('rating_flags')
+    .update({ status, resolved_by: resolvedBy, resolved_at: new Date().toISOString() })
+    .eq('id', flagId)
+  if (error) throw error
 }
 
 export interface RatingSummaryScore {

@@ -371,6 +371,15 @@ const dict = {
     en: 'Rating could not be loaded',
     es: 'No se pudo cargar la valoración'
   },
+  'bewertungDetail.flagProblem': { de: '😈 Als Problemfall geflaggt', en: '😈 Flagged as problem case', es: '😈 Marcado como caso problemático' },
+  'bewertungDetail.flagSuper': { de: '😇 Als Traumgast geflaggt', en: '😇 Flagged as dream guest', es: '😇 Marcado como cliente soñado' },
+  'bewertungDetail.flagStatus.offen': { de: 'offen', en: 'open', es: 'abierto' },
+  'bewertungDetail.flagStatus.unauffaellig': { de: 'unauffällig eingestuft', en: 'marked as no action needed', es: 'marcado como sin incidencia' },
+  'bewertungDetail.flagStatus.eskaliert': { de: 'eskaliert', en: 'escalated', es: 'escalado' },
+  'bewertungDetail.resolveUnauffaellig': { de: 'Als unauffällig einstufen', en: 'Mark as no action needed', es: 'Marcar sin incidencia' },
+  'bewertungDetail.resolveEskaliert': { de: 'Eskalieren', en: 'Escalate', es: 'Escalar' },
+  'bewertungDetail.resolving': { de: 'Wird gespeichert …', en: 'Saving …', es: 'Guardando …' },
+  'bewertungDetail.flagUpdateError': { de: 'Status konnte nicht geändert werden', en: 'Could not update status', es: 'No se pudo actualizar el estado' },
 
   'profil.adminLink': { de: 'Mitarbeiter verwalten', en: 'Manage staff', es: 'Gestionar personal' },
 

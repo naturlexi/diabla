@@ -8,7 +8,9 @@ import {
   fetchVenue,
   getSignedVoiceNoteUrl,
   guestDisplayName,
+  updateRatingFlagStatus,
   type RatingDetail,
+  type RatingFlagStatus,
   type TerminologyConfig
 } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
@@ -22,15 +24,37 @@ function categoryLabel(c: { label_de: string; label_en: string; label_es: string
   return c.label_de
 }
 
+function flagStatusLabel(status: RatingFlagStatus, lang: Lang): string {
+  if (status === 'unauffaellig') return t(lang, 'bewertungDetail.flagStatus.unauffaellig')
+  if (status === 'eskaliert') return t(lang, 'bewertungDetail.flagStatus.eskaliert')
+  return t(lang, 'bewertungDetail.flagStatus.offen')
+}
+
 export default function BewertungDetail() {
   const { id } = useParams()
   const { profile } = useAuth()
   const lang = normalizeLang(profile?.language)
+  const isAdmin = profile?.role === 'manager' || profile?.role === 'inhaber'
   const [detail, setDetail] = useState<RatingDetail | null>(null)
   const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [audioSrc, setAudioSrc] = useState<string | null>(null)
+  const [resolvingFlag, setResolvingFlag] = useState(false)
+
+  const resolveFlag = async (status: RatingFlagStatus) => {
+    if (!detail?.flag || !profile) return
+    setResolvingFlag(true)
+    setError(null)
+    try {
+      await updateRatingFlagStatus(detail.flag.id, status, profile.id)
+      setDetail((d) => (d && d.flag ? { ...d, flag: { ...d.flag, status } } : d))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t(lang, 'bewertungDetail.flagUpdateError'))
+    } finally {
+      setResolvingFlag(false)
+    }
+  }
 
   useEffect(() => {
     if (!id) return
@@ -104,6 +128,41 @@ export default function BewertungDetail() {
           {detail.comment && <p className="mt-4 text-sm text-diabla-muted">{detail.comment}</p>}
 
           {audioSrc && <audio controls src={audioSrc} className="mt-3 w-full" />}
+
+          {detail.flag && (
+            <div
+              className={`mt-4 rounded-xl border p-3 text-sm ${
+                detail.flag.reason === 'problem'
+                  ? 'border-diabla-red/40 bg-diabla-red/10'
+                  : 'border-diabla-gold/40 bg-diabla-gold/10'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span>{t(lang, detail.flag.reason === 'problem' ? 'bewertungDetail.flagProblem' : 'bewertungDetail.flagSuper')}</span>
+                <span className="text-xs text-diabla-muted">{flagStatusLabel(detail.flag.status, lang)}</span>
+              </div>
+              {isAdmin && detail.flag.status === 'offen' && (
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    disabled={resolvingFlag}
+                    onClick={() => resolveFlag('unauffaellig')}
+                    className="flex-1 rounded-lg border border-diabla-outline py-1.5 text-xs disabled:opacity-50"
+                  >
+                    {resolvingFlag ? t(lang, 'bewertungDetail.resolving') : t(lang, 'bewertungDetail.resolveUnauffaellig')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={resolvingFlag}
+                    onClick={() => resolveFlag('eskaliert')}
+                    className="flex-1 rounded-lg bg-diabla-red py-1.5 text-xs font-semibold disabled:opacity-50"
+                  >
+                    {resolvingFlag ? t(lang, 'bewertungDetail.resolving') : t(lang, 'bewertungDetail.resolveEskaliert')}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </>
       )}
     </div>

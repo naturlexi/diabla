@@ -151,17 +151,20 @@ const SECTIONS: HelpSection[] = [
       de: [
         'Unter Admin → „Problemgast-/Traumgast-Kriterien" stellt ihr ein, ab welcher Stufe (1–5) und in wie vielen Kategorien eine Bewertung automatisch als Problem- bzw. Traumgast zählt.',
         'Beispiel: „Problemgast ab Stufe 4 in mindestens 1 Kategorie" bedeutet: Sobald irgendeine Kategorie mit Teufel-4 oder Teufel-5 bewertet wurde, gilt die Bewertung als Problemfall. Höhere Mindestanzahl = strengeres Kriterium (erst bei mehreren schlechten Kategorien gleichzeitig).',
-        'Diese Einstellung wirkt überall, wo Flags berechnet werden: Schichtübergabe und Gästeprofil-Statistik.'
+        'Diese Einstellung wirkt überall, wo Flags berechnet werden: Schichtübergabe und Gästeprofil-Statistik.',
+        'Trifft eine Bewertung beim Speichern eines der Kriterien, wird das Flag dauerhaft in der Bewertungsdetailansicht festgehalten. Dort können Manager/Inhaber es anschließend als „unauffällig" einstufen oder eskalieren — der ursprüngliche Status bleibt als Verlauf erhalten.'
       ],
       en: [
         'Under Admin → "Problem-guest / dream-guest criteria" you set from which level (1–5) and in how many categories a rating automatically counts as a problem or dream guest.',
         'Example: "Problem guest from level 4 in at least 1 category" means: as soon as any category gets a devil-4 or devil-5, the rating counts as a problem case. A higher minimum count = a stricter rule (only triggers with several bad categories at once).',
-        'This setting affects every place flags get calculated: shift handover and the guest-profile statistics.'
+        'This setting affects every place flags get calculated: shift handover and the guest-profile statistics.',
+        'If a rating meets one of the criteria when it is saved, the flag is permanently recorded on the rating detail page. Managers/owners can then mark it as "no action needed" or escalate it there — the original flag stays on record either way.'
       ],
       es: [
         'En Admin → "Criterios de cliente problemático / soñado" configuras a partir de qué nivel (1–5) y en cuántas categorías una valoración cuenta automáticamente como cliente problemático o soñado.',
         'Ejemplo: "Cliente problemático desde nivel 4 en al menos 1 categoría" significa: en cuanto cualquier categoría reciba un diablo-4 o diablo-5, la valoración cuenta como caso problemático. Un número mínimo más alto = un criterio más estricto (solo se activa con varias categorías malas a la vez).',
-        'Este ajuste afecta a todos los lugares donde se calculan las marcas: relevo de turno y estadísticas del perfil de cliente.'
+        'Este ajuste afecta a todos los lugares donde se calculan las marcas: relevo de turno y estadísticas del perfil de cliente.',
+        'Si una valoración cumple alguno de los criterios al guardarse, la marca queda registrada de forma permanente en el detalle de la valoración. Allí, gerentes/propietarios pueden marcarla como "sin incidencia" o escalarla — la marca original queda registrada de todos modos.'
       ]
     }
   },

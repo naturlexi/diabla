@@ -279,27 +279,26 @@ const dict = {
   'dashboard.avgMood': { de: 'Ø Gesamtstimmung', en: 'Avg. overall mood', es: 'Ánimo medio general' },
   'dashboard.ratingsToday': { de: 'Bewertungen heute', en: 'Ratings today', es: 'Valoraciones hoy' },
   'dashboard.openFlags': { de: 'Offene Flags', en: 'Open flags', es: 'Alertas abiertas' },
-  'dashboard.employeeOfMonth': {
-    de: '🏆 Komplize des Monats: „Die Aufräumerin" (Tisch 3)',
-    en: '🏆 Accomplice of the month: “The Closer” (table 3)',
-    es: '🏆 Cómplice del mes: «La Ordenada» (mesa 3)'
+  'dashboard.guestOfMonth': {
+    de: '🏆 Komplize des Monats: „{{name}}"',
+    en: '🏆 Accomplice of the month: “{{name}}”',
+    es: '🏆 Cómplice del mes: «{{name}}»'
   },
-  'dashboard.employeeOfMonthSub': {
-    de: '5 Engelchen Ø über 6 Besuche · Gutschein automatisch ausgestellt',
-    en: '5 angels avg. over 6 visits · voucher issued automatically',
-    es: '5 ángeles de media en 6 visitas · cupón emitido automáticamente'
+  'dashboard.guestOfMonthSub': {
+    de: '{{avg}} Engelchen Ø über {{visits}} Besuche',
+    en: '{{avg}} angels avg. over {{visits}} visits',
+    es: '{{avg}} ángeles de media en {{visits}} visitas'
   },
-  'dashboard.sentBadge': { de: 'Gesendet ✓', en: 'Sent ✓', es: 'Enviado ✓' },
+  'dashboard.noGuestOfMonth': {
+    de: 'Noch kein Komplize des Monats – es fehlen noch ein paar Engelchen-Bewertungen.',
+    en: 'No accomplice of the month yet – needs a few more angel ratings first.',
+    es: 'Aún no hay cómplice del mes – hacen falta más valoraciones de ángeles.'
+  },
   'dashboard.openFlagsTitle': { de: 'Offene Flags zur Prüfung', en: 'Open flags to review', es: 'Alertas abiertas para revisar' },
-  'dashboard.flag1': {
-    de: 'Tisch 12 — Luis P. · wiederholtes Problemverhalten',
-    en: 'Table 12 — Luis P. · repeated problem behavior',
-    es: 'Mesa 12 — Luis P. · comportamiento problemático repetido'
-  },
-  'dashboard.flag2': {
-    de: 'Tisch 9 — unbekannter Gast · Trinkgeld-Streit',
-    en: 'Table 9 — unknown guest · tip dispute',
-    es: 'Mesa 9 — cliente desconocido · disputa por la propina'
+  'dashboard.openFlagsEmpty': {
+    de: 'Keine offenen Flags heute – ruhiger Tag.',
+    en: 'No open flags today – a quiet day.',
+    es: 'Sin alertas abiertas hoy – un día tranquilo.'
   },
 
   'verlauf.empty': { de: 'Noch keine Bewertungen. Leg mit „+“ los.', en: 'No ratings yet. Tap “+” to start.', es: 'Aún no hay valoraciones. Toca «+» para empezar.' },

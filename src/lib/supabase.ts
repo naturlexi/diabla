@@ -660,6 +660,62 @@ export function guestDisplayName(guest: Pick<Guest, 'name' | 'nickname'> | null 
   return guest.name ?? guest.nickname ?? null
 }
 
+export interface GuestOfMonth {
+  guest_id: string
+  name: string
+  avg_engel: number
+  visits: number
+}
+
+/**
+ * Ermittelt den "Gast des Monats": unter allen Gästen mit Namen/Spitznamen und mind. `minVisits`
+ * Besuchen seit `sinceISO`, wer im Schnitt die höchsten Engelchen-Werte eingesammelt hat.
+ * Teufel-Scores fließen bewusst nicht negativ ein (reine "Traumgast"-Prämie, kein Gesamtsaldo) –
+ * ein Gast mit gemischten Bewertungen zählt trotzdem, solange genug Engelchen-Scores dabei sind.
+ */
+export async function fetchGuestOfTheMonth(
+  venueId: string,
+  sinceISO: string,
+  minVisits = 3
+): Promise<GuestOfMonth | null> {
+  const { data, error } = await supabase
+    .from('ratings')
+    .select('guest_id, guests(name, nickname), rating_scores(polarity, magnitude)')
+    .eq('venue_id', venueId)
+    .gte('created_at', sinceISO)
+    .not('guest_id', 'is', null)
+  if (error) throw error
+
+  const byGuest = new Map<string, { name: string | null; nickname: string | null; sum: number; count: number }>()
+
+  for (const r of data ?? []) {
+    const guestId = r.guest_id as string | null
+    if (!guestId) continue
+    const guest = r.guests as unknown as { name: string | null; nickname: string | null } | null
+    const scores = (r.rating_scores ?? []) as { polarity: Polarity; magnitude: number }[]
+    const engelScores = scores.filter((s) => s.polarity === 'engel')
+    if (!engelScores.length) continue
+
+    const avgThisRating = engelScores.reduce((sum, s) => sum + s.magnitude, 0) / engelScores.length
+    const entry = byGuest.get(guestId) ?? { name: guest?.name ?? null, nickname: guest?.nickname ?? null, sum: 0, count: 0 }
+    entry.sum += avgThisRating
+    entry.count += 1
+    byGuest.set(guestId, entry)
+  }
+
+  let best: GuestOfMonth | null = null
+  for (const [guestId, e] of byGuest) {
+    if (e.count < minVisits) continue
+    const avg = e.sum / e.count
+    if (!best || avg > best.avg_engel) {
+      const displayName = guestDisplayName({ name: e.name, nickname: e.nickname })
+      if (!displayName) continue
+      best = { guest_id: guestId, name: displayName, avg_engel: avg, visits: e.count }
+    }
+  }
+  return best
+}
+
 /** Alle Bewertungen eines Gästeprofils, inkl. Scores (für Gastprofil-Historie + Flag-Statistik). */
 export async function fetchRatingsForGuest(guestId: string): Promise<RatingSummaryItem[]> {
   const { data, error } = await supabase

@@ -35,7 +35,7 @@ export default function Gaeste() {
       <header className="flex items-center justify-between py-3">
         <h1 className="text-lg font-semibold">{t(lang, 'guests.title')}</h1>
         <div className="flex items-center gap-2">
-          <Link to="/hilfe#gaeste" aria-label={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2 py-0.5 text-sm">❔</Link>
+          <Link to="/hilfe#gaeste" aria-label={t(lang, 'nav.hilfe')} title={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2 py-0.5 text-sm">❔</Link>
           <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'common.back')}</Link>
         </div>
       </header>

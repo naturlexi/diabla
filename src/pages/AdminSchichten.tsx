@@ -156,7 +156,7 @@ export default function AdminSchichten() {
       <header className="flex items-center justify-between py-3">
         <h1 className="text-lg font-semibold">{terminology.shiftsTitle(lang, tc)}</h1>
         <div className="flex items-center gap-2">
-          <Link to="/hilfe#schichten" aria-label={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2 py-0.5 text-sm">❔</Link>
+          <Link to="/hilfe#schichten" aria-label={t(lang, 'nav.hilfe')} title={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2 py-0.5 text-sm">❔</Link>
           <Link to="/admin" className="text-sm text-diabla-muted">{t(lang, 'common.back')}</Link>
         </div>
       </header>

@@ -28,10 +28,18 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="relative min-h-screen overflow-x-hidden bg-diabla-bg text-diabla-ivory font-sans">
-          {/* App-weiter Glow-Hintergrund: Teufelsrot oben links, Engelsgold oben rechts – auf jeder Seite sichtbar */}
-          <div className="pointer-events-none fixed -left-24 -top-24 -z-10 h-72 w-72 rounded-full bg-diabla-red/25 blur-3xl" />
-          <div className="pointer-events-none fixed -right-24 top-10 -z-10 h-72 w-72 rounded-full bg-diabla-gold/20 blur-3xl" />
+        <div className="relative z-0 min-h-screen overflow-x-hidden bg-diabla-bg text-diabla-ivory font-sans">
+          {/*
+            App-weiter Glow-Hintergrund: Teufelsrot oben links, Engelsgold oben rechts, dezenter Mix unten – auf jeder Seite sichtbar.
+            WICHTIG: Der Wrapper braucht "relative z-0", damit er selbst einen eigenen Stacking-Context bildet.
+            Ohne eigenen z-index-Wert landet "-z-10" sonst in der Stacking-Ebene des gesamten Dokuments, und JEDER normale
+            Seiteninhalt (auch der simple dunkle Hintergrund dieses Wrappers) malt sich automatisch darueber – der Glow
+            waere dann unsichtbar "begraben", egal auf welcher Seite. Mit "z-0" hier bleibt der Glow lokal in dieser Ebene:
+            ueber dem eigenen Hintergrund, aber unter dem eigentlichen Seiteninhalt.
+          */}
+          <div className="pointer-events-none fixed -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-diabla-red/20 blur-3xl" />
+          <div className="pointer-events-none fixed -right-24 -top-16 -z-10 h-80 w-80 rounded-full bg-diabla-gold/15 blur-3xl" />
+          <div className="pointer-events-none fixed -bottom-32 left-1/2 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-diabla-red/10 blur-3xl" />
 
           <Routes>
             <Route path="/" element={<Navigate to="/verlauf" replace />} />

@@ -323,7 +323,7 @@ export default function NeueBewertung() {
       {toast && (
         <div className="fixed inset-x-4 bottom-6 mx-auto flex max-w-md items-center justify-between rounded-lg bg-diabla-red px-4 py-3 text-sm shadow-lg">
           <span>{toast}</span>
-          <button type="button" onClick={() => setToast(null)} aria-label="Close" className="ml-3 text-lg leading-none">
+          <button type="button" onClick={() => setToast(null)} aria-label="Close" title="Close" className="ml-3 text-lg leading-none">
             ×
           </button>
         </div>

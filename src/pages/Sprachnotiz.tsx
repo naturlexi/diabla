@@ -40,6 +40,7 @@ export default function Sprachnotiz() {
           recording ? 'bg-diabla-red animate-pulse' : 'bg-diabla-gold'
         }`}
         aria-label={recording ? t(lang, 'sprachnotiz.stop') : t(lang, 'sprachnotiz.start')}
+        title={recording ? t(lang, 'sprachnotiz.stop') : t(lang, 'sprachnotiz.start')}
       >
         {recording ? '⏹' : '🎙️'}
       </button>

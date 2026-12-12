@@ -41,16 +41,16 @@ export default function Verlauf() {
       <header className="flex items-center justify-between py-3">
         <h1 className="text-lg font-semibold">{t(lang, 'nav.verlauf')}</h1>
         <div className="flex items-center gap-2">
-          <Link to="/gaeste" aria-label={t(lang, 'nav.gaeste')} className="rounded-full border border-diabla-outline px-2.5 py-1">
+          <Link to="/gaeste" aria-label={t(lang, 'nav.gaeste')} title={t(lang, 'nav.gaeste')} className="rounded-full border border-diabla-outline px-2.5 py-1">
             👥
           </Link>
-          <Link to="/hilfe" aria-label={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2.5 py-1">
+          <Link to="/hilfe" aria-label={t(lang, 'nav.hilfe')} title={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2.5 py-1">
             ❔
           </Link>
-          <Link to="/schichtuebergabe" aria-label={t(lang, 'nav.schichtuebergabe')} className="rounded-full border border-diabla-outline px-2.5 py-1">
+          <Link to="/schichtuebergabe" aria-label={t(lang, 'nav.schichtuebergabe')} title={t(lang, 'nav.schichtuebergabe')} className="rounded-full border border-diabla-outline px-2.5 py-1">
             📋
           </Link>
-          <Link to="/neue-bewertung" aria-label={t(lang, 'nav.neueBewertung')} className="rounded-full bg-diabla-gold px-2.5 py-1 text-diabla-bg">
+          <Link to="/neue-bewertung" aria-label={t(lang, 'nav.neueBewertung')} title={t(lang, 'nav.neueBewertung')} className="rounded-full bg-diabla-gold px-2.5 py-1 text-diabla-bg">
             +
           </Link>
         </div>

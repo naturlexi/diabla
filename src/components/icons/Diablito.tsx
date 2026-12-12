@@ -4,19 +4,42 @@ interface Props {
   className?: string
 }
 
-/** Mini-Dreizack-Icon – negative (Teufel) Bewertungsseite, abgeleitet vom großen Marken-Logo. */
+/** Teufelsfratze – negative (Teufel) Bewertungsseite: Hörner, finstere Brauen, Grinsen. */
 export default function Diablito({ filled = true, size = 18, className }: Props) {
-  const height = Math.round((size * 28) / 24)
   const color = filled ? '#D4AF37' : 'none'
   const stroke = filled ? 'none' : '#4A4A4A'
   const strokeWidth = filled ? 0 : 1.3
+  const feature = '#141212'
+
   return (
-    <svg width={size} height={height} viewBox="0 0 24 28" className={className}>
-      <rect x="10.7" y="2" width="2.6" height="11" rx="1.3" fill={color} stroke={stroke} strokeWidth={strokeWidth} transform="rotate(-20 12 13)" />
-      <rect x="10.7" y="2" width="2.6" height="11" rx="1.3" fill={color} stroke={stroke} strokeWidth={strokeWidth} transform="rotate(20 12 13)" />
-      <rect x="10.4" y="2" width="3.2" height="21" rx="1.6" fill={color} stroke={stroke} strokeWidth={strokeWidth} />
-      <rect x="7.5" y="11.3" width="9" height="2.2" rx="1.1" fill={color} stroke={stroke} strokeWidth={strokeWidth} />
-      <polygon points="8,23 16,23 13.5,27 10.5,27" fill={color} stroke={stroke} strokeWidth={strokeWidth} />
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className}>
+      {/* Hörner */}
+      <polygon points="4,8 8,8.5 3.2,1.5" fill={color} stroke={stroke} strokeWidth={strokeWidth} />
+      <polygon points="20,8 16,8.5 20.8,1.5" fill={color} stroke={stroke} strokeWidth={strokeWidth} />
+
+      {/* Kopf mit spitzem Kinn (Bart) */}
+      <path
+        d="M4,13 C4,8 7.5,5 12,5 C16.5,5 20,8 20,13 C20,18 16,22 12,23 C8,22 4,18 4,13 Z"
+        fill={color}
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+      />
+
+      {filled && (
+        <>
+          {/* finstere Augenbrauen */}
+          <path d="M7.2,10.3 L11,12" stroke={feature} strokeWidth={1.6} strokeLinecap="round" fill="none" />
+          <path d="M16.8,10.3 L13,12" stroke={feature} strokeWidth={1.6} strokeLinecap="round" fill="none" />
+          {/* Augen */}
+          <circle cx="9.2" cy="13.6" r="1.1" fill={feature} />
+          <circle cx="14.8" cy="13.6" r="1.1" fill={feature} />
+          {/* Grinsen mit Zähnen */}
+          <path
+            d="M8,16.6 L17,16.6 L17,17.3 L15.5,19.2 L14,17.3 L12.5,19.2 L11,17.3 L9.5,19.2 L8,17.3 Z"
+            fill={feature}
+          />
+        </>
+      )}
     </svg>
   )
 }

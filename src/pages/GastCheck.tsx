@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { normalizeLang, t } from '../lib/i18n'
 
 /** Doppel-Erfassung-Schutz: prüft vor dem Anlegen, ob derselbe Gast schon von jemandem bewertet wurde. */
 export default function GastCheck() {
+  const { profile } = useAuth()
+  const lang = normalizeLang(profile?.language)
   const [phone, setPhone] = useState('')
   const [result, setResult] = useState<null | { foundBy: string }>(null)
 
@@ -14,13 +18,11 @@ export default function GastCheck() {
   return (
     <div className="mx-auto max-w-md p-5">
       <header className="flex items-center justify-between py-3">
-        <h1 className="text-lg font-semibold">Gast-Check</h1>
-        <Link to="/verlauf" className="text-sm text-diabla-muted">Zurück</Link>
+        <h1 className="text-lg font-semibold">{t(lang, 'gastcheck.title')}</h1>
+        <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'common.back')}</Link>
       </header>
 
-      <p className="text-sm text-diabla-muted">
-        Telefonnummer oder Reservierungsnamen eingeben, um zu sehen, ob dieser Gast schon bewertet wurde.
-      </p>
+      <p className="text-sm text-diabla-muted">{t(lang, 'gastcheck.intro')}</p>
 
       <input
         value={phone}
@@ -34,7 +36,7 @@ export default function GastCheck() {
         onClick={check}
         className="mt-3 w-full rounded-lg bg-diabla-gold py-2.5 font-semibold text-diabla-bg"
       >
-        Prüfen
+        {t(lang, 'gastcheck.check')}
       </button>
 
       {result && (
@@ -42,12 +44,12 @@ export default function GastCheck() {
           to="/verlauf"
           className="linked-note mt-4 block rounded-lg border border-diabla-gold/40 bg-diabla-gold/10 p-3 text-sm"
         >
-          👥 Auch bewertet von {result.foundBy} — verknüpfte Perspektive, kein Duplikat
+          {t(lang, 'gastcheck.alsoRatedBy', { name: result.foundBy })}
         </Link>
       )}
 
       {!result && phone.length > 0 && (
-        <p className="mt-4 text-xs text-diabla-muted">Noch keine Bewertung zu diesem Gast gefunden.</p>
+        <p className="mt-4 text-xs text-diabla-muted">{t(lang, 'gastcheck.notFound')}</p>
       )}
     </div>
   )

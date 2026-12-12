@@ -81,13 +81,151 @@ const dict = {
   'profil.email': { de: 'E-Mail', en: 'Email', es: 'Correo electrónico' },
   'profil.language': { de: 'Sprache', en: 'Language', es: 'Idioma' },
   'profil.languageSaved': { de: 'Gespeichert', en: 'Saved', es: 'Guardado' },
-  'profil.signOut': { de: 'Abmelden', en: 'Sign out', es: 'Cerrar sesión' }
+  'profil.signOut': { de: 'Abmelden', en: 'Sign out', es: 'Cerrar sesión' },
+
+  'common.back': { de: 'Zurück', en: 'Back', es: 'Atrás' },
+  'common.loading': { de: 'Lädt …', en: 'Loading …', es: 'Cargando …' },
+  'common.today': { de: 'heute', en: 'today', es: 'hoy' },
+
+  'nav.verlauf': { de: 'Verlauf', en: 'History', es: 'Historial' },
+
+  'login.subtitle': { de: 'Melde dich mit deinem Team-Account an.', en: 'Sign in with your team account.', es: 'Inicia sesión con tu cuenta de equipo.' },
+  'login.email': { de: 'E-Mail', en: 'Email', es: 'Correo electrónico' },
+  'login.emailPlaceholder': { de: 'du@beispiel.com', en: 'you@example.com', es: 'tu@ejemplo.com' },
+  'login.password': { de: 'Passwort', en: 'Password', es: 'Contraseña' },
+  'login.submit': { de: 'Anmelden', en: 'Sign in', es: 'Iniciar sesión' },
+  'login.submitting': { de: 'Einen Moment…', en: 'One moment…', es: 'Un momento…' },
+  'login.noAccount': { de: 'Noch kein Konto?', en: 'No account yet?', es: '¿Aún no tienes cuenta?' },
+  'login.registerLink': { de: 'Registrieren', en: 'Register', es: 'Regístrate' },
+  'login.error': { de: 'Login fehlgeschlagen', en: 'Login failed', es: 'Error al iniciar sesión' },
+
+  'register.title': { de: 'Konto erstellen', en: 'Create account', es: 'Crear cuenta' },
+  'register.subtitle': { de: 'Im nächsten Schritt wählst du deinen Betrieb.', en: 'In the next step you’ll choose your venue.', es: 'En el siguiente paso eliges tu local.' },
+  'register.submit': { de: 'Weiter', en: 'Next', es: 'Siguiente' },
+  'register.error': { de: 'Registrierung fehlgeschlagen', en: 'Registration failed', es: 'No se pudo completar el registro' },
+  'register.hasAccount': { de: 'Schon ein Konto?', en: 'Already have an account?', es: '¿Ya tienes una cuenta?' },
+  'register.loginLink': { de: 'Anmelden', en: 'Sign in', es: 'Iniciar sesión' },
+  'register.confirmTitle': { de: 'Fast geschafft', en: 'Almost there', es: 'Casi listo' },
+  'register.confirmBody': {
+    de: 'Wir haben dir eine Bestätigungs-E-Mail an {{email}} geschickt. Klick auf den Link darin und melde dich danach hier an.',
+    en: 'We’ve sent a confirmation email to {{email}}. Click the link in it, then sign in here.',
+    es: 'Te enviamos un correo de confirmación a {{email}}. Haz clic en el enlace y luego inicia sesión aquí.'
+  },
+  'register.confirmToLogin': { de: 'Zur Anmeldung', en: 'Go to sign-in', es: 'Ir a iniciar sesión' },
+
+  'schicht.title': { de: 'Schichtübergabe', en: 'Shift handover', es: 'Relevo de turno' },
+  'schicht.subtitle': { de: 'Spätschicht · heute 16:00–23:00', en: 'Evening shift · today 16:00–23:00', es: 'Turno de tarde · hoy 16:00–23:00' },
+  'schicht.ratings': { de: 'Bewertungen', en: 'Ratings', es: 'Valoraciones' },
+  'schicht.problemGuests': { de: 'Problemgäste', en: 'Problem guests', es: 'Clientes problemáticos' },
+  'schicht.dreamGuest': { de: 'Traumgast', en: 'Dream guest', es: 'Cliente soñado' },
+  'schicht.highlightsTitle': { de: 'Highlights der Schicht', en: 'Shift highlights', es: 'Lo más destacado del turno' },
+  'schicht.summary': {
+    de: 'Fazit: Ruhiger Abend, zwei Problemfälle dokumentiert und geflaggt, ein Stammgast hat sich besonders hervorgetan. Nächste Schicht sollte Tisch 12 im Blick behalten.',
+    en: 'Summary: Quiet evening, two problem cases documented and flagged, one regular stood out positively. Next shift should keep an eye on table 12.',
+    es: 'Resumen: noche tranquila, dos casos problemáticos documentados y marcados, un cliente habitual destacó positivamente. El siguiente turno debería vigilar la mesa 12.'
+  },
+  'schicht.confirmRead': { de: 'Als gelesen bestätigen', en: 'Mark as read', es: 'Confirmar lectura' },
+
+  'gastcheck.title': { de: 'Gast-Check', en: 'Guest check', es: 'Verificación de cliente' },
+  'gastcheck.intro': {
+    de: 'Telefonnummer oder Reservierungsnamen eingeben, um zu sehen, ob dieser Gast schon bewertet wurde.',
+    en: 'Enter a phone number or reservation name to see if this guest has already been rated.',
+    es: 'Introduce un número de teléfono o el nombre de la reserva para ver si este cliente ya ha sido valorado.'
+  },
+  'gastcheck.check': { de: 'Prüfen', en: 'Check', es: 'Comprobar' },
+  'gastcheck.alsoRatedBy': {
+    de: '👥 Auch bewertet von {{name}} — verknüpfte Perspektive, kein Duplikat',
+    en: '👥 Also rated by {{name}} — linked perspective, not a duplicate',
+    es: '👥 También valorado por {{name}} — perspectiva vinculada, no es un duplicado'
+  },
+  'gastcheck.notFound': {
+    de: 'Noch keine Bewertung zu diesem Gast gefunden.',
+    en: 'No rating found for this guest yet.',
+    es: 'Aún no se encontró ninguna valoración para este cliente.'
+  },
+
+  'sprachnotiz.title': { de: 'Sprachnotiz', en: 'Voice note', es: 'Nota de voz' },
+  'sprachnotiz.intro': {
+    de: 'Statt zu tippen: kurz einsprechen, was an diesem Gast besonders war.',
+    en: 'Instead of typing: quickly say what stood out about this guest.',
+    es: 'En lugar de escribir: graba brevemente qué fue especial de este cliente.'
+  },
+  'sprachnotiz.start': { de: 'Aufnahme starten', en: 'Start recording', es: 'Iniciar grabación' },
+  'sprachnotiz.stop': { de: 'Aufnahme stoppen', en: 'Stop recording', es: 'Detener grabación' },
+  'sprachnotiz.attach': { de: 'An Bewertung anhängen', en: 'Attach to rating', es: 'Adjuntar a la valoración' },
+
+  'dashboard.avgMood': { de: 'Ø Gesamtstimmung', en: 'Avg. overall mood', es: 'Ánimo medio general' },
+  'dashboard.ratingsToday': { de: 'Bewertungen heute', en: 'Ratings today', es: 'Valoraciones hoy' },
+  'dashboard.openFlags': { de: 'Offene Flags', en: 'Open flags', es: 'Alertas abiertas' },
+  'dashboard.employeeOfMonth': {
+    de: '🏆 Komplize des Monats: „Die Aufräumerin" (Tisch 3)',
+    en: '🏆 Accomplice of the month: “The Closer” (table 3)',
+    es: '🏆 Cómplice del mes: «La Ordenada» (mesa 3)'
+  },
+  'dashboard.employeeOfMonthSub': {
+    de: '5 Engelchen Ø über 6 Besuche · Gutschein automatisch ausgestellt',
+    en: '5 angels avg. over 6 visits · voucher issued automatically',
+    es: '5 ángeles de media en 6 visitas · cupón emitido automáticamente'
+  },
+  'dashboard.sentBadge': { de: 'Gesendet ✓', en: 'Sent ✓', es: 'Enviado ✓' },
+  'dashboard.openFlagsTitle': { de: 'Offene Flags zur Prüfung', en: 'Open flags to review', es: 'Alertas abiertas para revisar' },
+  'dashboard.flag1': {
+    de: 'Tisch 12 — Luis P. · wiederholtes Problemverhalten',
+    en: 'Table 12 — Luis P. · repeated problem behavior',
+    es: 'Mesa 12 — Luis P. · comportamiento problemático repetido'
+  },
+  'dashboard.flag2': {
+    de: 'Tisch 9 — unbekannter Gast · Trinkgeld-Streit',
+    en: 'Table 9 — unknown guest · tip dispute',
+    es: 'Mesa 9 — cliente desconocido · disputa por la propina'
+  },
+
+  'verlauf.skinOn': { de: '🎃 An', en: '🎃 On', es: '🎃 Activado' },
+  'verlauf.skinOff': { de: '🎃 Skin', en: '🎃 Skin', es: '🎃 Tema' },
+  'verlauf.empty': { de: 'Noch keine Bewertungen. Leg mit „+“ los.', en: 'No ratings yet. Tap “+” to start.', es: 'Aún no hay valoraciones. Toca «+» para empezar.' },
+  'verlauf.noTable': { de: 'Ohne Tisch', en: 'No table', es: 'Sin mesa' },
+  'verlauf.loadError': {
+    de: 'Verlauf konnte nicht geladen werden',
+    en: 'History could not be loaded',
+    es: 'No se pudo cargar el historial'
+  },
+
+  'bewertungDetail.title': { de: 'Bewertung', en: 'Rating', es: 'Valoración' },
+  'bewertungDetail.notFound': { de: 'Nicht gefunden.', en: 'Not found.', es: 'No encontrado.' },
+  'bewertungDetail.noScores': {
+    de: 'Keine Kategorie-Bewertungen erfasst.',
+    en: 'No category ratings recorded.',
+    es: 'No se registraron valoraciones por categoría.'
+  },
+  'bewertungDetail.by': { de: 'von {{name}}', en: 'by {{name}}', es: 'de {{name}}' },
+  'bewertungDetail.loadError': {
+    de: 'Bewertung konnte nicht geladen werden',
+    en: 'Rating could not be loaded',
+    es: 'No se pudo cargar la valoración'
+  }
 } as const
 
 export type TranslationKey = keyof typeof dict
 
-export function t(lang: Lang, key: TranslationKey): string {
+export function t(lang: Lang, key: TranslationKey, vars?: Record<string, string>): string {
+  let text: string = dict[key][lang] ?? dict[key].de
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      text = text.replace(new RegExp(`{{${k}}}`, 'g'), v)
+    }
+  }
+  return text
+}
+
+/** Wie t(), aber liefert das rohe Template samt {{platzhalter}} unersetzt – zum manuellen Zusammenbau in JSX. */
+export function tRaw(lang: Lang, key: TranslationKey): string {
   return dict[key][lang] ?? dict[key].de
+}
+
+/** Für Komponenten ohne AuthContext (z. B. vor dem Login): beste Vermutung aus der Browsersprache. */
+export function detectLang(): Lang {
+  if (typeof navigator === 'undefined') return 'de'
+  return normalizeLang(navigator.language?.slice(0, 2))
 }
 
 export const STAFF_ROLE_LABELS: Record<string, Record<Lang, string>> = {

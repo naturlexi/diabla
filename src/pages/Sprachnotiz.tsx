@@ -1,7 +1,11 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { normalizeLang, t } from '../lib/i18n'
 
 export default function Sprachnotiz() {
+  const { profile } = useAuth()
+  const lang = normalizeLang(profile?.language)
   const [recording, setRecording] = useState(false)
   const [seconds, setSeconds] = useState(0)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -23,13 +27,11 @@ export default function Sprachnotiz() {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center p-5">
       <header className="flex w-full items-center justify-between py-3">
-        <h1 className="text-lg font-semibold">Sprachnotiz</h1>
-        <Link to="/neue-bewertung" className="text-sm text-diabla-muted">Zurück</Link>
+        <h1 className="text-lg font-semibold">{t(lang, 'sprachnotiz.title')}</h1>
+        <Link to="/neue-bewertung" className="text-sm text-diabla-muted">{t(lang, 'common.back')}</Link>
       </header>
 
-      <p className="mt-6 text-center text-sm text-diabla-muted">
-        Statt zu tippen: kurz einsprechen, was an diesem Gast besonders war.
-      </p>
+      <p className="mt-6 text-center text-sm text-diabla-muted">{t(lang, 'sprachnotiz.intro')}</p>
 
       <button
         type="button"
@@ -37,7 +39,7 @@ export default function Sprachnotiz() {
         className={`mt-10 flex h-24 w-24 items-center justify-center rounded-full text-3xl transition ${
           recording ? 'bg-diabla-red animate-pulse' : 'bg-diabla-gold'
         }`}
-        aria-label={recording ? 'Aufnahme stoppen' : 'Aufnahme starten'}
+        aria-label={recording ? t(lang, 'sprachnotiz.stop') : t(lang, 'sprachnotiz.start')}
       >
         {recording ? '⏹' : '🎙️'}
       </button>
@@ -51,7 +53,7 @@ export default function Sprachnotiz() {
         disabled={seconds === 0 || recording}
         className="mt-10 w-full rounded-lg bg-diabla-gold py-2.5 font-semibold text-diabla-bg disabled:opacity-40"
       >
-        An Bewertung anhängen
+        {t(lang, 'sprachnotiz.attach')}
       </button>
     </div>
   )

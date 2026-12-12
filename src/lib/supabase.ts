@@ -65,7 +65,7 @@ export interface RatingDetail {
   comment: string | null
   created_at: string
   created_by_name: string | null
-  scores: { category_key: string; label_de: string; polarity: Polarity; magnitude: number }[]
+  scores: { category_key: string; label_de: string; label_en: string; label_es: string; polarity: Polarity; magnitude: number }[]
   tags: string[]
 }
 
@@ -183,7 +183,7 @@ export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail 
     createdByName = creator?.name ?? null
   }
 
-  const labelByKey = new Map(categories.map((c) => [c.key, c.label_de]))
+  const categoryByKey = new Map(categories.map((c) => [c.key, c]))
 
   return {
     id: rating.id,
@@ -192,12 +192,17 @@ export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail 
     comment: rating.comment,
     created_at: rating.created_at,
     created_by_name: createdByName,
-    scores: (scores ?? []).map((s) => ({
-      category_key: s.category_key,
-      label_de: labelByKey.get(s.category_key) ?? s.category_key,
-      polarity: s.polarity as Polarity,
-      magnitude: s.magnitude
-    })),
+    scores: (scores ?? []).map((s) => {
+      const cat = categoryByKey.get(s.category_key)
+      return {
+        category_key: s.category_key,
+        label_de: cat?.label_de ?? s.category_key,
+        label_en: cat?.label_en ?? s.category_key,
+        label_es: cat?.label_es ?? s.category_key,
+        polarity: s.polarity as Polarity,
+        magnitude: s.magnitude
+      }
+    }),
     tags: (tagLinks ?? []).map((t) => t.tag_key)
   }
 }

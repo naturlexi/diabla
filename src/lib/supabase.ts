@@ -49,6 +49,7 @@ export interface NewRatingInput {
   venue_id: string
   created_by: string
   table_ref?: string
+  guest_id?: string
   guest_phone_hash?: string
   comment?: string
   audio_url?: string
@@ -61,6 +62,9 @@ export interface RatingListItem {
   id: string
   table_ref: string | null
   created_at: string
+  guest_id: string | null
+  guest_name: string | null
+  guest_nickname: string | null
   top_score: { polarity: Polarity; magnitude: number } | null
 }
 
@@ -71,6 +75,9 @@ export interface RatingDetail {
   comment: string | null
   created_at: string
   created_by_name: string | null
+  guest_id: string | null
+  guest_name: string | null
+  guest_nickname: string | null
   scores: { category_key: string; label_de: string; label_en: string; label_es: string; polarity: Polarity; magnitude: number }[]
   tags: string[]
 }
@@ -185,6 +192,7 @@ export async function createRating(input: NewRatingInput) {
       venue_id: input.venue_id,
       created_by: input.created_by,
       table_ref: input.table_ref,
+      guest_id: input.guest_id,
       guest_phone_hash: input.guest_phone_hash,
       comment: input.comment,
       audio_url: input.audio_url,
@@ -220,7 +228,7 @@ export async function createRating(input: NewRatingInput) {
 export async function fetchRatings(venueId: string, limit = 50): Promise<RatingListItem[]> {
   const { data, error } = await supabase
     .from('ratings')
-    .select('id, table_ref, created_at, rating_scores(polarity, magnitude)')
+    .select('id, table_ref, created_at, guest_id, guests(name, nickname), rating_scores(polarity, magnitude)')
     .eq('venue_id', venueId)
     .order('created_at', { ascending: false })
     .limit(limit)
@@ -232,7 +240,16 @@ export async function fetchRatings(venueId: string, limit = 50): Promise<RatingL
       if (!best || s.magnitude > best.magnitude) return s
       return best
     }, null)
-    return { id: r.id, table_ref: r.table_ref, created_at: r.created_at, top_score: top }
+    const guest = r.guests as unknown as { name: string | null; nickname: string | null } | null
+    return {
+      id: r.id,
+      table_ref: r.table_ref,
+      created_at: r.created_at,
+      guest_id: r.guest_id,
+      guest_name: guest?.name ?? null,
+      guest_nickname: guest?.nickname ?? null,
+      top_score: top
+    }
   })
 }
 
@@ -240,11 +257,12 @@ export async function fetchRatings(venueId: string, limit = 50): Promise<RatingL
 export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail | null> {
   const { data: rating, error: ratingErr } = await supabase
     .from('ratings')
-    .select('id, venue_id, table_ref, comment, created_at, created_by')
+    .select('id, venue_id, table_ref, comment, created_at, created_by, guest_id, guests(name, nickname)')
     .eq('id', ratingId)
     .maybeSingle()
   if (ratingErr) throw ratingErr
   if (!rating) return null
+  const guest = rating.guests as unknown as { name: string | null; nickname: string | null } | null
 
   const [{ data: scores, error: scoresErr }, { data: tagLinks, error: tagsErr }, categories] = await Promise.all([
     supabase.from('rating_scores').select('category_id, polarity, magnitude').eq('rating_id', ratingId),
@@ -269,6 +287,9 @@ export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail 
     comment: rating.comment,
     created_at: rating.created_at,
     created_by_name: createdByName,
+    guest_id: rating.guest_id,
+    guest_name: guest?.name ?? null,
+    guest_nickname: guest?.nickname ?? null,
     scores: (scores ?? []).map((s) => {
       const cat = categoryById.get(s.category_id)
       return {
@@ -559,4 +580,103 @@ export async function fetchOpeningHours(venueId: string): Promise<OpeningHour[]>
 export async function upsertOpeningHour(input: { venue_id: string; weekday: number; is_closed: boolean; open_time: string | null; close_time: string | null }) {
   const { error } = await supabase.from('venue_opening_hours').upsert(input, { onConflict: 'venue_id,weekday' })
   if (error) throw error
+}
+
+// --- Gästeprofile (Name/Spitzname/Beschreibung statt nur Telefon-Hash) ---
+
+export interface Guest {
+  id: string
+  venue_id: string
+  name: string | null
+  nickname: string | null
+  description: string | null
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+/** Sucht Gäste der eigenen Venue per Name/Spitzname (für die Auswahl in „Neue Bewertung"). */
+export async function searchGuests(venueId: string, query: string, limit = 8): Promise<Guest[]> {
+  let q = supabase.from('guests').select('*').eq('venue_id', venueId).eq('is_active', true)
+  if (query.trim()) {
+    const term = `%${query.trim()}%`
+    q = q.or(`name.ilike.${term},nickname.ilike.${term}`)
+  }
+  const { data, error } = await q.order('updated_at', { ascending: false }).limit(limit)
+  if (error) throw error
+  return data ?? []
+}
+
+export async function fetchGuests(venueId: string): Promise<Guest[]> {
+  const { data, error } = await supabase
+    .from('guests')
+    .select('*')
+    .eq('venue_id', venueId)
+    .eq('is_active', true)
+    .order('updated_at', { ascending: false })
+  if (error) throw error
+  return data ?? []
+}
+
+export async function fetchGuest(guestId: string): Promise<Guest | null> {
+  const { data, error } = await supabase.from('guests').select('*').eq('id', guestId).maybeSingle()
+  if (error) throw error
+  return data
+}
+
+export async function createGuest(input: { venue_id: string; name?: string; nickname?: string; description?: string }): Promise<Guest> {
+  const { data, error } = await supabase
+    .from('guests')
+    .insert({
+      venue_id: input.venue_id,
+      name: input.name || null,
+      nickname: input.nickname || null,
+      description: input.description || null
+    })
+    .select()
+    .single()
+  if (error) throw error
+  return data as Guest
+}
+
+export async function updateGuest(id: string, patch: Partial<Pick<Guest, 'name' | 'nickname' | 'description' | 'is_active'>>) {
+  const { error } = await supabase.from('guests').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id)
+  if (error) throw error
+}
+
+export function guestDisplayName(guest: Pick<Guest, 'name' | 'nickname'> | null | undefined): string | null {
+  if (!guest) return null
+  if (guest.name && guest.nickname) return `${guest.name} („${guest.nickname}")`
+  return guest.name ?? guest.nickname ?? null
+}
+
+/** Alle Bewertungen eines Gästeprofils, inkl. Scores (für Gastprofil-Historie + Flag-Statistik). */
+export async function fetchRatingsForGuest(guestId: string): Promise<RatingSummaryItem[]> {
+  const { data, error } = await supabase
+    .from('ratings')
+    .select('id, table_ref, shift, created_at, rating_scores(polarity, magnitude, rating_categories(label_de, label_en, label_es))')
+    .eq('guest_id', guestId)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+
+  return (data ?? []).map((r) => {
+    const rawScores = (r.rating_scores ?? []) as unknown as {
+      polarity: Polarity
+      magnitude: number
+      rating_categories: { label_de: string; label_en: string; label_es: string } | null
+    }[]
+    return {
+      id: r.id,
+      table_ref: r.table_ref,
+      shift: r.shift,
+      created_at: r.created_at,
+      scores: rawScores.map((s) => ({
+        polarity: s.polarity,
+        magnitude: s.magnitude,
+        label_de: s.rating_categories?.label_de ?? '?',
+        label_en: s.rating_categories?.label_en ?? '?',
+        label_es: s.rating_categories?.label_es ?? '?'
+      }))
+    }
+  })
 }

@@ -12,6 +12,8 @@ const dict = {
 
   'nav.schichtuebergabe': { de: 'Schichtübergabe', en: 'Shift handover', es: 'Relevo de turno' },
   'nav.neueBewertung': { de: 'Neue Bewertung', en: 'New rating', es: 'Nueva valoración' },
+  'nav.gaeste': { de: 'Gäste', en: 'Guests', es: 'Clientes' },
+  'nav.hilfe': { de: 'Hilfe', en: 'Help', es: 'Ayuda' },
 
   'neueBewertung.title': { de: 'Neue Bewertung', en: 'New rating', es: 'Nueva valoración' },
   'neueBewertung.cancel': { de: 'Abbrechen', en: 'Cancel', es: 'Cancelar' },
@@ -340,7 +342,47 @@ const dict = {
   },
   'schicht.noHighlights': { de: 'Keine besonderen Vorkommnisse.', en: 'Nothing noteworthy yet.', es: 'Nada destacable todavía.' },
   'schicht.scopeShift': { de: 'Diese Schicht', en: 'This shift', es: 'Este turno' },
-  'schicht.scopeToday': { de: 'Heute', en: 'Today', es: 'Hoy' }
+  'schicht.scopeToday': { de: 'Heute', en: 'Today', es: 'Hoy' },
+
+  'neueBewertung.guestLabel': { de: 'Gast', en: 'Guest', es: 'Cliente' },
+  'neueBewertung.guestSearchPlaceholder': { de: 'Name oder Spitzname suchen …', en: 'Search name or nickname …', es: 'Buscar nombre o apodo …' },
+  'neueBewertung.guestNewButton': { de: '+ Neuer Gast', en: '+ New guest', es: '+ Nuevo cliente' },
+  'neueBewertung.guestClear': { de: 'Entfernen', en: 'Remove', es: 'Quitar' },
+  'neueBewertung.guestNameInput': { de: 'Name (optional)', en: 'Name (optional)', es: 'Nombre (opcional)' },
+  'neueBewertung.guestNicknameInput': { de: 'Spitzname (optional)', en: 'Nickname (optional)', es: 'Apodo (opcional)' },
+  'neueBewertung.guestDescriptionInput': {
+    de: 'Beschreibung (z. B. Aussehen, Vorlieben, letzte Episode …)',
+    en: 'Description (e.g. looks, preferences, last incident …)',
+    es: 'Descripción (p. ej. aspecto, preferencias, último incidente …)'
+  },
+  'neueBewertung.guestCreateButton': { de: 'Anlegen & auswählen', en: 'Create & select', es: 'Crear y seleccionar' },
+  'neueBewertung.guestNoResults': { de: 'Keine Treffer', en: 'No matches', es: 'Sin resultados' },
+
+  'guests.title': { de: 'Gäste', en: 'Guests', es: 'Clientes' },
+  'guests.searchPlaceholder': { de: 'Gast suchen …', en: 'Search guests …', es: 'Buscar cliente …' },
+  'guests.noneYet': {
+    de: 'Noch keine Gästeprofile. Lege beim nächsten „Neue Bewertung" einfach einen an.',
+    en: 'No guest profiles yet. Create one next time you add a rating.',
+    es: 'Aún no hay perfiles de cliente. Crea uno la próxima vez que añadas una valoración.'
+  },
+  'guests.noDescription': { de: 'Noch keine Beschreibung', en: 'No description yet', es: 'Sin descripción aún' },
+  'guests.privacyHint': {
+    de: '🔒 Nur fürs Team sichtbar – nie öffentlich. Bitte nur sachliche, dienstliche Notizen eintragen.',
+    en: '🔒 Visible to your team only – never public. Please keep notes factual and work-related.',
+    es: '🔒 Visible solo para el equipo – nunca público. Anota solo notas objetivas y de servicio.'
+  },
+
+  'guestProfil.title': { de: 'Gästeprofil', en: 'Guest profile', es: 'Perfil de cliente' },
+  'guestProfil.unnamed': { de: 'Unbenannter Gast', en: 'Unnamed guest', es: 'Cliente sin nombre' },
+  'guestProfil.nameLabel': { de: 'Name', en: 'Name', es: 'Nombre' },
+  'guestProfil.nicknameLabel': { de: 'Spitzname', en: 'Nickname', es: 'Apodo' },
+  'guestProfil.descriptionLabel': { de: 'Beschreibung', en: 'Description', es: 'Descripción' },
+  'guestProfil.save': { de: 'Speichern', en: 'Save', es: 'Guardar' },
+  'guestProfil.saved': { de: 'Gespeichert ✓', en: 'Saved ✓', es: 'Guardado ✓' },
+  'guestProfil.historyHeading': { de: 'Bewertungshistorie', en: 'Rating history', es: 'Historial de valoraciones' },
+  'guestProfil.noRatings': { de: 'Noch keine Bewertungen für diesen Gast.', en: 'No ratings for this guest yet.', es: 'Aún no hay valoraciones para este cliente.' },
+  'guestProfil.deactivate': { de: 'Gast archivieren', en: 'Archive guest', es: 'Archivar cliente' },
+  'guestProfil.notFound': { de: 'Gast nicht gefunden.', en: 'Guest not found.', es: 'Cliente no encontrado.' }
 } as const
 
 export type TranslationKey = keyof typeof dict

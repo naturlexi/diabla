@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Diablito from '../components/icons/Diablito'
 import Engelchen from '../components/icons/Engelchen'
-import { fetchRatings, type RatingListItem } from '../lib/supabase'
+import { fetchRatings, guestDisplayName, type RatingListItem } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { normalizeLang, t } from '../lib/i18n'
 
@@ -38,6 +38,12 @@ export default function Verlauf() {
           >
             {seasonal ? t(lang, 'verlauf.skinOn') : t(lang, 'verlauf.skinOff')}
           </button>
+          <Link to="/gaeste" aria-label={t(lang, 'nav.gaeste')} className="rounded-full border border-diabla-outline px-2.5 py-1">
+            👥
+          </Link>
+          <Link to="/hilfe" aria-label={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2.5 py-1">
+            ❔
+          </Link>
           <Link to="/schichtuebergabe" aria-label={t(lang, 'nav.schichtuebergabe')} className="rounded-full border border-diabla-outline px-2.5 py-1">
             📋
           </Link>
@@ -57,6 +63,7 @@ export default function Verlauf() {
         {entries.map((e) => {
           const Icon = e.top_score?.polarity === 'teufel' ? Diablito : Engelchen
           const time = new Date(e.created_at).toLocaleTimeString(LOCALE_BY_LANG[lang], { hour: '2-digit', minute: '2-digit' })
+          const guestName = guestDisplayName({ name: e.guest_name, nickname: e.guest_nickname })
           return (
             <li key={e.id}>
               <Link
@@ -64,8 +71,12 @@ export default function Verlauf() {
                 className="row-card flex items-center justify-between rounded-xl border border-diabla-outline/40 p-3"
               >
                 <div>
-                  <div className="text-sm font-medium">{e.table_ref || t(lang, 'verlauf.noTable')}</div>
-                  <div className="text-xs text-diabla-muted">{time}</div>
+                  <div className="text-sm font-medium">
+                    {guestName ?? e.table_ref ?? t(lang, 'verlauf.noTable')}
+                  </div>
+                  <div className="text-xs text-diabla-muted">
+                    {guestName && e.table_ref ? `${e.table_ref} · ` : ''}{time}
+                  </div>
                 </div>
                 {e.top_score && (
                   <div

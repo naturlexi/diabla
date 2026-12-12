@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Diablito from '../components/icons/Diablito'
 import Engelchen from '../components/icons/Engelchen'
-import { fetchRatingDetail, type RatingDetail } from '../lib/supabase'
+import { fetchRatingDetail, guestDisplayName, type RatingDetail } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { normalizeLang, t, type Lang } from '../lib/i18n'
 
@@ -45,6 +45,14 @@ export default function BewertungDetail() {
 
       {detail && (
         <>
+          {detail.guest_id && (
+            <Link
+              to={`/gast/${detail.guest_id}`}
+              className="mb-1 block text-sm font-medium text-diabla-gold"
+            >
+              👤 {guestDisplayName({ name: detail.guest_name, nickname: detail.guest_nickname }) ?? t(lang, 'guestProfil.unnamed')}
+            </Link>
+          )}
           <div className="flex items-center justify-between">
             <div className="text-sm text-diabla-muted">
               {detail.table_ref || t(lang, 'verlauf.noTable')} ·{' '}

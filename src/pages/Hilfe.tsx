@@ -1,0 +1,301 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { normalizeLang, t, type Lang } from '../lib/i18n'
+
+interface HelpSection {
+  id: string
+  icon: string
+  title: Record<Lang, string>
+  body: Record<Lang, string[]>
+}
+
+const SECTIONS: HelpSection[] = [
+  {
+    id: 'konzept',
+    icon: '😈😇',
+    title: { de: 'Das Konzept: Diablito & Engelchen', en: 'The concept: Diablito & Engelchen', es: 'El concepto: Diablito y Engelchen' },
+    body: {
+      de: [
+        'Diabla bewertet Gäste auf einer durchgehenden Skala von 5× Teufel (richtig übel) bis 5× Engel (Traumgast) — ein einziger Schieberegler mit 10 Stufen statt getrennter Gut/Schlecht-Schalter.',
+        'Jede Kategorie (z. B. „Freundlichkeit", „Trinkgeld") wird einzeln bewertet. Die Kategorien sind pro Betrieb frei definierbar — ein Hotel kann ganz andere anlegen als ein Restaurant.',
+        'Der Witz ist Absicht: Das Tool soll dem Team Spaß machen, nicht wie eine humorlose Beschwerdeakte wirken. Trotzdem bleiben alle Einträge intern und dienen der besseren Betreuung der Gäste.'
+      ],
+      en: [
+        'Diabla rates guests on one continuous scale from 5× devil (truly awful) to 5× angel (dream guest) — a single 10-step slider instead of separate good/bad switches.',
+        'Each category (e.g. "friendliness", "tip") is rated individually. Categories are fully configurable per venue — a hotel can define completely different ones than a restaurant.',
+        'The humor is intentional: the tool should be fun for the team, not feel like a humorless complaint file. Everything still stays internal and serves better guest care.'
+      ],
+      es: [
+        'Diabla valora a los clientes en una escala continua de 5× diablo (realmente malo) a 5× ángel (cliente soñado) — un único control deslizante de 10 pasos en vez de interruptores separados de bueno/malo.',
+        'Cada categoría (p. ej. "amabilidad", "propina") se valora por separado. Las categorías son totalmente configurables por local — un hotel puede definir otras completamente distintas a las de un restaurante.',
+        'El humor es intencional: la herramienta debe ser divertida para el equipo, no sentirse como un expediente de quejas sin gracia. Todo sigue siendo interno y sirve para atender mejor a los clientes.'
+      ]
+    }
+  },
+  {
+    id: 'neue-bewertung',
+    icon: '➕',
+    title: { de: 'Neue Bewertung erfassen', en: 'Recording a new rating', es: 'Registrar una nueva valoración' },
+    body: {
+      de: [
+        'Tisch (oder Zimmer/Platz, falls im Admin angelegt), Schicht (falls aktiviert) und optional ein Gast werden oben gewählt — darunter die Kategorien-Schieberegler, ganz unten ein optionaler Kommentar.',
+        'Die Bewertung lässt sich erst speichern, sobald mindestens eine Kategorie bewertet wurde. Eine 5er-Wertung (egal welche Seite) löst einen kleinen Toast-Hinweis aus — rein kosmetisch, kein zusätzlicher Speichervorgang.',
+        'Offline-Schalter oben rechts ist aktuell nur eine visuelle Markierung fürs Team („wir wissen, dass gerade kein Netz da ist") — es gibt noch keine echte Offline-Warteschlange.'
+      ],
+      en: [
+        'Table (or room/spot, if set up in admin), shift (if enabled) and optionally a guest are chosen at the top — below that the category sliders, and an optional comment at the bottom.',
+        'A rating can only be saved once at least one category has been rated. A 5-level rating (either side) triggers a small toast — purely cosmetic, no extra save step.',
+        'The offline toggle top-right is currently just a visual marker for the team ("we know there’s no signal right now") — there is no real offline queue yet.'
+      ],
+      es: [
+        'Arriba se elige la mesa (o habitación/puesto, si está configurado en admin), el turno (si está activado) y, opcionalmente, un cliente — debajo los controles de categoría, y al final un comentario opcional.',
+        'Una valoración solo se puede guardar cuando al menos una categoría tiene una puntuación. Una puntuación de nivel 5 (en cualquier lado) muestra un pequeño aviso — puramente visual, no implica un guardado adicional.',
+        'El interruptor "sin conexión" arriba a la derecha es por ahora solo una marca visual para el equipo — todavía no existe una cola real sin conexión.'
+      ]
+    }
+  },
+  {
+    id: 'verlauf',
+    icon: '📜',
+    title: { de: 'Verlauf & Bewertungsdetail', en: 'History & rating detail', es: 'Historial y detalle de valoración' },
+    body: {
+      de: [
+        'Der Verlauf zeigt alle Bewertungen der eigenen Venue, neueste zuerst, mit dem stärksten Einzel-Score als Badge. Ein Klick öffnet die Detailansicht mit allen Kategorien, Kommentar und Ersteller.',
+        'Wenn ein Gast verknüpft ist, erscheint sein Name/Spitzname oben und verlinkt direkt zum Gästeprofil.'
+      ],
+      en: [
+        'The history shows all ratings of your venue, newest first, with the strongest single score as a badge. Tapping one opens the detail view with all categories, comment and creator.',
+        'If a guest is linked, their name/nickname appears at the top and links straight to the guest profile.'
+      ],
+      es: [
+        'El historial muestra todas las valoraciones de tu local, las más recientes primero, con la puntuación más alta como insignia. Al tocar una se abre el detalle con todas las categorías, el comentario y quién la creó.',
+        'Si hay un cliente vinculado, su nombre o apodo aparece arriba y enlaza directamente a su perfil.'
+      ]
+    }
+  },
+  {
+    id: 'gaeste',
+    icon: '👥',
+    title: { de: 'Gästeprofile (Namen & Spitznamen)', en: 'Guest profiles (names & nicknames)', es: 'Perfiles de clientes (nombres y apodos)' },
+    body: {
+      de: [
+        'Statt eines anonymen Telefon-Hashs kann jetzt ein echtes Gästeprofil angelegt werden: Name und/oder Spitzname (mind. eines von beidem) plus eine freie Beschreibung („Stammgast, mag Fensterplatz, allergisch gegen Nüsse").',
+        'Beim Erfassen einer neuen Bewertung lässt sich ein bestehender Gast per Namenssuche auswählen oder direkt ein neuer angelegt werden — die Beschreibung wird sofort angezeigt, damit sich das Team den Gast vorstellen kann.',
+        '🔒 Wichtig: Diese Profile sind ausschließlich fürs Team sichtbar, nie öffentlich. Bitte nur sachliche, dienstliche Notizen eintragen — keine privaten, diskriminierenden oder unnötig persönlichen Angaben. Das Gästeprofil zeigt zusätzlich die komplette Bewertungshistorie sowie, wie oft dieser Gast als Problem- bzw. Traumgast eingestuft wurde.'
+      ],
+      en: [
+        'Instead of an anonymous phone hash, a real guest profile can now be created: a name and/or nickname (at least one of the two) plus a free-text description ("regular, likes the window seat, allergic to nuts").',
+        'When recording a new rating, an existing guest can be picked via name search, or a new one created on the spot — the description is shown immediately so the team can picture the guest.',
+        '🔒 Important: these profiles are visible to your team only, never public. Please keep notes factual and work-related — no private, discriminatory or needlessly personal details. The guest profile also shows the full rating history and how often this guest was flagged as a problem or dream guest.'
+      ],
+      es: [
+        'En lugar de un hash de teléfono anónimo, ahora se puede crear un perfil real: un nombre y/o apodo (al menos uno de los dos) más una descripción libre ("cliente habitual, le gusta la mesa de la ventana, alérgico a los frutos secos").',
+        'Al registrar una nueva valoración se puede elegir un cliente existente buscando por nombre, o crear uno nuevo al momento — la descripción se muestra enseguida para que el equipo pueda imaginarse al cliente.',
+        '🔒 Importante: estos perfiles son visibles solo para el equipo, nunca públicos. Por favor anota solo notas objetivas y de servicio — nada privado, discriminatorio o innecesariamente personal. El perfil también muestra el historial completo de valoraciones y cuántas veces fue marcado como cliente problemático o soñado.'
+      ]
+    }
+  },
+  {
+    id: 'schichtuebergabe',
+    icon: '📋',
+    title: { de: 'Schichtübergabe (Statistikmodul)', en: 'Shift handover (stats module)', es: 'Relevo de turno (módulo de estadísticas)' },
+    body: {
+      de: [
+        'Zeigt die Anzahl Bewertungen, Problemgäste und Traumgäste live — automatisch begrenzt auf die aktuell laufende Schicht (per Uhrzeit erkannt), oder auf den ganzen Tag, falls Schichten deaktiviert sind.',
+        'Die Highlight-Liste zeigt die auffälligsten Bewertungen mit Tisch und der Kategorie, die den Ausschlag gegeben hat.',
+        'Was „auffällig" genau bedeutet, legt ihr selbst fest — siehe nächster Abschnitt.'
+      ],
+      en: [
+        'Shows the number of ratings, problem guests and dream guests live — automatically scoped to the currently running shift (detected by time of day), or to the whole day if shifts are disabled.',
+        'The highlights list shows the most notable ratings with their table and the category that triggered the flag.',
+        'What counts as "notable" is entirely up to you — see the next section.'
+      ],
+      es: [
+        'Muestra el número de valoraciones, clientes problemáticos y clientes soñados en vivo — limitado automáticamente al turno en curso (detectado por la hora), o a todo el día si los turnos están desactivados.',
+        'La lista de destacados muestra las valoraciones más notables con su mesa y la categoría que las provocó.',
+        'Qué cuenta como "notable" lo decides tú — ver la siguiente sección.'
+      ]
+    }
+  },
+  {
+    id: 'kriterien',
+    icon: '⚖️',
+    title: { de: 'Problemgast-/Traumgast-Kriterien', en: 'Problem-guest / dream-guest criteria', es: 'Criterios de cliente problemático / soñado' },
+    body: {
+      de: [
+        'Unter Profil → „Schichten & Öffnungszeiten" stellt ihr ein, ab welcher Stufe (1–5) und in wie vielen Kategorien eine Bewertung automatisch als Problem- bzw. Traumgast zählt.',
+        'Beispiel: „Problemgast ab Stufe 4 in mindestens 1 Kategorie" bedeutet: Sobald irgendeine Kategorie mit Teufel-4 oder Teufel-5 bewertet wurde, gilt die Bewertung als Problemfall. Höhere Mindestanzahl = strengeres Kriterium (erst bei mehreren schlechten Kategorien gleichzeitig).',
+        'Diese Einstellung wirkt überall, wo Flags berechnet werden: Schichtübergabe und Gästeprofil-Statistik.'
+      ],
+      en: [
+        'Under Profile → "Shifts & opening hours" you set from which level (1–5) and in how many categories a rating automatically counts as a problem or dream guest.',
+        'Example: "Problem guest from level 4 in at least 1 category" means: as soon as any category gets a devil-4 or devil-5, the rating counts as a problem case. A higher minimum count = a stricter rule (only triggers with several bad categories at once).',
+        'This setting affects every place flags get calculated: shift handover and the guest-profile statistics.'
+      ],
+      es: [
+        'En Perfil → "Turnos y horarios" configuras a partir de qué nivel (1–5) y en cuántas categorías una valoración cuenta automáticamente como cliente problemático o soñado.',
+        'Ejemplo: "Cliente problemático desde nivel 4 en al menos 1 categoría" significa: en cuanto cualquier categoría reciba un diablo-4 o diablo-5, la valoración cuenta como caso problemático. Un número mínimo más alto = un criterio más estricto (solo se activa con varias categorías malas a la vez).',
+        'Este ajuste afecta a todos los lugares donde se calculan las marcas: relevo de turno y estadísticas del perfil de cliente.'
+      ]
+    }
+  },
+  {
+    id: 'mitarbeiter',
+    icon: '👔',
+    title: { de: 'Admin: Mitarbeiter & PIN-Login', en: 'Admin: staff & PIN login', es: 'Admin: personal y acceso por PIN' },
+    body: {
+      de: [
+        'Manager/Inhaber legen Mitarbeiter mit Name + Rolle an. Statt E-Mail/Passwort bekommt jeder einen 6-stelligen PIN, mit dem er sich über /pin (Betriebs-Code eingeben, Name antippen, PIN eintippen) einloggt.',
+        'Mitarbeiter werden nie gelöscht, nur deaktiviert — die historischen Bewertungen bleiben so immer korrekt zugeordnet. Ein PIN lässt sich jederzeit zurücksetzen.'
+      ],
+      en: [
+        'Managers/owners create staff with a name + role. Instead of email/password, each gets a 6-digit PIN to log in via /pin (enter venue code, tap name, type PIN).',
+        'Staff are never deleted, only deactivated — so historical ratings always stay correctly attributed. A PIN can be reset at any time.'
+      ],
+      es: [
+        'Los gerentes/propietarios crean al personal con nombre + rol. En lugar de correo/contraseña, cada uno recibe un PIN de 6 dígitos para acceder vía /pin (código del local, tocar el nombre, escribir el PIN).',
+        'El personal nunca se elimina, solo se desactiva — así las valoraciones históricas siempre quedan correctamente atribuidas. Un PIN puede restablecerse en cualquier momento.'
+      ]
+    }
+  },
+  {
+    id: 'kategorien',
+    icon: '🏷️',
+    title: { de: 'Admin: Kategorien & Tags', en: 'Admin: categories & tags', es: 'Admin: categorías y etiquetas' },
+    body: {
+      de: [
+        'Kategorien (die Schieberegler in „Neue Bewertung") und Tags gehören jeweils zu eurem Betrieb — zwei Venues können völlig unterschiedliche oder gleichnamige Kategorien haben, ohne sich zu stören.',
+        'Reihenfolge per ↑/↓, Übersetzung in DE/EN/ES beim Anlegen direkt mitpflegen. Deaktivieren statt löschen, damit alte Bewertungen weiter korrekt beschriftet bleiben.'
+      ],
+      en: [
+        'Categories (the sliders in "New rating") and tags each belong to your venue — two venues can have completely different or identically-named categories without conflicting.',
+        'Reorder with ↑/↓, maintain DE/EN/ES translations right when creating one. Deactivate rather than delete, so old ratings stay correctly labeled.'
+      ],
+      es: [
+        'Las categorías (los controles en "Nueva valoración") y las etiquetas pertenecen a tu local — dos locales pueden tener categorías totalmente distintas o con el mismo nombre sin interferir entre sí.',
+        'Reordena con ↑/↓, mantén las traducciones DE/EN/ES al crearlas. Desactiva en lugar de eliminar, para que las valoraciones antiguas sigan correctamente etiquetadas.'
+      ]
+    }
+  },
+  {
+    id: 'tische',
+    icon: '🪑',
+    title: { de: 'Admin: Tische & Bereiche', en: 'Admin: tables & areas', es: 'Admin: mesas y zonas' },
+    body: {
+      de: [
+        'Optional: benannte Tische/Plätze anlegen (z. B. „Bar 4", „Zimmer 12"), mit optionalem Bereich und Sitzplatzzahl. Sobald mindestens einer existiert, wird in „Neue Bewertung" automatisch ein Dropdown daraus — vorher bleibt es ein freies Textfeld.'
+      ],
+      en: [
+        'Optional: create named tables/spots (e.g. "Bar 4", "Room 12"), with an optional area and seat count. As soon as at least one exists, "New rating" automatically shows a dropdown instead of the free-text field.'
+      ],
+      es: [
+        'Opcional: crea mesas/puestos con nombre (p. ej. "Barra 4", "Habitación 12"), con zona y número de asientos opcionales. En cuanto exista al menos una, "Nueva valoración" muestra automáticamente un menú desplegable en lugar del campo de texto libre.'
+      ]
+    }
+  },
+  {
+    id: 'schichten',
+    icon: '🕐',
+    title: { de: 'Admin: Schichten & Öffnungszeiten', en: 'Admin: shifts & opening hours', es: 'Admin: turnos y horarios' },
+    body: {
+      de: [
+        'Schalter „Schichten verwenden": ganz aus, wenn euer Betrieb keine Schichten braucht — dann entfällt die Schichtabfrage bei „Neue Bewertung" komplett.',
+        'Schichten mit Name + Zeitfenster anlegen (auch über Mitternacht hinweg möglich, z. B. 18:00–02:00). Die aktuell laufende Schicht wird automatisch vorausgewählt.',
+        'Öffnungszeiten pro Wochentag, inkl. „geschlossen"-Schalter.'
+      ],
+      en: [
+        '"Use shifts" toggle: switch off entirely if your venue doesn’t need shifts — the shift question then disappears from "New rating" completely.',
+        'Create shifts with a name + time window (can span midnight, e.g. 18:00–02:00). The currently running shift is auto-selected.',
+        'Opening hours per weekday, including a "closed" toggle.'
+      ],
+      es: [
+        'Interruptor "usar turnos": desactívalo por completo si tu local no necesita turnos — entonces la pregunta de turno desaparece de "Nueva valoración".',
+        'Crea turnos con nombre + franja horaria (puede cruzar la medianoche, p. ej. 18:00–02:00). El turno en curso se preselecciona automáticamente.',
+        'Horarios de apertura por día de la semana, incluido un interruptor de "cerrado".'
+      ]
+    }
+  },
+  {
+    id: 'sprachen',
+    icon: '🌐',
+    title: { de: 'Mehrsprachigkeit', en: 'Multiple languages', es: 'Varios idiomas' },
+    body: {
+      de: [
+        'Jeder Mitarbeiter stellt seine Sprache im eigenen Profil ein (DE/EN/ES) — die komplette Oberfläche folgt automatisch. Kategorien und Tags werden in allen drei Sprachen gepflegt, damit jeder sie in seiner eigenen Sprache sieht.'
+      ],
+      en: [
+        'Every staff member sets their own language in their profile (DE/EN/ES) — the entire interface follows automatically. Categories and tags are maintained in all three languages so everyone sees them in their own.'
+      ],
+      es: [
+        'Cada miembro del equipo elige su idioma en su propio perfil (DE/EN/ES) — toda la interfaz lo sigue automáticamente. Las categorías y etiquetas se mantienen en los tres idiomas para que cada uno las vea en el suyo.'
+      ]
+    }
+  }
+]
+
+export default function Hilfe() {
+  const { profile } = useAuth()
+  const lang = normalizeLang(profile?.language)
+  const location = useLocation()
+  const [query, setQuery] = useState('')
+  const [openId, setOpenId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const hash = location.hash.replace('#', '')
+    if (hash) {
+      setOpenId(hash)
+      const el = document.getElementById(hash)
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+    }
+  }, [location.hash])
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return SECTIONS
+    return SECTIONS.filter(
+      (s) => s.title[lang].toLowerCase().includes(q) || s.body[lang].some((p) => p.toLowerCase().includes(q))
+    )
+  }, [query, lang])
+
+  return (
+    <div className="mx-auto max-w-md p-5">
+      <header className="flex items-center justify-between py-3">
+        <h1 className="text-lg font-semibold">{t(lang, 'nav.hilfe')}</h1>
+        <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'common.back')}</Link>
+      </header>
+
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={lang === 'en' ? 'Search manual …' : lang === 'es' ? 'Buscar en el manual …' : 'Handbuch durchsuchen …'}
+        className="w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-2 text-sm"
+      />
+
+      <ul className="mt-3 space-y-2">
+        {filtered.map((section) => {
+          const isOpen = openId === section.id
+          return (
+            <li key={section.id} id={section.id} className="rounded-xl border border-diabla-outline/40">
+              <button
+                type="button"
+                onClick={() => setOpenId(isOpen ? null : section.id)}
+                className="flex w-full items-center justify-between gap-2 p-3 text-left text-sm font-medium"
+              >
+                <span>{section.icon} {section.title[lang]}</span>
+                <span className="text-diabla-muted">{isOpen ? '−' : '+'}</span>
+              </button>
+              {isOpen && (
+                <div className="space-y-2 px-3 pb-3">
+                  {section.body[lang].map((p, i) => (
+                    <p key={i} className="text-sm text-diabla-ivory/90">{p}</p>
+                  ))}
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}

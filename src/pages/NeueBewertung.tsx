@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import RatingFlame, { scoreToValue } from '../components/RatingFlame'
 import {
+  createGuest,
   createRating,
   currentShiftFor,
   fetchCategories,
   fetchShifts,
   fetchTables,
   fetchVenue,
+  guestDisplayName,
+  searchGuests,
+  type Guest,
   type Polarity,
   type RatingCategory,
   type RatingScoreInput,
@@ -41,6 +45,46 @@ export default function NeueBewertung() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [scores, setScores] = useState<Record<string, RatingScoreInput>>({})
+
+  const [selectedGuest, setSelectedGuest] = useState<Guest | null>(null)
+  const [guestQuery, setGuestQuery] = useState('')
+  const [guestResults, setGuestResults] = useState<Guest[]>([])
+  const [guestSearchOpen, setGuestSearchOpen] = useState(false)
+  const [showNewGuestForm, setShowNewGuestForm] = useState(false)
+  const [newGuestName, setNewGuestName] = useState('')
+  const [newGuestNickname, setNewGuestNickname] = useState('')
+  const [newGuestDescription, setNewGuestDescription] = useState('')
+  const [creatingGuest, setCreatingGuest] = useState(false)
+
+  useEffect(() => {
+    if (!profile || !guestSearchOpen) return
+    const handle = setTimeout(() => {
+      searchGuests(profile.venue_id, guestQuery).then(setGuestResults).catch(() => setGuestResults([]))
+    }, 200)
+    return () => clearTimeout(handle)
+  }, [guestQuery, guestSearchOpen, profile?.venue_id])
+
+  const handleCreateGuest = async () => {
+    if (!profile || (!newGuestName.trim() && !newGuestNickname.trim())) return
+    setCreatingGuest(true)
+    setError(null)
+    try {
+      const guest = await createGuest({
+        venue_id: profile.venue_id,
+        name: newGuestName.trim() || undefined,
+        nickname: newGuestNickname.trim() || undefined,
+        description: newGuestDescription.trim() || undefined
+      })
+      setSelectedGuest(guest)
+      setShowNewGuestForm(false)
+      setGuestSearchOpen(false)
+      setNewGuestName(''); setNewGuestNickname(''); setNewGuestDescription('')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t(lang, 'neueBewertung.saveError'))
+    } finally {
+      setCreatingGuest(false)
+    }
+  }
 
   useEffect(() => {
     if (!profile) return
@@ -83,6 +127,7 @@ export default function NeueBewertung() {
         venue_id: profile.venue_id,
         created_by: session.user.id,
         table_ref: tableRef || undefined,
+        guest_id: selectedGuest?.id,
         shift: usesShifts ? shiftName || undefined : undefined,
         comment: comment || undefined,
         scores: Object.values(scores)
@@ -148,6 +193,84 @@ export default function NeueBewertung() {
           ))}
         </select>
       )}
+
+      <div className="mt-3">
+        <div className="text-xs text-diabla-muted">{t(lang, 'neueBewertung.guestLabel')}</div>
+        {selectedGuest ? (
+          <div className="mt-1 flex items-start justify-between rounded-lg border border-diabla-outline/40 p-2.5">
+            <div>
+              <div className="text-sm font-medium">{guestDisplayName(selectedGuest)}</div>
+              {selectedGuest.description && (
+                <div className="mt-0.5 text-xs text-diabla-muted">{selectedGuest.description}</div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelectedGuest(null)}
+              className="ml-2 shrink-0 text-xs text-diabla-muted underline"
+            >
+              {t(lang, 'neueBewertung.guestClear')}
+            </button>
+          </div>
+        ) : (
+          <div className="mt-1">
+            <input
+              value={guestQuery}
+              onChange={(e) => setGuestQuery(e.target.value)}
+              onFocus={() => setGuestSearchOpen(true)}
+              placeholder={t(lang, 'neueBewertung.guestSearchPlaceholder')}
+              className="w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-1.5 text-sm"
+            />
+            {guestSearchOpen && (
+              <div className="mt-1 rounded-lg border border-diabla-outline/40 p-1.5">
+                {guestResults.length === 0 ? (
+                  <p className="px-1.5 py-1 text-xs text-diabla-muted">{t(lang, 'neueBewertung.guestNoResults')}</p>
+                ) : (
+                  guestResults.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => { setSelectedGuest(g); setGuestSearchOpen(false); setGuestQuery('') }}
+                      className="block w-full rounded-md px-1.5 py-1 text-left text-sm hover:bg-diabla-outline/20"
+                    >
+                      {guestDisplayName(g)}
+                    </button>
+                  ))
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setShowNewGuestForm(true); setNewGuestName(guestQuery) }}
+                  className="mt-1 block w-full rounded-md px-1.5 py-1 text-left text-sm font-semibold text-diabla-gold"
+                >
+                  {t(lang, 'neueBewertung.guestNewButton')}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {showNewGuestForm && (
+          <div className="mt-2 space-y-2 rounded-xl border border-diabla-outline/40 p-3">
+            <input value={newGuestName} onChange={(e) => setNewGuestName(e.target.value)} placeholder={t(lang, 'neueBewertung.guestNameInput')} className="w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-1.5 text-sm" />
+            <input value={newGuestNickname} onChange={(e) => setNewGuestNickname(e.target.value)} placeholder={t(lang, 'neueBewertung.guestNicknameInput')} className="w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-1.5 text-sm" />
+            <textarea value={newGuestDescription} onChange={(e) => setNewGuestDescription(e.target.value)} placeholder={t(lang, 'neueBewertung.guestDescriptionInput')} rows={2} className="w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-1.5 text-sm" />
+            <p className="text-xs text-diabla-muted">{t(lang, 'guests.privacyHint')}</p>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setShowNewGuestForm(false)} className="flex-1 rounded-lg border border-diabla-outline py-2 text-sm text-diabla-muted">
+                {t(lang, 'categories.cancel')}
+              </button>
+              <button
+                type="button"
+                onClick={handleCreateGuest}
+                disabled={creatingGuest || (!newGuestName.trim() && !newGuestNickname.trim())}
+                className="flex-1 rounded-lg bg-diabla-gold py-2 text-sm font-semibold text-diabla-bg disabled:opacity-50"
+              >
+                {t(lang, 'neueBewertung.guestCreateButton')}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
 
       {offline && (
         <div className="mt-3 rounded-lg bg-diabla-outline/20 p-3 text-xs text-diabla-muted">

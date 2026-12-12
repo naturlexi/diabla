@@ -173,7 +173,10 @@ export default function AdminSchichten() {
     <div className="mx-auto max-w-md p-5">
       <header className="flex items-center justify-between py-3">
         <h1 className="text-lg font-semibold">{t(lang, 'shifts.title')}</h1>
-        <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'common.back')}</Link>
+        <div className="flex items-center gap-2">
+          <Link to="/hilfe#schichten" aria-label={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2 py-0.5 text-sm">❔</Link>
+          <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'common.back')}</Link>
+        </div>
       </header>
 
       {error && <p className="mt-2 text-sm text-diabla-red">{error}</p>}
@@ -296,7 +299,10 @@ export default function AdminSchichten() {
         })}
       </ul>
 
-      <h2 className="mt-6 text-sm font-semibold text-diabla-muted">{t(lang, 'scoring.heading')}</h2>
+      <h2 className="mt-6 flex items-center gap-2 text-sm font-semibold text-diabla-muted">
+        {t(lang, 'scoring.heading')}
+        <Link to="/hilfe#kriterien" aria-label={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-1.5 text-xs font-normal">❔</Link>
+      </h2>
       <p className="mt-1 text-xs text-diabla-muted">{t(lang, 'scoring.hint')}</p>
 
       <div className="mt-3 space-y-3 rounded-xl border border-diabla-red/40 bg-diabla-red/5 p-4">

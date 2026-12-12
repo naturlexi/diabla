@@ -97,7 +97,10 @@ export default function AdminMitarbeiter() {
     <div className="mx-auto max-w-md p-5">
       <header className="flex items-center justify-between py-3">
         <h1 className="text-lg font-semibold">{t(lang, 'admin.title')}</h1>
-        <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'common.back')}</Link>
+        <div className="flex items-center gap-2">
+          <Link to="/hilfe#mitarbeiter" aria-label={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2 py-0.5 text-sm">❔</Link>
+          <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'common.back')}</Link>
+        </div>
       </header>
 
       <button

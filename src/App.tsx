@@ -10,6 +10,9 @@ import AdminMitarbeiter from './pages/AdminMitarbeiter'
 import AdminKategorien from './pages/AdminKategorien'
 import AdminTische from './pages/AdminTische'
 import AdminSchichten from './pages/AdminSchichten'
+import Gaeste from './pages/Gaeste'
+import GastProfil from './pages/GastProfil'
+import Hilfe from './pages/Hilfe'
 import NeueBewertung from './pages/NeueBewertung'
 import Sprachnotiz from './pages/Sprachnotiz'
 import Verlauf from './pages/Verlauf'
@@ -35,6 +38,9 @@ export default function App() {
             <Route path="/admin/kategorien" element={<RequireAuth><AdminKategorien /></RequireAuth>} />
             <Route path="/admin/tische" element={<RequireAuth><AdminTische /></RequireAuth>} />
             <Route path="/admin/schichten" element={<RequireAuth><AdminSchichten /></RequireAuth>} />
+            <Route path="/gaeste" element={<RequireAuth><Gaeste /></RequireAuth>} />
+            <Route path="/gast/:id" element={<RequireAuth><GastProfil /></RequireAuth>} />
+            <Route path="/hilfe" element={<RequireAuth><Hilfe /></RequireAuth>} />
             <Route path="/neue-bewertung" element={<RequireAuth><NeueBewertung /></RequireAuth>} />
             <Route path="/sprachnotiz" element={<RequireAuth><Sprachnotiz /></RequireAuth>} />
             <Route path="/verlauf" element={<RequireAuth><Verlauf /></RequireAuth>} />

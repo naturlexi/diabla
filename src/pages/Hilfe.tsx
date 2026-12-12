@@ -169,6 +169,28 @@ const SECTIONS: HelpSection[] = [
     }
   },
   {
+    id: 'analytics',
+    icon: '📊',
+    title: { de: 'Admin: Trends & Auswertung', en: 'Admin: trends & analytics', es: 'Admin: tendencias y análisis' },
+    body: {
+      de: [
+        'Zeigt für einen wählbaren Zeitraum (7/30/90 Tage) zwei Auswertungen: eine Heatmap nach Wochentag × Tageszeit (Farbe = durchschnittliche Stimmung, Deckkraft = Anzahl Bewertungen), und eine Liste der Kategorien, die am häufigsten ein Problem- oder Traumgast-Flag ausgelöst haben.',
+        'Nutzt dieselben Problem-/Traumgast-Kriterien wie unter „Problemgast-/Traumgast-Kriterien" eingestellt — eine Änderung dort wirkt sich auch hier aus.',
+        'Reine Lese-/Auswertungsseite, nur für Manager/Inhaber sichtbar.'
+      ],
+      en: [
+        'Shows two analyses for a chosen time range (7/30/90 days): a heatmap by weekday × time of day (color = average mood, opacity = number of ratings), and a list of the categories that most often triggered a problem or dream-guest flag.',
+        'Uses the same problem/dream-guest criteria set under "Problem-guest / dream-guest criteria" — a change there also affects this page.',
+        'Read-only analytics page, visible to managers/owners only.'
+      ],
+      es: [
+        'Muestra dos análisis para un período elegido (7/30/90 días): un mapa de calor por día de la semana × hora del día (color = ánimo promedio, opacidad = número de valoraciones), y una lista de las categorías que con más frecuencia dispararon una marca de problema o de cliente soñado.',
+        'Usa los mismos criterios configurados en "Criterios de cliente problemático / soñado" — un cambio allí también afecta esta página.',
+        'Página de solo lectura, visible únicamente para gerentes/propietarios.'
+      ]
+    }
+  },
+  {
     id: 'admin',
     icon: '🗂️',
     title: { de: 'Admin-Übersicht', en: 'Admin overview', es: 'Resumen de administración' },

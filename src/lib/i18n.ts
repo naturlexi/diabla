@@ -607,6 +607,27 @@ const dict = {
   'adminHome.tileMitarbeiterDesc': { de: 'Rollen, PINs, Einladungscode', en: 'Roles, PINs, invite code', es: 'Roles, PIN, código de invitación' },
   'adminHome.tileKategorienDesc': { de: 'Bewertungs-Kategorien & Tags', en: 'Rating categories & tags', es: 'Categorías y etiquetas de valoración' },
   'adminHome.tileKriterienDesc': { de: 'Ab wann Problem-/Traumgast', en: 'When a guest counts as problem/dream', es: 'Cuándo cuenta como problemático/soñado' },
+  'adminHome.tileAnalyticsDesc': { de: 'Wann läuft’s gut/schlecht, welche Kategorien', en: 'When things go well/badly, which categories', es: 'Cuándo va bien/mal, qué categorías' },
+
+  'analytics.title': { de: 'Trends & Auswertung', en: 'Trends & analytics', es: 'Tendencias y análisis' },
+  'analytics.rangeDays': { de: '{{days}} Tage', en: '{{days}} days', es: '{{days}} días' },
+  'analytics.loadError': { de: 'Auswertung konnte nicht geladen werden', en: 'Analytics could not be loaded', es: 'No se pudo cargar el análisis' },
+  'analytics.empty': { de: 'Für diesen Zeitraum liegen noch keine Bewertungen vor.', en: 'No ratings yet for this time range.', es: 'Todavía no hay valoraciones para este período.' },
+  'analytics.heatmapTitle': { de: 'Wann läuft’s gut, wann schwierig?', en: 'When do things go well or badly?', es: '¿Cuándo va bien, cuándo va mal?' },
+  'analytics.heatmapHint': {
+    de: 'Jede Zelle = Wochentag × Tageszeit. Farbe zeigt die durchschnittliche Stimmung, Deckkraft das Bewertungsvolumen.',
+    en: 'Each cell = weekday × time of day. Color shows average mood, opacity shows rating volume.',
+    es: 'Cada celda = día de la semana × hora del día. El color muestra el ánimo promedio, la opacidad el volumen.'
+  },
+  'analytics.legendBad': { de: 'eher schlecht', en: 'more negative', es: 'más negativo' },
+  'analytics.legendGood': { de: 'eher gut', en: 'more positive', es: 'más positivo' },
+  'analytics.legendOpacity': { de: '· blasser = weniger Bewertungen', en: '· fainter = fewer ratings', es: '· más tenue = menos valoraciones' },
+  'analytics.categoriesTitle': { de: 'Kategorien im Fokus', en: 'Categories in focus', es: 'Categorías destacadas' },
+  'analytics.categoriesHint': {
+    de: 'Welche Kategorien am häufigsten ein Problem- (😈) bzw. Traumgast-Flag (😇) auslösen (nach euren eigenen Kriterien).',
+    en: 'Which categories most often trigger a problem (😈) or dream-guest (😇) flag, based on your own criteria.',
+    es: 'Qué categorías disparan más a menudo una marca de problema (😈) o de cliente soñado (😇), según vuestros criterios.'
+  },
   'adminHome.tileTischeDesc': { de: 'Benannte Plätze fürs Dropdown', en: 'Named spots for the dropdown', es: 'Puestos con nombre para el menú' },
   'adminHome.tileSchichtenDesc': { de: 'Zeitfenster & Öffnungszeiten', en: 'Time windows & opening hours', es: 'Franjas horarias y horarios' },
   'adminHome.tileBezeichnungenDesc': { de: 'Tisch/Schicht individuell benennen', en: 'Rename table/shift to fit your venue', es: 'Renombrar mesa/turno a tu gusto' },

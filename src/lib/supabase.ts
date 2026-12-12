@@ -187,6 +187,56 @@ export async function updateTag(id: string, patch: Partial<Pick<RatingTag, 'labe
   if (error) throw error
 }
 
+/**
+ * Normalisiert eine Telefonnummer (nur Ziffern) und hasht sie mit SHA-256, gesalzen mit der venue_id.
+ * Dadurch ist der Hash innerhalb einer Venue stabil (gleiche Nummer -> gleicher Hash, wiedererkennbar),
+ * aber nicht trivial über Venues hinweg korrelierbar oder ohne Weiteres zur Nummer zurückzurechnen.
+ * Nutzt die Web Crypto API, die in allen modernen Browsern/PWAs verfügbar ist.
+ */
+export async function hashPhone(venueId: string, rawPhone: string): Promise<string | null> {
+  const digits = rawPhone.replace(/\D/g, '')
+  if (digits.length < 4) return null
+  const bytes = new TextEncoder().encode(`${venueId}:${digits}`)
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+export interface PhoneCheckHit {
+  created_at: string
+  created_by_name: string | null
+}
+
+/**
+ * Echter Doppel-Erfassungs-Schutz: sucht frühere Bewertungen derselben Venue mit demselben
+ * guest_phone_hash (statt der alten Platzhalter-Logik, die nur die Eingabelänge prüfte).
+ */
+export async function findPriorRatingsByPhone(venueId: string, phoneHash: string, limit = 5): Promise<PhoneCheckHit[]> {
+  const { data, error } = await supabase
+    .from('ratings')
+    .select('created_at, created_by')
+    .eq('venue_id', venueId)
+    .eq('guest_phone_hash', phoneHash)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  const rows = data ?? []
+
+  // Namen der Ersteller:innen in einem Rutsch nachladen (statt Embed, s. fetchRatingDetail: gleiche Strategie
+  // vermeidet Mehrdeutigkeiten, falls "profiles" über mehrere Spalten mit "ratings" verknüpft ist).
+  const creatorIds = [...new Set(rows.map((r) => r.created_by).filter((id): id is string => !!id))]
+  const namesById = new Map<string, string | null>()
+  if (creatorIds.length) {
+    const { data: creators, error: creatorsErr } = await supabase.from('profiles').select('id, name').in('id', creatorIds)
+    if (creatorsErr) throw creatorsErr
+    for (const c of creators ?? []) namesById.set(c.id, c.name)
+  }
+
+  return rows.map((r) => ({
+    created_at: r.created_at,
+    created_by_name: r.created_by ? namesById.get(r.created_by) ?? null : null
+  }))
+}
+
 export async function createRating(input: NewRatingInput) {
   const { data: rating, error: ratingErr } = await supabase
     .from('ratings')

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import RatingFlame, { scoreToValue } from '../components/RatingFlame'
 import {
   createGuest,
@@ -11,6 +11,7 @@ import {
   fetchTables,
   fetchVenue,
   guestDisplayName,
+  hashPhone,
   searchGuests,
   type Guest,
   type Polarity,
@@ -31,8 +32,13 @@ function categoryLabel(c: RatingCategory, lang: 'de' | 'en' | 'es') {
 
 export default function NeueBewertung() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { session, profile } = useAuth()
   const lang = normalizeLang(profile?.language)
+
+  // Von /gast-check übergebene Telefonnummer (Doppel-Erfassungs-Schutz): wird beim Speichern
+  // als guest_phone_hash mitgeschrieben, damit künftige Gast-Checks diese Bewertung finden.
+  const incomingPhone = (location.state as { phone?: string } | null)?.phone ?? ''
 
   const [categories, setCategories] = useState<RatingCategory[]>([])
   const [loadingCategories, setLoadingCategories] = useState(true)
@@ -127,11 +133,13 @@ export default function NeueBewertung() {
     setError(null)
     setSaving(true)
     try {
+      const guestPhoneHash = incomingPhone ? (await hashPhone(profile.venue_id, incomingPhone)) ?? undefined : undefined
       await createRating({
         venue_id: profile.venue_id,
         created_by: session.user.id,
         table_ref: tableRef || undefined,
         guest_id: selectedGuest?.id,
+        guest_phone_hash: guestPhoneHash,
         shift: usesShifts ? shiftName || undefined : undefined,
         comment: comment || undefined,
         scores: Object.values(scores)
@@ -150,6 +158,10 @@ export default function NeueBewertung() {
         <h1 className="text-lg font-semibold">{t(lang, 'neueBewertung.title')}</h1>
         <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'neueBewertung.cancel')}</Link>
       </header>
+
+      {incomingPhone && (
+        <p className="mb-2 text-xs text-diabla-muted">{t(lang, 'neueBewertung.phoneLinkedHint')}</p>
+      )}
 
       <div className="flex items-center gap-2">
         {tables.length > 0 ? (

@@ -131,6 +131,11 @@ const dict = {
 
   'neueBewertung.title': { de: 'Neue Bewertung', en: 'New rating', es: 'Nueva valoración' },
   'neueBewertung.cancel': { de: 'Abbrechen', en: 'Cancel', es: 'Cancelar' },
+  'neueBewertung.phoneLinkedHint': {
+    de: '📞 Telefonnummer aus Gast-Check wird mit dieser Bewertung verknüpft.',
+    en: '📞 Phone number from guest check will be linked to this rating.',
+    es: '📞 El número de teléfono de la verificación se vinculará a esta valoración.'
+  },
   'neueBewertung.tablePlaceholder': { de: 'Tisch-Nr.', en: 'Table no.', es: 'N.º de mesa' },
   'neueBewertung.online': { de: 'Online', en: 'Online', es: 'En línea' },
   'neueBewertung.offline': { de: 'Offline', en: 'Offline', es: 'Sin conexión' },
@@ -264,6 +269,27 @@ const dict = {
     de: 'Noch keine Bewertung zu diesem Gast gefunden.',
     en: 'No rating found for this guest yet.',
     es: 'Aún no se encontró ninguna valoración para este cliente.'
+  },
+  'gastcheck.alsoRatedByMore': {
+    de: '+ {{count}} weitere Einträge',
+    en: '+ {{count}} more entries',
+    es: '+ {{count}} entradas más'
+  },
+  'gastcheck.checking': { de: 'Prüfe …', en: 'Checking …', es: 'Comprobando …' },
+  'gastcheck.tooShort': {
+    de: 'Mindestens 4 Ziffern eingeben, um zu prüfen.',
+    en: 'Enter at least 4 digits to check.',
+    es: 'Introduce al menos 4 dígitos para comprobar.'
+  },
+  'gastcheck.checkError': {
+    de: 'Prüfung fehlgeschlagen',
+    en: 'Check failed',
+    es: 'La comprobación falló'
+  },
+  'gastcheck.continueButton': {
+    de: 'Weiter zu „Neue Bewertung"',
+    en: 'Continue to new rating',
+    es: 'Continuar a nueva valoración'
   },
 
   'sprachnotiz.title': { de: 'Sprachnotiz', en: 'Voice note', es: 'Nota de voz' },

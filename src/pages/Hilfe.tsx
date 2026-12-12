@@ -75,22 +75,44 @@ const SECTIONS: HelpSection[] = [
     }
   },
   {
+    id: 'gastcheck',
+    icon: '📞',
+    title: { de: 'Gast-Check (Telefon-Hash)', en: 'Guest check (phone hash)', es: 'Verificación de cliente (hash de teléfono)' },
+    body: {
+      de: [
+        'Schneller Check vor der Bewertung: Telefonnummer eingeben, Diabla prüft, ob dieselbe Nummer in dieser Venue schon einmal erfasst wurde — ohne die Nummer selbst zu speichern (es wird nur ein Einweg-Hash abgelegt, pro Venue gesalzen).',
+        'Ein Treffer heißt nicht „Duplikat vermeiden", sondern „zweite Perspektive": mehrere Kolleg:innen dürfen denselben Gast unabhängig bewerten, das Tool zeigt nur an, wer schon mal dran war und wann.',
+        'Egal ob Treffer oder nicht — ein Klick führt direkt weiter zu „Neue Bewertung", die Nummer wird dort automatisch mitgehasht und an die neue Bewertung angehängt.'
+      ],
+      en: [
+        'A quick check before rating: enter a phone number, Diabla checks whether the same number was already captured at this venue — without storing the number itself (only a one-way hash, salted per venue).',
+        'A match doesn\'t mean "avoid duplicate" — it means "second perspective": several colleagues can independently rate the same guest; the tool just shows who already logged them and when.',
+        'Hit or no hit, one tap continues straight to "New rating", where the number is automatically hashed again and attached to that new rating.'
+      ],
+      es: [
+        'Comprobación rápida antes de valorar: introduce un número de teléfono y Diabla revisa si ese mismo número ya se registró en este local — sin guardar el número en sí (solo un hash unidireccional, salado por local).',
+        'Un resultado no significa "evitar duplicado", sino "segunda perspectiva": varios compañeros pueden valorar al mismo cliente de forma independiente; la herramienta solo muestra quién ya lo hizo y cuándo.',
+        'Haya o no coincidencia, un toque lleva directo a "Nueva valoración", donde el número se vuelve a hashear automáticamente y se adjunta a esa nueva valoración.'
+      ]
+    }
+  },
+  {
     id: 'gaeste',
     icon: '👥',
     title: { de: 'Gästeprofile (Namen & Spitznamen)', en: 'Guest profiles (names & nicknames)', es: 'Perfiles de clientes (nombres y apodos)' },
     body: {
       de: [
-        'Statt eines anonymen Telefon-Hashs kann jetzt ein echtes Gästeprofil angelegt werden: Name und/oder Spitzname (mind. eines von beidem) plus eine freie Beschreibung („Stammgast, mag Fensterplatz, allergisch gegen Nüsse").',
+        'Für den täglichen Gebrauch empfohlen: ein echtes Gästeprofil statt des rohen Telefon-Hashs (siehe vorheriger Abschnitt) — Name und/oder Spitzname (mind. eines von beidem) plus eine freie Beschreibung („Stammgast, mag Fensterplatz, allergisch gegen Nüsse").',
         'Beim Erfassen einer neuen Bewertung lässt sich ein bestehender Gast per Namenssuche auswählen oder direkt ein neuer angelegt werden — die Beschreibung wird sofort angezeigt, damit sich das Team den Gast vorstellen kann.',
         '🔒 Wichtig: Diese Profile sind ausschließlich fürs Team sichtbar, nie öffentlich. Bitte nur sachliche, dienstliche Notizen eintragen — keine privaten, diskriminierenden oder unnötig persönlichen Angaben. Das Gästeprofil zeigt zusätzlich die komplette Bewertungshistorie sowie, wie oft dieser Gast als Problem- bzw. Traumgast eingestuft wurde.'
       ],
       en: [
-        'Instead of an anonymous phone hash, a real guest profile can now be created: a name and/or nickname (at least one of the two) plus a free-text description ("regular, likes the window seat, allergic to nuts").',
+        'For everyday use we recommend a real guest profile instead of the raw phone hash (see previous section): a name and/or nickname (at least one of the two) plus a free-text description ("regular, likes the window seat, allergic to nuts").',
         'When recording a new rating, an existing guest can be picked via name search, or a new one created on the spot — the description is shown immediately so the team can picture the guest.',
         '🔒 Important: these profiles are visible to your team only, never public. Please keep notes factual and work-related — no private, discriminatory or needlessly personal details. The guest profile also shows the full rating history and how often this guest was flagged as a problem or dream guest.'
       ],
       es: [
-        'En lugar de un hash de teléfono anónimo, ahora se puede crear un perfil real: un nombre y/o apodo (al menos uno de los dos) más una descripción libre ("cliente habitual, le gusta la mesa de la ventana, alérgico a los frutos secos").',
+        'Para el uso diario recomendamos un perfil real en vez del hash de teléfono puro (ver sección anterior): un nombre y/o apodo (al menos uno de los dos) más una descripción libre ("cliente habitual, le gusta la mesa de la ventana, alérgico a los frutos secos").',
         'Al registrar una nueva valoración se puede elegir un cliente existente buscando por nombre, o crear uno nuevo al momento — la descripción se muestra enseguida para que el equipo pueda imaginarse al cliente.',
         '🔒 Importante: estos perfiles son visibles solo para el equipo, nunca públicos. Por favor anota solo notas objetivas y de servicio — nada privado, discriminatorio o innecesariamente personal. El perfil también muestra el historial completo de valoraciones y cuántas veces fue marcado como cliente problemático o soñado.'
       ]

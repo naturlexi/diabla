@@ -6,10 +6,14 @@ import {
   fetchStaff,
   resetStaffPin,
   setStaffActive,
+  setStaffDepartment,
+  type Department,
   type Profile,
   type StaffRole
 } from '../lib/supabase'
-import { ALL_STAFF_ROLES, normalizeLang, roleLabel, t } from '../lib/i18n'
+import { ALL_DEPARTMENTS, ALL_STAFF_ROLES, departmentLabel, normalizeLang, roleLabel, t } from '../lib/i18n'
+
+const NO_DEPARTMENT = '__none__'
 
 export default function AdminMitarbeiter() {
   const { profile } = useAuth()
@@ -22,6 +26,7 @@ export default function AdminMitarbeiter() {
   const [showAdd, setShowAdd] = useState(false)
   const [newName, setNewName] = useState('')
   const [newRole, setNewRole] = useState<StaffRole>('kellner')
+  const [newDepartment, setNewDepartment] = useState<string>(NO_DEPARTMENT)
   const [creating, setCreating] = useState(false)
   const [revealedPin, setRevealedPin] = useState<{ name: string; pin: string } | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -56,11 +61,17 @@ export default function AdminMitarbeiter() {
     try {
       // Neue Mitarbeiter:innen starten IMMER auf Englisch, unabhaengig von der Sprache
       // des anlegenden Managers – jede:r stellt die eigene Sprache danach selbst im Profil um.
-      const result = await createStaffWithPin({ name: newName.trim(), role: newRole, language: 'en' })
+      const result = await createStaffWithPin({
+        name: newName.trim(),
+        role: newRole,
+        language: 'en',
+        department: newDepartment === NO_DEPARTMENT ? null : (newDepartment as Department)
+      })
       setRevealedPin({ name: result.name, pin: result.pin })
       setShowAdd(false)
       setNewName('')
       setNewRole('kellner')
+      setNewDepartment(NO_DEPARTMENT)
       load()
     } catch (err) {
       setError(err instanceof Error ? err.message : t(lang, 'admin.actionError'))
@@ -74,6 +85,19 @@ export default function AdminMitarbeiter() {
     setError(null)
     try {
       await setStaffActive(p.id, !p.is_active)
+      load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t(lang, 'admin.actionError'))
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const handleDepartmentChange = async (p: Profile, value: string) => {
+    setBusyId(p.id)
+    setError(null)
+    try {
+      await setStaffDepartment(p.id, value === NO_DEPARTMENT ? null : (value as Department))
       load()
     } catch (err) {
       setError(err instanceof Error ? err.message : t(lang, 'admin.actionError'))
@@ -136,6 +160,20 @@ export default function AdminMitarbeiter() {
               ))}
             </select>
           </label>
+          <label className="block text-sm">
+            {t(lang, 'admin.departmentLabel')}
+            <select
+              value={newDepartment}
+              onChange={(e) => setNewDepartment(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-diabla-outline bg-diabla-bg px-3 py-2"
+            >
+              <option value={NO_DEPARTMENT}>{t(lang, 'department.none')}</option>
+              {ALL_DEPARTMENTS.map((d) => (
+                <option key={d} value={d}>{departmentLabel(d, lang)}</option>
+              ))}
+            </select>
+            <span className="mt-1 block text-xs text-diabla-muted">{t(lang, 'admin.departmentHint')}</span>
+          </label>
           <div className="flex gap-2">
             <button
               type="button"
@@ -172,6 +210,20 @@ export default function AdminMitarbeiter() {
                 </div>
               </div>
             </div>
+            <label className="mt-2 block text-xs text-diabla-muted">
+              {t(lang, 'admin.departmentLabel')}
+              <select
+                value={p.department ?? NO_DEPARTMENT}
+                disabled={busyId === p.id}
+                onChange={(e) => handleDepartmentChange(p, e.target.value)}
+                className="mt-1 w-full rounded-lg border border-diabla-outline bg-diabla-bg px-2 py-1.5 text-xs disabled:opacity-50"
+              >
+                <option value={NO_DEPARTMENT}>{t(lang, 'department.none')}</option>
+                {ALL_DEPARTMENTS.map((d) => (
+                  <option key={d} value={d}>{departmentLabel(d, lang)}</option>
+                ))}
+              </select>
+            </label>
             <div className="mt-2 flex gap-2">
               {p.login_email && (
                 <button

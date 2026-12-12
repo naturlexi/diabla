@@ -133,7 +133,13 @@ export default function NeueBewertung() {
       fetchVenue(profile.venue_id)
     ])
       .then(([cats, tbls, shfts, venueData]) => {
-        setCategories(cats)
+        // Abteilungstrennung (Front Office/F&B) ist optional: ohne eigene department-Zuweisung
+        // sieht man weiterhin alle Kategorien (Standardfall für kleine Venues wie Gustos).
+        const myDepartment = profile.department
+        const visibleCats = myDepartment
+          ? cats.filter((c) => !c.department || c.department === myDepartment)
+          : cats
+        setCategories(visibleCats)
         setTables(tbls)
         setShifts(shfts)
         const usesShiftsNow = venueData?.uses_shifts ?? true

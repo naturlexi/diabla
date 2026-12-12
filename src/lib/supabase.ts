@@ -19,6 +19,14 @@ export type StaffRole =
   | 'kellner' | 'barkeeper' | 'host' | 'spueler' | 'kuechenhilfe' | 'koch'
   | 'sous_chef' | 'kuechenchef' | 'schichtleiter' | 'manager' | 'inhaber' | 'azubi'
 
+/**
+ * Optionale Abteilungstrennung für größere Betriebe (z. B. Hotels: Front Office vs. F&B).
+ * null = keine Einschränkung – betrifft kleine Venues wie Gustos standardmäßig gar nicht:
+ * Mitarbeiter:innen ohne department sehen weiterhin alle Kategorien, Kategorien ohne
+ * department sind weiterhin für alle sichtbar.
+ */
+export type Department = 'front_office' | 'f_b'
+
 export interface RatingCategory {
   id: string
   venue_id: string
@@ -28,6 +36,7 @@ export interface RatingCategory {
   label_es: string
   sort_order: number
   is_active: boolean
+  department: Department | null
 }
 
 export interface RatingTag {
@@ -95,6 +104,7 @@ export interface Profile {
   created_at: string
   is_active?: boolean
   login_email?: string | null
+  department?: Department | null
 }
 
 export interface ScoringConfig {
@@ -195,7 +205,7 @@ async function writeLabels(entityType: TranslatableEntity, entityId: string, lab
 
 /** Kategorien der eigenen Venue. Für die Bewertungs-Erfassung nur aktive, fürs Admin-Panel alle. */
 export async function fetchCategories(venueId: string, opts: { includeInactive?: boolean } = {}): Promise<RatingCategory[]> {
-  let query = supabase.from('rating_categories').select('id, venue_id, key, sort_order, is_active').eq('venue_id', venueId).order('sort_order', { ascending: true })
+  let query = supabase.from('rating_categories').select('id, venue_id, key, sort_order, is_active, department').eq('venue_id', venueId).order('sort_order', { ascending: true })
   if (!opts.includeInactive) query = query.eq('is_active', true)
   const { data, error } = await query
   if (error) throw error
@@ -214,15 +224,15 @@ export async function fetchTags(venueId: string, opts: { includeInactive?: boole
   return rows.map((r) => ({ ...r, ...(labels.get(r.id) ?? { label_de: '?', label_en: '?', label_es: '?' }) }))
 }
 
-export async function createCategory(input: { venue_id: string; key: string; label_de: string; label_en: string; label_es: string; sort_order: number }): Promise<RatingCategory> {
+export async function createCategory(input: { venue_id: string; key: string; label_de: string; label_en: string; label_es: string; sort_order: number; department?: Department | null }): Promise<RatingCategory> {
   const { label_de, label_en, label_es, ...rest } = input
-  const { data, error } = await supabase.from('rating_categories').insert(rest).select('id, venue_id, key, sort_order, is_active').single()
+  const { data, error } = await supabase.from('rating_categories').insert(rest).select('id, venue_id, key, sort_order, is_active, department').single()
   if (error) throw error
   await writeLabels('rating_category', data.id, { label_de, label_en, label_es })
   return { ...data, label_de, label_en, label_es }
 }
 
-export async function updateCategory(id: string, patch: Partial<Pick<RatingCategory, 'label_de' | 'label_en' | 'label_es' | 'sort_order' | 'is_active'>>) {
+export async function updateCategory(id: string, patch: Partial<Pick<RatingCategory, 'label_de' | 'label_en' | 'label_es' | 'sort_order' | 'is_active' | 'department'>>) {
   const { label_de, label_en, label_es, ...rest } = patch
   if (Object.keys(rest).length > 0) {
     const { error } = await supabase.from('rating_categories').update(rest).eq('id', id)
@@ -654,6 +664,12 @@ export async function setStaffRole(profileId: string, role: StaffRole): Promise<
   if (error) throw error
 }
 
+/** department: null = keine Einschränkung (sieht weiterhin alle Kategorien). */
+export async function setStaffDepartment(profileId: string, department: Department | null): Promise<void> {
+  const { error } = await supabase.from('profiles').update({ department }).eq('id', profileId)
+  if (error) throw error
+}
+
 export interface CreateStaffResult {
   profile_id: string
   name: string
@@ -661,7 +677,7 @@ export interface CreateStaffResult {
   pin: string
 }
 
-export async function createStaffWithPin(input: { name: string; role: StaffRole; language: string }): Promise<CreateStaffResult> {
+export async function createStaffWithPin(input: { name: string; role: StaffRole; language: string; department?: Department | null }): Promise<CreateStaffResult> {
   const { data, error } = await supabase.functions.invoke('admin-create-staff', {
     body: { action: 'create', ...input }
   })

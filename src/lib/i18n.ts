@@ -400,6 +400,13 @@ const dict = {
   'admin.addTitle': { de: 'Neuer Mitarbeiter', en: 'New staff member', es: 'Nuevo miembro del personal' },
   'admin.nameLabel': { de: 'Name', en: 'Name', es: 'Nombre' },
   'admin.roleLabel': { de: 'Rolle', en: 'Role', es: 'Rol' },
+  'admin.departmentLabel': { de: 'Abteilung', en: 'Department', es: 'Departamento' },
+  'admin.departmentHint': {
+    de: 'Optional, nur für größere Betriebe mit getrennten Bereichen relevant.',
+    en: 'Optional, only relevant for larger properties with separate areas.',
+    es: 'Opcional, solo relevante para propiedades grandes con áreas separadas.'
+  },
+  'department.none': { de: 'Keine Einschränkung', en: 'No restriction', es: 'Sin restricción' },
   'admin.languageLabel': { de: 'Sprache', en: 'Language', es: 'Idioma' },
   'admin.create': { de: 'Anlegen', en: 'Create', es: 'Crear' },
   'admin.creating': { de: 'Lege an …', en: 'Creating …', es: 'Creando …' },
@@ -689,3 +696,16 @@ export function roleLabel(role: string, lang: Lang): string {
 }
 
 export const LANGUAGE_NAMES: Record<Lang, string> = { de: 'Deutsch', en: 'English', es: 'Español' }
+
+export const DEPARTMENT_LABELS: Record<string, Record<Lang, string>> = {
+  front_office: { de: 'Front Office', en: 'Front Office', es: 'Recepción' },
+  f_b: { de: 'Küche & Service (F&B)', en: 'Food & Beverage (F&B)', es: 'Alimentos y Bebidas (F&B)' }
+}
+
+export const ALL_DEPARTMENTS = Object.keys(DEPARTMENT_LABELS)
+
+/** department === null/undefined -> "keine Einschränkung" statt eines falschen Labels. */
+export function departmentLabel(department: string | null | undefined, lang: Lang): string {
+  if (!department) return t(lang, 'department.none')
+  return DEPARTMENT_LABELS[department]?.[lang] ?? department
+}

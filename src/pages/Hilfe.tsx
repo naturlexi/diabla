@@ -229,6 +229,25 @@ const SECTIONS: HelpSection[] = [
     }
   },
   {
+    id: 'abteilungen',
+    icon: '🗂️',
+    title: { de: 'Abteilungstrennung (Front Office/F&B)', en: 'Department split (Front Office/F&B)', es: 'Separación por departamentos (Front Office/F&B)' },
+    body: {
+      de: [
+        'Für größere Betriebe (z. B. Hotels) lässt sich jede Kategorie und jeder Mitarbeiter optional einer Abteilung zuordnen: „Front Office" oder „Küche & Service (F&B)". In „Neue Bewertung" sieht man dann nur noch die Kategorien der eigenen Abteilung.',
+        'Für kleine Betriebe wie Gustos ändert sich nichts: ohne Zuordnung (Standardeinstellung „Keine Einschränkung") sehen alle weiterhin alle Kategorien. Die Zuordnung erfolgt unter Admin → „Mitarbeiter" bzw. „Kategorien & Tags".'
+      ],
+      en: [
+        'For larger properties (e.g. hotels), every category and staff member can optionally be assigned a department: "Front Office" or "Food & Beverage (F&B)". In "New rating" you then only see categories from your own department.',
+        'For small venues like Gustos, nothing changes: with no assignment (default "No restriction"), everyone keeps seeing all categories. Assign departments under Admin → "Staff" or "Categories & tags".'
+      ],
+      es: [
+        'Para propiedades más grandes (p. ej. hoteles), cada categoría y cada miembro del personal puede asignarse opcionalmente a un departamento: "Front Office" o "Alimentos y Bebidas (F&B)". En "Nueva valoración" solo verás entonces las categorías de tu propio departamento.',
+        'Para locales pequeños como Gustos, nada cambia: sin asignación (por defecto "Sin restricción"), todos siguen viendo todas las categorías. La asignación se hace en Admin → "Personal" o "Categorías y etiquetas".'
+      ]
+    }
+  },
+  {
     id: 'kategorien',
     icon: '🏷️',
     title: { de: 'Admin: Kategorien & Tags', en: 'Admin: categories & tags', es: 'Admin: categorías y etiquetas' },

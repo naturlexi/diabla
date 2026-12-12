@@ -8,10 +8,13 @@ import {
   fetchTags,
   updateCategory,
   updateTag,
+  type Department,
   type RatingCategory,
   type RatingTag
 } from '../lib/supabase'
-import { normalizeLang, t } from '../lib/i18n'
+import { ALL_DEPARTMENTS, departmentLabel, normalizeLang, t } from '../lib/i18n'
+
+const NO_DEPARTMENT = '__none__'
 
 function slugify(input: string): string {
   return input
@@ -37,6 +40,7 @@ export default function AdminKategorien() {
   const [newCatDe, setNewCatDe] = useState('')
   const [newCatEn, setNewCatEn] = useState('')
   const [newCatEs, setNewCatEs] = useState('')
+  const [newCatDepartment, setNewCatDepartment] = useState<string>(NO_DEPARTMENT)
   const [creatingCat, setCreatingCat] = useState(false)
 
   const [showAddTag, setShowAddTag] = useState(false)
@@ -86,9 +90,10 @@ export default function AdminKategorien() {
         label_de: newCatDe.trim(),
         label_en: newCatEn.trim() || newCatDe.trim(),
         label_es: newCatEs.trim() || newCatDe.trim(),
-        sort_order: maxSort + 1
+        sort_order: maxSort + 1,
+        department: newCatDepartment === NO_DEPARTMENT ? null : (newCatDepartment as Department)
       })
-      setNewCatDe(''); setNewCatEn(''); setNewCatEs('')
+      setNewCatDe(''); setNewCatEn(''); setNewCatEs(''); setNewCatDepartment(NO_DEPARTMENT)
       setShowAddCategory(false)
       load()
     } catch (err) {
@@ -117,6 +122,19 @@ export default function AdminKategorien() {
       setError(err instanceof Error ? err.message : t(lang, 'categories.actionError'))
     } finally {
       setCreatingTag(false)
+    }
+  }
+
+  const changeCategoryDepartment = async (c: RatingCategory, value: string) => {
+    setBusyId(c.id)
+    setError(null)
+    try {
+      await updateCategory(c.id, { department: value === NO_DEPARTMENT ? null : (value as Department) })
+      load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t(lang, 'categories.actionError'))
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -196,6 +214,19 @@ export default function AdminKategorien() {
           <input value={newCatDe} onChange={(e) => setNewCatDe(e.target.value)} placeholder={t(lang, 'categories.labelDe')} className="w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-2 text-sm" />
           <input value={newCatEn} onChange={(e) => setNewCatEn(e.target.value)} placeholder={t(lang, 'categories.labelEn')} className="w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-2 text-sm" />
           <input value={newCatEs} onChange={(e) => setNewCatEs(e.target.value)} placeholder={t(lang, 'categories.labelEs')} className="w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-2 text-sm" />
+          <label className="block text-xs text-diabla-muted">
+            {t(lang, 'admin.departmentLabel')}
+            <select
+              value={newCatDepartment}
+              onChange={(e) => setNewCatDepartment(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-diabla-outline bg-diabla-bg px-3 py-2 text-sm text-diabla-ivory"
+            >
+              <option value={NO_DEPARTMENT}>{t(lang, 'department.none')}</option>
+              {ALL_DEPARTMENTS.map((d) => (
+                <option key={d} value={d}>{departmentLabel(d, lang)}</option>
+              ))}
+            </select>
+          </label>
           <div className="flex gap-2">
             <button type="button" onClick={() => setShowAddCategory(false)} className="flex-1 rounded-lg border border-diabla-outline py-2 text-sm text-diabla-muted">
               {t(lang, 'categories.cancel')}
@@ -215,14 +246,25 @@ export default function AdminKategorien() {
       <ul className="mt-3 space-y-2">
         {sortedCategories.map((c, i) => (
           <li key={c.id} className={`flex items-center justify-between rounded-xl border border-diabla-outline/40 p-3 ${!c.is_active ? 'opacity-50' : ''}`}>
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="text-sm font-medium">{c.label_de}</div>
               <div className="text-xs text-diabla-muted">
                 {c.label_en} · {c.label_es}
                 {!c.is_active && <> · {t(lang, 'categories.inactiveBadge')}</>}
               </div>
+              <select
+                value={c.department ?? NO_DEPARTMENT}
+                disabled={busyId === c.id}
+                onChange={(e) => changeCategoryDepartment(c, e.target.value)}
+                className="mt-1.5 w-full rounded-lg border border-diabla-outline bg-diabla-bg px-2 py-1 text-xs text-diabla-ivory disabled:opacity-50"
+              >
+                <option value={NO_DEPARTMENT}>{t(lang, 'department.none')}</option>
+                {ALL_DEPARTMENTS.map((d) => (
+                  <option key={d} value={d}>{departmentLabel(d, lang)}</option>
+                ))}
+              </select>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="ml-2 flex shrink-0 items-center gap-1">
               <button type="button" disabled={busyId === c.id || i === 0} onClick={() => moveCategory(c, -1)} className="h-7 w-7 rounded-full border border-diabla-outline text-xs disabled:opacity-30">
                 {t(lang, 'categories.moveUp')}
               </button>

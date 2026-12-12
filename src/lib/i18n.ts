@@ -357,6 +357,13 @@ const dict = {
     en: 'History could not be loaded',
     es: 'No se pudo cargar el historial'
   },
+  'verlauf.pendingSync': {
+    de: '{{count}} Bewertung(en) warten auf Synchronisierung',
+    en: '{{count}} rating(s) waiting to sync',
+    es: '{{count}} valoración(es) esperando sincronizarse'
+  },
+  'verlauf.syncNow': { de: 'Jetzt senden', en: 'Sync now', es: 'Sincronizar ahora' },
+  'verlauf.syncing': { de: 'Sendet …', en: 'Syncing …', es: 'Sincronizando …' },
 
   'bewertungDetail.title': { de: 'Bewertung', en: 'Rating', es: 'Valoración' },
   'bewertungDetail.notFound': { de: 'Nicht gefunden.', en: 'Not found.', es: 'No encontrado.' },

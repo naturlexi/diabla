@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase, fetchOwnProfile, type Profile } from '../lib/supabase'
+import { flushQueue } from '../lib/offlineQueue'
 
 interface AuthState {
   session: Session | null
@@ -43,6 +44,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => sub.subscription.unsubscribe()
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    // Beim App-Start und bei jeder Rückkehr ins Netz versuchen, wartende Offline-Bewertungen
+    // nachzusenden (siehe src/lib/offlineQueue.ts). Zentral hier statt pro Seite, damit es z.B.
+    // auch greift, wenn jemand offline speichert und erst später eine andere Seite öffnet.
+    void flushQueue()
+    const onOnline = () => void flushQueue()
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
   }, [])
 
   return (

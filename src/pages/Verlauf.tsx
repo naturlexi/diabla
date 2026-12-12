@@ -10,6 +10,7 @@ import {
   type RatingListItem,
   type TerminologyConfig
 } from '../lib/supabase'
+import { flushQueue, getQueueCount } from '../lib/offlineQueue'
 import { useAuth } from '../context/AuthContext'
 import { normalizeLang, t, terminology } from '../lib/i18n'
 
@@ -22,6 +23,8 @@ export default function Verlauf() {
   const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [pendingCount, setPendingCount] = useState(0)
+  const [syncing, setSyncing] = useState(false)
 
   useEffect(() => {
     if (!profile) return
@@ -35,6 +38,23 @@ export default function Verlauf() {
       .finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile])
+
+  useEffect(() => {
+    setPendingCount(getQueueCount())
+    const onOnline = () => setPendingCount(getQueueCount())
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
+  }, [])
+
+  const handleSyncNow = async () => {
+    setSyncing(true)
+    try {
+      await flushQueue()
+    } finally {
+      setPendingCount(getQueueCount())
+      setSyncing(false)
+    }
+  }
 
   return (
     <div className="mx-auto max-w-md p-5">
@@ -61,6 +81,20 @@ export default function Verlauf() {
           </Link>
         </div>
       </header>
+
+      {pendingCount > 0 && (
+        <div className="mb-3 flex items-center justify-between rounded-xl border border-diabla-gold/40 bg-diabla-gold/10 px-3 py-2 text-sm">
+          <span>📴 {t(lang, 'verlauf.pendingSync', { count: String(pendingCount) })}</span>
+          <button
+            type="button"
+            onClick={handleSyncNow}
+            disabled={syncing}
+            className="rounded-full border border-diabla-gold px-2.5 py-1 text-xs text-diabla-gold disabled:opacity-50"
+          >
+            {syncing ? t(lang, 'verlauf.syncing') : t(lang, 'verlauf.syncNow')}
+          </button>
+        </div>
+      )}
 
       {loading && <p className="mt-4 text-sm text-diabla-muted">{t(lang, 'common.loading')}</p>}
       {error && <p className="mt-4 text-sm text-diabla-red">{error}</p>}

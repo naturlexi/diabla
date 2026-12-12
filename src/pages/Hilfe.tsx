@@ -40,21 +40,21 @@ const SECTIONS: HelpSection[] = [
     body: {
       de: [
         'Tisch (oder Zimmer/Platz, falls im Admin angelegt), Schicht (falls aktiviert) und optional ein Gast werden oben gewählt — darunter die Kategorien-Schieberegler, ganz unten ein optionaler Kommentar.',
-        'Die Bewertung lässt sich erst speichern, sobald mindestens eine Kategorie bewertet wurde. Eine 5er-Wertung (egal welche Seite) löst einen kleinen Toast-Hinweis aus — rein kosmetisch, kein zusätzlicher Speichervorgang.',
+        'Die Bewertung lässt sich erst speichern, sobald mindestens eine Kategorie bewertet wurde. Eine 5er-Wertung (egal welche Seite) löst einen kleinen Toast-Hinweis plus einen kurzen Sound aus (Engelchen-Chime bzw. Teufel-Sting) und wird — falls eure Kriterien es hergeben — als Problem- oder Traumgast-Flag dauerhaft festgehalten (siehe Abschnitt „Problemgast-/Traumgast-Kriterien").',
         'Unter dem Kommentarfeld lässt sich eine 🎙️ Sprachnotiz aufnehmen und anhängen — praktisch, wenn für eine ausführliche Einschätzung gerade keine Zeit zum Tippen ist. Abspielbar später in der Bewertungsdetailansicht.',
-        'Offline-Schalter oben rechts ist aktuell nur eine visuelle Markierung fürs Team („wir wissen, dass gerade kein Netz da ist") — es gibt noch keine echte Offline-Warteschlange.'
+        'Offline-Schalter oben rechts erkennt den echten Verbindungsstatus automatisch, lässt sich aber auch manuell umschalten. Ohne Netz (oder bei einem Abbruch mitten im Speichern) landet die Bewertung in einer lokalen Warteschlange und wird automatisch nachgesendet, sobald wieder Netz da ist — ein Hinweis mit Anzahl erscheint dann oben im Verlauf, inkl. Button zum manuellen Anstoßen.'
       ],
       en: [
         'Table (or room/spot, if set up in admin), shift (if enabled) and optionally a guest are chosen at the top — below that the category sliders, and an optional comment at the bottom.',
-        'A rating can only be saved once at least one category has been rated. A 5-level rating (either side) triggers a small toast — purely cosmetic, no extra save step.',
+        'A rating can only be saved once at least one category has been rated. A 5-level rating (either side) triggers a small toast plus a short sound (angel chime or devil sting), and — if your criteria match — gets permanently recorded as a problem or dream-guest flag (see "Problem-guest / dream-guest criteria" below).',
         'Below the comment field you can record and attach a 🎙️ voice note — handy when there is no time to type a detailed impression. Playable later from the rating detail view.',
-        'The offline toggle top-right is currently just a visual marker for the team ("we know there’s no signal right now") — there is no real offline queue yet.'
+        'The offline toggle top-right automatically follows the real connection status, but can also be switched manually. With no connection (or an unexpected drop mid-save), the rating is queued locally and sent automatically once back online — a notice with the pending count then appears at the top of the history view, with a button to trigger it manually.'
       ],
       es: [
         'Arriba se elige la mesa (o habitación/puesto, si está configurado en admin), el turno (si está activado) y, opcionalmente, un cliente — debajo los controles de categoría, y al final un comentario opcional.',
-        'Una valoración solo se puede guardar cuando al menos una categoría tiene una puntuación. Una puntuación de nivel 5 (en cualquier lado) muestra un pequeño aviso — puramente visual, no implica un guardado adicional.',
+        'Una valoración solo se puede guardar cuando al menos una categoría tiene una puntuación. Una puntuación de nivel 5 (en cualquier lado) muestra un pequeño aviso junto con un breve sonido (campanilla de ángel o pulso de diablo) y, si vuestros criterios lo indican, queda registrada de forma permanente como marca de cliente problemático o soñado (ver "Criterios de cliente problemático / soñado" más abajo).',
         'Debajo del campo de comentario se puede grabar y adjuntar una 🎙️ nota de voz — útil cuando no hay tiempo de escribir una impresión detallada. Se puede reproducir luego desde el detalle de la valoración.',
-        'El interruptor "sin conexión" arriba a la derecha es por ahora solo una marca visual para el equipo — todavía no existe una cola real sin conexión.'
+        'El interruptor "sin conexión" arriba a la derecha sigue automáticamente el estado real de la conexión, pero también se puede cambiar manualmente. Sin conexión (o ante un corte inesperado al guardar), la valoración se pone en una cola local y se envía automáticamente al volver la conexión — arriba en el historial aparece entonces un aviso con la cantidad pendiente y un botón para sincronizar manualmente.'
       ]
     }
   },

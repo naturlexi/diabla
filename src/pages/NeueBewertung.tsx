@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import RatingFlame, { scoreToValue } from '../components/RatingFlame'
 import { playEngelchenChime, playTeufelSting } from '../lib/sound'
+import { enqueueRating } from '../lib/offlineQueue'
 import {
   computeRatingFlag,
   createGuest,
@@ -18,6 +19,7 @@ import {
   persistRatingFlag,
   searchGuests,
   type Guest,
+  type NewRatingInput,
   type Polarity,
   type RatingCategory,
   type RatingScoreInput,
@@ -58,7 +60,7 @@ export default function NeueBewertung() {
   const [tableRef, setTableRef] = useState('')
   const [shiftName, setShiftName] = useState('')
   const [comment, setComment] = useState('')
-  const [offline, setOffline] = useState(false)
+  const [offline, setOffline] = useState(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false))
   const [toast, setToast] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -73,6 +75,19 @@ export default function NeueBewertung() {
   const [newGuestNickname, setNewGuestNickname] = useState('')
   const [newGuestDescription, setNewGuestDescription] = useState('')
   const [creatingGuest, setCreatingGuest] = useState(false)
+
+  useEffect(() => {
+    // Folgt dem tatsächlichen Verbindungsstatus automatisch; der Schalter unten bleibt trotzdem
+    // manuell umschaltbar (z.B. um "unzuverlässiges WLAN" vorsorglich als offline zu behandeln).
+    const onOnline = () => setOffline(false)
+    const onOffline = () => setOffline(true)
+    window.addEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+    return () => {
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+    }
+  }, [])
 
   useEffect(() => {
     if (!profile || !guestSearchOpen) return
@@ -147,7 +162,7 @@ export default function NeueBewertung() {
     try {
       const guestPhoneHash = incomingPhone ? (await hashPhone(profile.venue_id, incomingPhone)) ?? undefined : undefined
       const scoreValues = Object.values(scores)
-      const rating = await createRating({
+      const ratingInput: NewRatingInput = {
         venue_id: profile.venue_id,
         created_by: session.user.id,
         table_ref: tableRef || undefined,
@@ -157,13 +172,35 @@ export default function NeueBewertung() {
         shift: usesShifts ? shiftName || undefined : undefined,
         comment: comment || undefined,
         scores: scoreValues
-      })
-
+      }
       const flag = computeRatingFlag(scoreValues, scoring)
-      if (flag) {
-        // Nicht blockierend: Die Bewertung selbst ist schon sicher gespeichert, das Flag ist eine
-        // nachgelagerte Zusatzinfo. Ein Fehler hier soll das Team nicht am Weiterarbeiten hindern.
-        persistRatingFlag(rating.id, flag).catch((err) => console.error('Flag konnte nicht gespeichert werden:', err))
+
+      // Manuell als offline markiert, oder das Gerät hat laut Browser tatsächlich kein Netz:
+      // direkt in die lokale Warteschlange statt einen Request zu versuchen, der eh scheitert.
+      if (offline || !navigator.onLine) {
+        enqueueRating(ratingInput, flag)
+        navigate('/verlauf')
+        return
+      }
+
+      try {
+        const rating = await createRating(ratingInput)
+        if (flag) {
+          // Nicht blockierend: Die Bewertung selbst ist schon sicher gespeichert, das Flag ist eine
+          // nachgelagerte Zusatzinfo. Ein Fehler hier soll das Team nicht am Weiterarbeiten hindern.
+          persistRatingFlag(rating.id, flag).catch((err) => console.error('Flag konnte nicht gespeichert werden:', err))
+        }
+      } catch (err) {
+        // Unerwarteter Netzabbruch mitten im Speichern (z.B. WLAN wackelt, obwohl navigator.onLine
+        // noch "true" meldete): Bewertung nicht verwerfen, sondern in die Warteschlange legen statt
+        // dem Team einen harten Fehler zu zeigen.
+        const looksLikeNetworkError =
+          err instanceof TypeError || (err instanceof Error && /fetch|network/i.test(err.message))
+        if (looksLikeNetworkError) {
+          enqueueRating(ratingInput, flag)
+        } else {
+          throw err
+        }
       }
 
       navigate('/verlauf')

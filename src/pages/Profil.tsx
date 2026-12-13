@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { signOut, updateOwnLanguage } from '../lib/supabase'
 import { LANGUAGE_NAMES, SUPPORTED_LANGS, normalizeLang, roleLabel, t, type Lang } from '../lib/i18n'
+import { getPushSubscriptionState, isPushSupported, subscribeToPush, unsubscribeFromPush } from '../lib/push'
 
 export default function Profil() {
   const { profile, session, refreshProfile } = useAuth()
@@ -11,6 +12,36 @@ export default function Profil() {
   const [savingLang, setSavingLang] = useState(false)
   const [savedHint, setSavedHint] = useState(false)
   const lang = normalizeLang(profile?.language)
+  const isManager = profile?.role === 'manager' || profile?.role === 'inhaber'
+
+  const [pushState, setPushState] = useState<'subscribed' | 'unsubscribed' | 'denied' | null>(null)
+  const [pushBusy, setPushBusy] = useState(false)
+  const [pushError, setPushError] = useState(false)
+
+  useEffect(() => {
+    if (!isManager || !isPushSupported()) return
+    getPushSubscriptionState().then(setPushState)
+  }, [isManager])
+
+  const handleTogglePush = async () => {
+    if (!session || !profile) return
+    setPushBusy(true)
+    setPushError(false)
+    try {
+      if (pushState === 'subscribed') {
+        await unsubscribeFromPush()
+        setPushState('unsubscribed')
+      } else {
+        await subscribeToPush(session.user.id, profile.venue_id)
+        setPushState('subscribed')
+      }
+    } catch {
+      setPushError(true)
+      setPushState(await getPushSubscriptionState())
+    } finally {
+      setPushBusy(false)
+    }
+  }
 
   const handleSignOut = async () => {
     setBusy(true)
@@ -82,7 +113,38 @@ export default function Profil() {
         </div>
       </div>
 
-      {(profile?.role === 'manager' || profile?.role === 'inhaber') && (
+      {isManager && (
+        <div className="mt-4 rounded-xl border border-diabla-outline/40 p-4 text-sm">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div className="font-medium">{t(lang, 'profil.pushTitle')}</div>
+              <p className="mt-1 text-xs leading-relaxed text-diabla-muted">{t(lang, 'profil.pushHint')}</p>
+            </div>
+            {isPushSupported() && pushState !== 'denied' && (
+              <button
+                type="button"
+                onClick={handleTogglePush}
+                disabled={pushBusy || pushState === null}
+                className="shrink-0 rounded-lg border border-diabla-gold/50 bg-diabla-gold/10 px-3 py-1.5 text-xs font-medium text-diabla-gold disabled:opacity-50"
+              >
+                {pushState === 'subscribed' ? t(lang, 'profil.pushDisable') : t(lang, 'profil.pushEnable')}
+              </button>
+            )}
+          </div>
+          {pushState === 'subscribed' && (
+            <p className="mt-2 text-xs text-diabla-gold">✓ {t(lang, 'profil.pushActive')}</p>
+          )}
+          {pushState === 'denied' && (
+            <p className="mt-2 text-xs text-diabla-muted">{t(lang, 'profil.pushDenied')}</p>
+          )}
+          {!isPushSupported() && (
+            <p className="mt-2 text-xs text-diabla-muted">{t(lang, 'profil.pushUnsupported')}</p>
+          )}
+          {pushError && <p className="mt-2 text-xs text-red-400">{t(lang, 'profil.pushError')}</p>}
+        </div>
+      )}
+
+      {isManager && (
         <Link
           to="/admin"
           className="mt-6 flex items-center justify-between rounded-xl border border-diabla-gold/50 bg-diabla-gold/5 p-4"

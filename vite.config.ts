@@ -7,6 +7,15 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // injectManifest statt generateSW: wir brauchen einen eigenen Service-Worker-Code
+      // (push/notificationclick-Handler) fuer Web-Push-Benachrichtigungen.
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectManifest: {
+        // kleine App, grosszuegiges Limit reicht; verhindert Build-Fehler bei groesseren Assets
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024
+      },
       includeAssets: ['icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'screenshots/login-mobile.png'],
       manifest: {
         // 'id' bewusst gesetzt (nicht nur start_url): verankert die App-Identitaet dauerhaft,

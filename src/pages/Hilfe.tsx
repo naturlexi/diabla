@@ -288,6 +288,32 @@ const SECTIONS: HelpSection[] = [
     }
   },
   {
+    id: 'push',
+    category: 'admin-bewertung',
+    icon: '🔔',
+    title: { de: 'Problemgast-Alarm (Push)', en: 'Problem-guest alert (push)', es: 'Alerta de huésped problemático (push)' },
+    body: {
+      de: [
+        'Jede:r Manager/Inhaber kann in seinem Profil eine Push-Benachrichtigung aktivieren: sobald irgendein Team-Mitglied einen Gast als Problemgast flaggt, kommt sofort eine Benachrichtigung auf diesem Gerät an — auch wenn Diabla gerade nicht geöffnet ist.',
+        'Traumgast-Flags lösen bewusst keine Push aus, um die Benachrichtigungen selten und relevant zu halten.',
+        'Die Aktivierung gilt pro Gerät/Browser — wer auf Handy und Laptop benachrichtigt werden möchte, aktiviert es auf beiden.',
+        '🔒 Auf dem iPhone funktioniert das nur, wenn die App zuvor zum Home-Bildschirm hinzugefügt wurde (iOS 16.4 oder neuer) und von dort geöffnet wird — in Safari selbst unterstützt iOS keine Push-Benachrichtigungen für Web-Apps.'
+      ],
+      en: [
+        'Any manager/owner can enable a push notification in their profile: as soon as any team member flags a guest as a problem guest, a notification arrives on that device right away — even when Diabla isn’t open.',
+        'Dream-guest flags deliberately do not trigger a push, to keep notifications rare and relevant.',
+        'Enabling it applies per device/browser — to get notified on both phone and laptop, enable it on both.',
+        '🔒 On iPhone this only works if the app was added to the Home Screen first (iOS 16.4 or later) and opened from there — iOS does not support web push notifications inside Safari itself.'
+      ],
+      es: [
+        'Cualquier gerente/propietario puede activar una notificación push en su perfil: en cuanto alguien del equipo marque a un huésped como problemático, llega una notificación a ese dispositivo de inmediato, incluso si Diabla no está abierto.',
+        'Las marcas de huésped soñado no disparan push intencionalmente, para mantener las notificaciones poco frecuentes y relevantes.',
+        'La activación es por dispositivo/navegador — para recibir avisos en el móvil y en el portátil, actívalo en ambos.',
+        '🔒 En iPhone solo funciona si la app se añadió antes a la pantalla de inicio (iOS 16.4 o posterior) y se abre desde ahí — iOS no admite notificaciones push web dentro de Safari.'
+      ]
+    }
+  },
+  {
     id: 'admin',
     category: 'admin-team',
     icon: '🗂️',

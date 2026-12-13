@@ -229,6 +229,26 @@ const dict = {
   'profil.language': { de: 'Sprache', en: 'Language', es: 'Idioma' },
   'profil.languageSaved': { de: 'Gespeichert', en: 'Saved', es: 'Guardado' },
   'profil.signOut': { de: 'Abmelden', en: 'Sign out', es: 'Cerrar sesión' },
+  'profil.pushTitle': { de: 'Problemgast-Alarm', en: 'Problem-guest alerts', es: 'Alertas de huésped problemático' },
+  'profil.pushHint': {
+    de: 'Sofortige Benachrichtigung auf diesem Gerät, sobald ein Team-Mitglied einen Problemgast flaggt.',
+    en: 'Instant notification on this device whenever a team member flags a problem guest.',
+    es: 'Notificación instantánea en este dispositivo cuando alguien del equipo marque a un huésped problemático.'
+  },
+  'profil.pushEnable': { de: 'Aktivieren', en: 'Enable', es: 'Activar' },
+  'profil.pushDisable': { de: 'Deaktivieren', en: 'Disable', es: 'Desactivar' },
+  'profil.pushActive': { de: 'Aktiv auf diesem Gerät', en: 'Active on this device', es: 'Activo en este dispositivo' },
+  'profil.pushDenied': {
+    de: 'Benachrichtigungen sind für diese App im Browser blockiert. Bitte in den Browser-/System-Einstellungen erlauben.',
+    en: 'Notifications are blocked for this app in the browser. Please allow them in your browser/system settings.',
+    es: 'Las notificaciones están bloqueadas para esta app en el navegador. Actívalas en los ajustes del navegador/sistema.'
+  },
+  'profil.pushUnsupported': {
+    de: 'Push-Benachrichtigungen werden auf diesem Gerät/Browser nicht unterstützt. Auf dem iPhone: App zum Home-Bildschirm hinzufügen (iOS 16.4+) und von dort öffnen.',
+    en: 'Push notifications aren’t supported on this device/browser. On iPhone: add the app to your Home Screen (iOS 16.4+) and open it from there.',
+    es: 'Las notificaciones push no son compatibles con este dispositivo/navegador. En iPhone: añade la app a la pantalla de inicio (iOS 16.4+) y ábrela desde ahí.'
+  },
+  'profil.pushError': { de: 'Konnte Push-Benachrichtigungen nicht aktivieren.', en: 'Could not enable push notifications.', es: 'No se pudieron activar las notificaciones push.' },
 
   'common.back': { de: 'Zurück', en: 'Back', es: 'Atrás' },
   'common.loading': { de: 'Lädt …', en: 'Loading …', es: 'Cargando …' },

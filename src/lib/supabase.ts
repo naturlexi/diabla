@@ -135,7 +135,8 @@ export interface Venue {
   name: string
   venue_type: string
   location: string | null
-  invite_code: string | null
+  // invite_code bewusst NICHT hier: seit 2026-12-13 clientseitig nicht mehr lesbar
+  // (siehe fetchVenue/fetchVenueByInviteCode), kein Code liest es ohnehin aus.
   uses_shifts?: boolean
   scoring_config?: ScoringConfig
   terminology?: TerminologyConfig
@@ -701,20 +702,26 @@ export async function fetchStaffLeaderboard(venueId: string, sinceISO: string, c
   return result.sort((a, b) => b.points - a.points)
 }
 
+// Bewusst OHNE invite_code: die Spalte ist seit der RLS-Härtung (2026-12-13) weder für
+// anon noch authenticated per Tabellen-SELECT lesbar (nur noch über venue_by_invite_code()
+// unten). Ein '*'-Select auf venues würde seitdem hart mit "permission denied" scheitern.
+const VENUE_PUBLIC_COLUMNS =
+  'id, name, venue_type, location, network_opt_in, created_at, uses_shifts, scoring_config, terminology, branding'
+
 export async function fetchVenue(venueId: string): Promise<Venue | null> {
-  const { data, error } = await supabase.from('venues').select('*').eq('id', venueId).maybeSingle()
+  const { data, error } = await supabase.from('venues').select(VENUE_PUBLIC_COLUMNS).eq('id', venueId).maybeSingle()
   if (error) throw error
-  return data
+  return data as Venue | null
 }
 
+/** Löst einen Einladungscode über die SECURITY DEFINER RPC venue_by_invite_code auf (nie per direktem
+ * Tabellen-Select: der Code selbst darf clientseitig nicht enumerierbar sein, siehe Migration
+ * restrict_invite_code_column_access_fix). Die RPC gibt den Code im Ergebnis absichtlich nicht zurück. */
 export async function fetchVenueByInviteCode(code: string): Promise<Venue | null> {
-  const { data, error } = await supabase
-    .from('venues')
-    .select('*')
-    .eq('invite_code', code.trim().toUpperCase())
-    .maybeSingle()
+  const { data, error } = await supabase.rpc('venue_by_invite_code', { p_code: code.trim().toUpperCase() })
   if (error) throw error
-  return data
+  const rows = (data ?? []) as Venue[]
+  return rows[0] ?? null
 }
 
 export async function createOwnProfile(input: { id: string; venue_id: string; name: string; role: StaffRole; language: string }) {

@@ -565,6 +565,16 @@ const dict = {
 
   'neueBewertung.guestLabel': { de: 'Gast', en: 'Guest', es: 'Cliente' },
   'neueBewertung.guestSearchPlaceholder': { de: 'Name oder Spitzname suchen …', en: 'Search name or nickname …', es: 'Buscar nombre o apodo …' },
+  'neueBewertung.guestSearchPlaceholderNoPhone': {
+    de: 'Name, Spitzname oder Merkmal suchen/eingeben …',
+    en: 'Search or enter name, nickname or distinguishing feature …',
+    es: 'Buscar o indicar nombre, apodo o rasgo distintivo …'
+  },
+  'neueBewertung.noPhoneGuestHint': {
+    de: 'Kein Telefon angegeben: Trag wenigstens ein kurzes Merkmal ein (z. B. „rote Jacke, laute Gruppe"), damit du diesen Gast beim nächsten Mal wiedererkennst.',
+    en: 'No phone given: jot down at least a short distinguishing feature (e.g. "red jacket, loud group") so you can recognize this guest next time.',
+    es: 'Sin teléfono: anota al menos un rasgo distintivo breve (p. ej. "chaqueta roja, grupo ruidoso") para reconocer a este cliente la próxima vez.'
+  },
   'neueBewertung.guestNewButton': { de: '+ Neuer Gast', en: '+ New guest', es: '+ Nuevo cliente' },
   'neueBewertung.guestClear': { de: 'Entfernen', en: 'Remove', es: 'Quitar' },
   'neueBewertung.guestNameInput': { de: 'Name (optional)', en: 'Name (optional)', es: 'Nombre (opcional)' },

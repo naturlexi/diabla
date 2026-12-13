@@ -25,8 +25,13 @@ export default function Gaeste() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return guests
-    return guests.filter((g) =>
-      (g.name?.toLowerCase().includes(q) ?? false) || (g.nickname?.toLowerCase().includes(q) ?? false)
+    // Beschreibung mitdurchsuchen: namenlose Profile (reines Erkennungsmerkmal, z. B. für
+    // Laufkundschaft ohne Telefonnummer) sind sonst über die Gästeliste nicht auffindbar.
+    return guests.filter(
+      (g) =>
+        (g.name?.toLowerCase().includes(q) ?? false) ||
+        (g.nickname?.toLowerCase().includes(q) ?? false) ||
+        (g.description?.toLowerCase().includes(q) ?? false)
     )
   }, [guests, query])
 
@@ -58,7 +63,7 @@ export default function Gaeste() {
           <li key={g.id}>
             <Link to={`/gast/${g.id}`} className="block rounded-xl border border-diabla-outline/40 p-3">
               <div className="flex items-center gap-1.5 text-sm font-medium">
-                {guestDisplayName(g)}
+                {guestDisplayName(g) ?? t(lang, 'guestProfil.unnamed')}
                 {g.is_demo && (
                   <span className="rounded-full border border-diabla-gold/50 px-1.5 py-0.5 text-[10px] font-semibold text-diabla-gold">
                     {t(lang, 'demo.badge')}

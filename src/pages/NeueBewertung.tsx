@@ -102,8 +102,14 @@ export default function NeueBewertung() {
     return () => clearTimeout(handle)
   }, [guestQuery, guestSearchOpen, profile?.venue_id])
 
+  // Mind. eines der drei Felder muss ausgefüllt sein – bewusst KEINE Pflicht auf Name/Spitzname:
+  // bei Laufkundschaft ohne Telefonnummer und ohne genannten Namen ist ein reines Erkennungsmerkmal
+  // in der Beschreibung ("rote Jacke, laute Gruppe") die einzige Möglichkeit, den Gast überhaupt
+  // anzulegen. Anzeige ohne Namen läuft über guestDisplayName() ?? t(lang, 'guestProfil.unnamed').
+  const canCreateGuest = !!(newGuestName.trim() || newGuestNickname.trim() || newGuestDescription.trim())
+
   const handleCreateGuest = async () => {
-    if (!profile || (!newGuestName.trim() && !newGuestNickname.trim())) return
+    if (!profile || !canCreateGuest) return
     setCreatingGuest(true)
     setError(null)
     try {
@@ -303,11 +309,17 @@ export default function NeueBewertung() {
           </div>
         ) : (
           <div className="mt-1">
+            {/* Ohne Telefonnummer ist das Gästeprofil die einzige Möglichkeit, einen Gast über
+                mehrere Besuche hinweg wiederzuerkennen – deshalb hier aktiv ein Merkmal einfordern
+                statt die Bewertung stillschweigend ohne jede Verknüpfung zu speichern. */}
+            {!incomingPhone && (
+              <p className="mb-1 text-xs text-diabla-muted">{t(lang, 'neueBewertung.noPhoneGuestHint')}</p>
+            )}
             <input
               value={guestQuery}
               onChange={(e) => setGuestQuery(e.target.value)}
               onFocus={() => setGuestSearchOpen(true)}
-              placeholder={t(lang, 'neueBewertung.guestSearchPlaceholder')}
+              placeholder={t(lang, incomingPhone ? 'neueBewertung.guestSearchPlaceholder' : 'neueBewertung.guestSearchPlaceholderNoPhone')}
               className="w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-1.5 text-sm"
             />
             {guestSearchOpen && (
@@ -351,7 +363,7 @@ export default function NeueBewertung() {
               <button
                 type="button"
                 onClick={handleCreateGuest}
-                disabled={creatingGuest || (!newGuestName.trim() && !newGuestNickname.trim())}
+                disabled={creatingGuest || !canCreateGuest}
                 className="flex-1 rounded-lg bg-diabla-gold py-2 text-sm font-semibold text-diabla-bg disabled:opacity-50"
               >
                 {t(lang, 'neueBewertung.guestCreateButton')}

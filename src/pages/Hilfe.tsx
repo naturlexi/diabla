@@ -187,21 +187,24 @@ const SECTIONS: HelpSection[] = [
     id: 'gaeste',
     category: 'betrieb',
     icon: '👥',
-    title: { de: 'Gästeprofile (Namen & Spitznamen)', en: 'Guest profiles (names & nicknames)', es: 'Perfiles de clientes (nombres y apodos)' },
+    title: { de: 'Gästeprofile (auch ohne Namen)', en: 'Guest profiles (even without a name)', es: 'Perfiles de clientes (incluso sin nombre)' },
     body: {
       de: [
-        'Für den täglichen Gebrauch empfohlen: ein echtes Gästeprofil statt des rohen Telefon-Hashs (siehe vorheriger Abschnitt) — Name und/oder Spitzname (mind. eines von beidem) plus eine freie Beschreibung („Stammgast, mag Fensterplatz, allergisch gegen Nüsse").',
-        'Beim Erfassen einer neuen Bewertung lässt sich ein bestehender Gast per Namenssuche auswählen oder direkt ein neuer angelegt werden — die Beschreibung wird sofort angezeigt, damit sich das Team den Gast vorstellen kann.',
+        'Für den täglichen Gebrauch empfohlen: ein echtes Gästeprofil statt des rohen Telefon-Hashs (siehe vorheriger Abschnitt) — Name, Spitzname und Beschreibung sind alle drei optional, aber mindestens eines muss ausgefüllt sein.',
+        'Für Laufkundschaft ohne Telefonnummer und ohne genannten Namen reicht ein reines Erkennungsmerkmal in der Beschreibung („rote Jacke, laute Gruppe, saß am Fenstertisch") — genau dafür fragt „Neue Bewertung" ohne verknüpfte Telefonnummer aktiv danach. Ein solches Profil erscheint in Listen als „Unbenannter Gast" mit der Beschreibung darunter.',
+        'Die Gästesuche (in „Neue Bewertung" wie auch auf der Gästeliste) durchsucht Name, Spitzname UND Beschreibung — ein Merkmal wie „laute Gruppe" reicht also, um einen zuvor angelegten namenlosen Gast wiederzufinden.',
         '🔒 Wichtig: Diese Profile sind ausschließlich fürs Team sichtbar, nie öffentlich. Bitte nur sachliche, dienstliche Notizen eintragen — keine privaten, diskriminierenden oder unnötig persönlichen Angaben. Das Gästeprofil zeigt zusätzlich die komplette Bewertungshistorie sowie, wie oft dieser Gast als Problem- bzw. Traumgast eingestuft wurde.'
       ],
       en: [
-        'For everyday use we recommend a real guest profile instead of the raw phone hash (see previous section): a name and/or nickname (at least one of the two) plus a free-text description ("regular, likes the window seat, allergic to nuts").',
-        'When recording a new rating, an existing guest can be picked via name search, or a new one created on the spot — the description is shown immediately so the team can picture the guest.',
+        'For everyday use we recommend a real guest profile instead of the raw phone hash (see previous section): name, nickname and description are all optional, but at least one must be filled in.',
+        'For walk-ins with no phone number and no name given, a plain distinguishing feature in the description ("red jacket, loud group, sat at the window table") is enough — "New rating" actively asks for exactly that whenever no phone is linked. Such a profile shows up in lists as "Unnamed guest" with the description underneath.',
+        'Guest search (in "New rating" as well as the guest list) searches name, nickname AND description — so a trait like "loud group" is enough to find a previously created nameless guest again.',
         '🔒 Important: these profiles are visible to your team only, never public. Please keep notes factual and work-related — no private, discriminatory or needlessly personal details. The guest profile also shows the full rating history and how often this guest was flagged as a problem or dream guest.'
       ],
       es: [
-        'Para el uso diario recomendamos un perfil real en vez del hash de teléfono puro (ver sección anterior): un nombre y/o apodo (al menos uno de los dos) más una descripción libre ("cliente habitual, le gusta la mesa de la ventana, alérgico a los frutos secos").',
-        'Al registrar una nueva valoración se puede elegir un cliente existente buscando por nombre, o crear uno nuevo al momento — la descripción se muestra enseguida para que el equipo pueda imaginarse al cliente.',
+        'Para el uso diario recomendamos un perfil real en vez del hash de teléfono puro (ver sección anterior): nombre, apodo y descripción son los tres opcionales, pero al menos uno debe completarse.',
+        'Para clientes ocasionales sin teléfono y sin nombre dado, basta un simple rasgo distintivo en la descripción ("chaqueta roja, grupo ruidoso, sentados junto a la ventana") — "Nueva valoración" lo pide activamente siempre que no haya un teléfono vinculado. Ese perfil aparece en las listas como "Cliente sin nombre" con la descripción debajo.',
+        'La búsqueda de clientes (tanto en "Nueva valoración" como en la lista de clientes) busca en nombre, apodo Y descripción — así que un rasgo como "grupo ruidoso" basta para volver a encontrar un cliente sin nombre creado antes.',
         '🔒 Importante: estos perfiles son visibles solo para el equipo, nunca públicos. Por favor anota solo notas objetivas y de servicio — nada privado, discriminatorio o innecesariamente personal. El perfil también muestra el historial completo de valoraciones y cuántas veces fue marcado como cliente problemático o soñado.'
       ]
     }

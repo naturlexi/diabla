@@ -932,12 +932,18 @@ export interface Guest {
   is_demo?: boolean
 }
 
-/** Sucht Gäste der eigenen Venue per Name/Spitzname (für die Auswahl in „Neue Bewertung"). */
+/**
+ * Sucht Gäste der eigenen Venue per Name/Spitzname ODER Beschreibung (für die Auswahl in
+ * „Neue Bewertung"). Die Beschreibung ist bewusst mit durchsucht: für Laufkundschaft ohne
+ * Telefonnummer und ohne genannten Namen ist ein kurzes Erkennungsmerkmal ("rote Jacke, laute
+ * Gruppe") oft die einzige Möglichkeit, einen wiederkehrenden Problem-/Traumgast überhaupt
+ * wiederzufinden – siehe guestDisplayName()/'guestProfil.unnamed' für die Anzeige ohne Namen.
+ */
 export async function searchGuests(venueId: string, query: string, limit = 8): Promise<Guest[]> {
   let q = supabase.from('guests').select('*').eq('venue_id', venueId).eq('is_active', true)
   if (query.trim()) {
     const term = `%${query.trim()}%`
-    q = q.or(`name.ilike.${term},nickname.ilike.${term}`)
+    q = q.or(`name.ilike.${term},nickname.ilike.${term},description.ilike.${term}`)
   }
   const { data, error } = await q.order('updated_at', { ascending: false }).limit(limit)
   if (error) throw error

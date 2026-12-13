@@ -85,6 +85,21 @@ export default function Verlauf() {
         </div>
       </header>
 
+      {/* Prominenter Einstieg für den Ernstfall "Gast steht schon vor mir": bewusst ein grosser,
+          eigener Button statt nur das kleine 📞-Icon oben im Header – an der Tuer/am Tisch zaehlt
+          jede Sekunde, das darf nicht hinter einer Icon-Leiste versteckt sein. */}
+      <Link
+        to="/gast-check"
+        className="mb-3 flex items-center gap-3 rounded-xl border border-diabla-gold/40 bg-diabla-gold/10 p-3"
+      >
+        <span className="text-2xl" aria-hidden="true">📞</span>
+        <div className="flex-1">
+          <div className="text-sm font-semibold text-diabla-gold">{t(lang, 'verlauf.gastCheckCtaTitle')}</div>
+          <div className="text-xs text-diabla-muted">{t(lang, 'verlauf.gastCheckCtaHint')}</div>
+        </div>
+        <span className="text-diabla-gold" aria-hidden="true">→</span>
+      </Link>
+
       {pendingCount > 0 && (
         <div className="mb-3 flex items-center justify-between rounded-xl border border-diabla-gold/40 bg-diabla-gold/10 px-3 py-2 text-sm">
           <span>📴 {t(lang, 'verlauf.pendingSync', { count: String(pendingCount) })}</span>

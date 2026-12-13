@@ -373,6 +373,12 @@ const dict = {
   },
   'verlauf.syncNow': { de: 'Jetzt senden', en: 'Sync now', es: 'Sincronizar ahora' },
   'verlauf.syncing': { de: 'Sendet …', en: 'Syncing …', es: 'Sincronizando …' },
+  'verlauf.gastCheckCtaTitle': { de: 'Gast schon bekannt?', en: 'Guest already known?', es: '¿Cliente ya conocido?' },
+  'verlauf.gastCheckCtaHint': {
+    de: 'Vor der Bewertung kurz die Telefonnummer prüfen',
+    en: 'Check the phone number before rating',
+    es: 'Comprueba el número antes de valorar'
+  },
 
   'bewertungDetail.title': { de: 'Bewertung', en: 'Rating', es: 'Valoración' },
   'bewertungDetail.notFound': { de: 'Nicht gefunden.', en: 'Not found.', es: 'No encontrado.' },
@@ -396,6 +402,12 @@ const dict = {
   'bewertungDetail.resolveEskaliert': { de: 'Eskalieren', en: 'Escalate', es: 'Escalar' },
   'bewertungDetail.resolving': { de: 'Wird gespeichert …', en: 'Saving …', es: 'Guardando …' },
   'bewertungDetail.flagUpdateError': { de: 'Status konnte nicht geändert werden', en: 'Could not update status', es: 'No se pudo actualizar el estado' },
+  'bewertungDetail.selfCorrect': { de: '↩︎ War ein Fehlgriff – zurücknehmen', en: '↩︎ Was a mistake – undo', es: '↩︎ Fue un error – deshacer' },
+  'bewertungDetail.selfCorrectHint': {
+    de: 'Du kannst dein eigenes Flag innerhalb von 15 Minuten direkt zurücknehmen.',
+    en: 'You can undo your own flag yourself within 15 minutes.',
+    es: 'Puedes deshacer tu propia marca tú mismo/a dentro de los primeros 15 minutos.'
+  },
 
   'profil.adminLink': { de: 'Mitarbeiter verwalten', en: 'Manage staff', es: 'Gestionar personal' },
 
@@ -639,6 +651,18 @@ const dict = {
     de: 'Welche Kategorien am häufigsten ein Problem- (😈) bzw. Traumgast-Flag (😇) auslösen (nach euren eigenen Kriterien).',
     en: 'Which categories most often trigger a problem (😈) or dream-guest (😇) flag, based on your own criteria.',
     es: 'Qué categorías disparan más a menudo una marca de problema (😈) o de cliente soñado (😇), según vuestros criterios.'
+  },
+  'analytics.calibrationTitle': { de: 'Flagging-Kalibrierung', en: 'Flagging calibration', es: 'Calibración de marcado' },
+  'analytics.calibrationHint': {
+    de: 'Anteil der eigenen Bewertungen, die als Problem- oder Traumgast geflaggt wurden – hilft, unterschiedliche Maßstäbe im Team zu erkennen, bevor sie zu ungleicher Behandlung von Gästen führen.',
+    en: 'Share of each person’s own ratings flagged as problem or dream guest – helps spot differing standards in the team before they lead to guests being treated unevenly.',
+    es: 'Proporción de las propias valoraciones marcadas como cliente problemático o soñado: ayuda a detectar criterios distintos en el equipo antes de que generen un trato desigual a los clientes.'
+  },
+  'analytics.calibrationTeamAvg': { de: 'Team-Ø: {{rate}}%', en: 'Team avg: {{rate}}%', es: 'Media del equipo: {{rate}}%' },
+  'analytics.calibrationOutlierHint': {
+    de: 'Deutlich über dem Team-Durchschnitt – vielleicht ein Gespräch wert.',
+    en: 'Notably above the team average – might be worth a conversation.',
+    es: 'Notablemente por encima de la media del equipo: quizá valga la pena hablarlo.'
   },
   'adminHome.tileTischeDesc': { de: 'Benannte Plätze fürs Dropdown', en: 'Named spots for the dropdown', es: 'Puestos con nombre para el menú' },
   'adminHome.tileSchichtenDesc': { de: 'Zeitfenster & Öffnungszeiten', en: 'Time windows & opening hours', es: 'Franjas horarias y horarios' },

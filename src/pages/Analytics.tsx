@@ -4,7 +4,9 @@ import { useAuth } from '../context/AuthContext'
 import {
   DEFAULT_SCORING_CONFIG,
   fetchRatingsSince,
+  fetchStaffLeaderboard,
   fetchVenue,
+  type LeaderboardEntry,
   type RatingSummaryItem,
   type ScoringConfig
 } from '../lib/supabase'
@@ -49,6 +51,7 @@ export default function Analytics() {
 
   const [rangeDays, setRangeDays] = useState<(typeof RANGE_OPTIONS)[number]>(30)
   const [entries, setEntries] = useState<RatingSummaryItem[]>([])
+  const [calibration, setCalibration] = useState<LeaderboardEntry[]>([])
   const [scoring, setScoring] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -58,15 +61,38 @@ export default function Analytics() {
     setLoading(true)
     setError(null)
     const sinceISO = new Date(Date.now() - rangeDays * 24 * 60 * 60 * 1000).toISOString()
-    Promise.all([fetchRatingsSince(profile.venue_id, sinceISO), fetchVenue(profile.venue_id)])
-      .then(([data, venue]) => {
-        setEntries(data)
-        setScoring(venue?.scoring_config ?? DEFAULT_SCORING_CONFIG)
+    fetchVenue(profile.venue_id)
+      .then((venue) => {
+        const config = venue?.scoring_config ?? DEFAULT_SCORING_CONFIG
+        setScoring(config)
+        return Promise.all([fetchRatingsSince(profile.venue_id, sinceISO), fetchStaffLeaderboard(profile.venue_id, sinceISO, config)])
+      })
+      .then(([ratings, leaderboard]) => {
+        setEntries(ratings)
+        setCalibration(leaderboard)
       })
       .catch((err) => setError(err instanceof Error ? err.message : t(lang, 'analytics.loadError')))
       .finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.venue_id, isAdmin, rangeDays])
+
+  // Mindest-Stichprobe, bevor jemand als "Ausreißer" markiert wird – sonst würde eine einzelne
+  // frühe Problemgast-Bewertung sofort einen Mitarbeiter mit erst 1-2 Bewertungen stigmatisieren.
+  const MIN_SAMPLE_FOR_OUTLIER = 5
+  const OUTLIER_FACTOR = 1.5
+
+  const { calibrationRows, teamAvgRate } = useMemo(() => {
+    const withRate = calibration
+      .filter((c) => c.ratingCount > 0)
+      .map((c) => ({ ...c, flaggedRate: (c.problemCount + c.superCount) / c.ratingCount }))
+    const totalRatings = withRate.reduce((sum, c) => sum + c.ratingCount, 0)
+    const totalFlagged = withRate.reduce((sum, c) => sum + c.problemCount + c.superCount, 0)
+    const avg = totalRatings > 0 ? totalFlagged / totalRatings : 0
+    const rows = withRate
+      .map((c) => ({ ...c, isOutlier: c.ratingCount >= MIN_SAMPLE_FOR_OUTLIER && avg > 0 && c.flaggedRate > avg * OUTLIER_FACTOR }))
+      .sort((a, b) => b.flaggedRate - a.flaggedRate)
+    return { calibrationRows: rows, teamAvgRate: avg }
+  }, [calibration])
 
   const { grid, maxCount, maxAbsMood } = useMemo(() => {
     const g: HeatCell[][] = Array.from({ length: 7 }, () => Array.from({ length: HOUR_BUCKETS.length }, () => ({ count: 0, moodSum: 0 })))
@@ -234,6 +260,50 @@ export default function Analytics() {
                   </li>
                 ))}
               </ul>
+            )}
+          </section>
+
+          <section className="mt-6">
+            <h2 className="mb-1 text-sm font-semibold">{t(lang, 'analytics.calibrationTitle')}</h2>
+            <p className="mb-2 text-xs text-diabla-muted">{t(lang, 'analytics.calibrationHint')}</p>
+            {calibrationRows.length === 0 ? (
+              <p className="text-sm text-diabla-muted">{t(lang, 'analytics.empty')}</p>
+            ) : (
+              <>
+                <p className="mb-2 text-xs text-diabla-muted">
+                  {t(lang, 'analytics.calibrationTeamAvg', { rate: (teamAvgRate * 100).toFixed(0) })}
+                </p>
+                <ul className="space-y-2">
+                  {calibrationRows.map((row) => (
+                    <li key={row.profile_id} className="rounded-lg border border-diabla-outline/30 p-2">
+                      <div className="mb-1 flex items-center justify-between text-xs">
+                        <span className="font-medium">
+                          {row.isOutlier && (
+                            <span title={t(lang, 'analytics.calibrationOutlierHint')} className="mr-1">⚠️</span>
+                          )}
+                          {row.name}
+                        </span>
+                        <span className="text-diabla-muted">
+                          {(row.flaggedRate * 100).toFixed(0)}% · {t(lang, 'leaderboard.ratingCount', { count: String(row.ratingCount) })}
+                        </span>
+                      </div>
+                      <div className="relative h-2 overflow-hidden rounded-full bg-diabla-outline/20">
+                        <div
+                          className={`h-2 rounded-full ${row.isOutlier ? 'bg-diabla-red' : 'bg-diabla-gold'}`}
+                          style={{ width: `${Math.min(100, row.flaggedRate * 100)}%` }}
+                        />
+                        {teamAvgRate > 0 && (
+                          <div
+                            title={t(lang, 'analytics.calibrationTeamAvg', { rate: (teamAvgRate * 100).toFixed(0) })}
+                            className="absolute top-0 h-2 w-0.5 bg-diabla-ivory/70"
+                            style={{ left: `${Math.min(100, teamAvgRate * 100)}%` }}
+                          />
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
           </section>
         </>

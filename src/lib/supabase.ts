@@ -85,6 +85,7 @@ export interface RatingDetail {
   table_ref: string | null
   comment: string | null
   created_at: string
+  created_by: string | null
   created_by_name: string | null
   guest_id: string | null
   guest_name: string | null
@@ -461,6 +462,7 @@ export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail 
     comment: rating.comment,
     audio_url: rating.audio_url,
     created_at: rating.created_at,
+    created_by: rating.created_by,
     created_by_name: createdByName,
     guest_id: rating.guest_id,
     guest_name: guest?.name ?? null,
@@ -658,6 +660,10 @@ export interface LeaderboardEntry {
   points: number
   avgMood: number
   superCount: number
+  /** Eigene Problemgast-Treffer im Zeitraum – zusammen mit superCount Basis für die
+   * Flagging-Kalibrierung in Analytics.tsx (wie oft flaggt diese Person im Verhältnis
+   * zu ihren eigenen Bewertungen, verglichen mit dem Team-Durchschnitt). */
+  problemCount: number
 }
 
 /**
@@ -670,10 +676,10 @@ export async function fetchStaffLeaderboard(venueId: string, sinceISO: string, c
   const [ratings, staff] = await Promise.all([fetchRatingsSince(venueId, sinceISO), fetchStaff(venueId)])
   const staffById = new Map(staff.map((s) => [s.id, s]))
 
-  const byStaff = new Map<string, { points: number; moodSum: number; moodN: number; ratingCount: number; superCount: number }>()
+  const byStaff = new Map<string, { points: number; moodSum: number; moodN: number; ratingCount: number; superCount: number; problemCount: number }>()
   for (const r of ratings) {
     if (!r.created_by || !r.scores.length) continue
-    const entry = byStaff.get(r.created_by) ?? { points: 0, moodSum: 0, moodN: 0, ratingCount: 0, superCount: 0 }
+    const entry = byStaff.get(r.created_by) ?? { points: 0, moodSum: 0, moodN: 0, ratingCount: 0, superCount: 0, problemCount: 0 }
     entry.ratingCount += 1
     for (const s of r.scores) {
       const signed = s.polarity === 'engel' ? s.magnitude : -s.magnitude
@@ -681,7 +687,9 @@ export async function fetchStaffLeaderboard(venueId: string, sinceISO: string, c
       entry.moodSum += signed
       entry.moodN += 1
     }
-    if (computeRatingFlag(r.scores, config) === 'super') entry.superCount += 1
+    const flag = computeRatingFlag(r.scores, config)
+    if (flag === 'super') entry.superCount += 1
+    if (flag === 'problem') entry.problemCount += 1
     byStaff.set(r.created_by, entry)
   }
 
@@ -696,7 +704,8 @@ export async function fetchStaffLeaderboard(venueId: string, sinceISO: string, c
       ratingCount: agg.ratingCount,
       points: agg.points,
       avgMood: agg.moodN ? agg.moodSum / agg.moodN : 0,
-      superCount: agg.superCount
+      superCount: agg.superCount,
+      problemCount: agg.problemCount
     })
   }
   return result.sort((a, b) => b.points - a.points)

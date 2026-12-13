@@ -85,17 +85,20 @@ const SECTIONS: HelpSection[] = [
       de: [
         'Schneller Check vor der Bewertung: Telefonnummer eingeben, Diabla prüft, ob dieselbe Nummer in dieser Venue schon einmal erfasst wurde — ohne die Nummer selbst zu speichern (es wird nur ein Einweg-Hash abgelegt, pro Venue gesalzen).',
         'Ein Treffer heißt nicht „Duplikat vermeiden", sondern „zweite Perspektive": mehrere Kolleg:innen dürfen denselben Gast unabhängig bewerten, das Tool zeigt nur an, wer schon mal dran war und wann.',
-        'Egal ob Treffer oder nicht — ein Klick führt direkt weiter zu „Neue Bewertung", die Nummer wird dort automatisch mitgehasht und an die neue Bewertung angehängt.'
+        'Egal ob Treffer oder nicht — ein Klick führt direkt weiter zu „Neue Bewertung", die Nummer wird dort automatisch mitgehasht und an die neue Bewertung angehängt.',
+        'Erreichbar über einen großen Button direkt oben im Verlauf ("Gast schon bekannt?") — bewusst prominent, weil am Tisch oder an der Tür jede Sekunde zählt.'
       ],
       en: [
         'A quick check before rating: enter a phone number, Diabla checks whether the same number was already captured at this venue — without storing the number itself (only a one-way hash, salted per venue).',
         'A match doesn\'t mean "avoid duplicate" — it means "second perspective": several colleagues can independently rate the same guest; the tool just shows who already logged them and when.',
-        'Hit or no hit, one tap continues straight to "New rating", where the number is automatically hashed again and attached to that new rating.'
+        'Hit or no hit, one tap continues straight to "New rating", where the number is automatically hashed again and attached to that new rating.',
+        'Reachable via a large button right at the top of the history page ("Guest already known?") — deliberately prominent, since every second counts at the table or the door.'
       ],
       es: [
         'Comprobación rápida antes de valorar: introduce un número de teléfono y Diabla revisa si ese mismo número ya se registró en este local — sin guardar el número en sí (solo un hash unidireccional, salado por local).',
         'Un resultado no significa "evitar duplicado", sino "segunda perspectiva": varios compañeros pueden valorar al mismo cliente de forma independiente; la herramienta solo muestra quién ya lo hizo y cuándo.',
-        'Haya o no coincidencia, un toque lleva directo a "Nueva valoración", donde el número se vuelve a hashear automáticamente y se adjunta a esa nueva valoración.'
+        'Haya o no coincidencia, un toque lleva directo a "Nueva valoración", donde el número se vuelve a hashear automáticamente y se adjunta a esa nueva valoración.',
+        'Accesible mediante un botón grande arriba del todo en el historial ("¿Cliente ya conocido?") — deliberadamente prominente, porque en la mesa o en la puerta cada segundo cuenta.'
       ]
     }
   },
@@ -176,16 +179,19 @@ const SECTIONS: HelpSection[] = [
       de: [
         'Zeigt für einen wählbaren Zeitraum (7/30/90 Tage) zwei Auswertungen: eine Heatmap nach Wochentag × Tageszeit (Farbe = durchschnittliche Stimmung, Deckkraft = Anzahl Bewertungen), und eine Liste der Kategorien, die am häufigsten ein Problem- oder Traumgast-Flag ausgelöst haben.',
         'Nutzt dieselben Problem-/Traumgast-Kriterien wie unter „Problemgast-/Traumgast-Kriterien" eingestellt — eine Änderung dort wirkt sich auch hier aus.',
+        'Dritter Abschnitt "Flagging-Kalibrierung": zeigt pro Mitarbeiter:in, welcher Anteil der eigenen Bewertungen geflaggt wurde, plus den Team-Durchschnitt als Vergleichslinie. Soll keine Mitarbeiter-Bewertung sein, sondern helfen zu erkennen, ob jemand deutlich strenger oder lockerer flaggt als der Rest — oft einfach andere Tische/Schichten, manchmal aber auch ein Gespräch wert (⚠️ markiert deutliche Ausreißer ab mind. 5 eigenen Bewertungen).',
         'Reine Lese-/Auswertungsseite, nur für Manager/Inhaber sichtbar.'
       ],
       en: [
         'Shows two analyses for a chosen time range (7/30/90 days): a heatmap by weekday × time of day (color = average mood, opacity = number of ratings), and a list of the categories that most often triggered a problem or dream-guest flag.',
         'Uses the same problem/dream-guest criteria set under "Problem-guest / dream-guest criteria" — a change there also affects this page.',
+        'Third section "Flagging calibration": shows, per staff member, what share of their own ratings got flagged, plus the team average as a reference. Not meant as a staff scorecard — it helps spot whether someone flags noticeably more or less often than the rest, often just different tables/shifts, sometimes worth a conversation (⚠️ marks clear outliers once someone has at least 5 own ratings).',
         'Read-only analytics page, visible to managers/owners only.'
       ],
       es: [
         'Muestra dos análisis para un período elegido (7/30/90 días): un mapa de calor por día de la semana × hora del día (color = ánimo promedio, opacidad = número de valoraciones), y una lista de las categorías que con más frecuencia dispararon una marca de problema o de cliente soñado.',
         'Usa los mismos criterios configurados en "Criterios de cliente problemático / soñado" — un cambio allí también afecta esta página.',
+        'Tercera sección "Calibración de marcado": muestra, por persona del equipo, qué proporción de sus propias valoraciones fue marcada, más la media del equipo como referencia. No pretende ser una evaluación del personal — ayuda a detectar si alguien marca notablemente más o menos que el resto, a menudo solo por mesas/turnos distintos, a veces vale la pena hablarlo (⚠️ marca casos claramente atípicos a partir de 5 valoraciones propias).',
         'Página de solo lectura, visible únicamente para gerentes/propietarios.'
       ]
     }

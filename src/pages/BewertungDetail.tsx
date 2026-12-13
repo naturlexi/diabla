@@ -43,6 +43,20 @@ export default function BewertungDetail() {
   const [audioSrc, setAudioSrc] = useState<string | null>(null)
   const [resolvingFlag, setResolvingFlag] = useState(false)
 
+  // Kurzkorrektur-Fenster: wer selbst im Affekt geflaggt hat, soll das kurz danach ohne Admin-Umweg
+  // zuruecknehmen koennen – reduziert Reibung und das Risiko, dass ein genervter Moment ein Flag
+  // staehen laesst, das eigentlich niemand so gemeint hat. 15 Minuten ab Erfassung, nur fuer die
+  // eigene Bewertung und nur solange das Flag noch "offen" ist; Admins haben ohnehin die vollen
+  // Resolve-Buttons weiter unten, daher hier bewusst nur fuer Nicht-Admins sichtbar.
+  const SELF_CORRECT_WINDOW_MS = 15 * 60 * 1000
+  const canSelfCorrect =
+    !isAdmin &&
+    !!detail?.flag &&
+    detail.flag.status === 'offen' &&
+    !!profile &&
+    detail.created_by === profile.id &&
+    Date.now() - new Date(detail.created_at).getTime() < SELF_CORRECT_WINDOW_MS
+
   const resolveFlag = async (status: RatingFlagStatus) => {
     if (!detail?.flag || !profile) return
     setResolvingFlag(true)
@@ -146,6 +160,19 @@ export default function BewertungDetail() {
                 <p className="mt-2 border-t border-diabla-red/20 pt-2 text-xs text-diabla-muted">
                   {coachingTipForScores(detail.scores, lang)}
                 </p>
+              )}
+              {canSelfCorrect && (
+                <div className="mt-2 border-t border-diabla-outline/20 pt-2">
+                  <button
+                    type="button"
+                    disabled={resolvingFlag}
+                    onClick={() => resolveFlag('unauffaellig')}
+                    className="w-full rounded-lg border border-diabla-outline py-1.5 text-xs disabled:opacity-50"
+                  >
+                    {resolvingFlag ? t(lang, 'bewertungDetail.resolving') : t(lang, 'bewertungDetail.selfCorrect')}
+                  </button>
+                  <p className="mt-1 text-center text-[10px] text-diabla-muted">{t(lang, 'bewertungDetail.selfCorrectHint')}</p>
+                </div>
               )}
               {isAdmin && detail.flag.status === 'offen' && (
                 <div className="mt-2 flex gap-2">

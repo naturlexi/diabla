@@ -7,6 +7,7 @@ import {
   DEFAULT_TERMINOLOGY,
   fetchRatingDetail,
   fetchVenue,
+  getSignedRatingPhotoUrl,
   getSignedVoiceNoteUrl,
   guestDisplayName,
   updateRatingFlagStatus,
@@ -41,6 +42,7 @@ export default function BewertungDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [audioSrc, setAudioSrc] = useState<string | null>(null)
+  const [photoSrc, setPhotoSrc] = useState<string | null>(null)
   const [resolvingFlag, setResolvingFlag] = useState(false)
 
   // Kurzkorrektur-Fenster: wer selbst im Affekt geflaggt hat, soll das kurz danach ohne Admin-Umweg
@@ -80,6 +82,7 @@ export default function BewertungDetail() {
         if (d) {
           fetchVenue(d.venue_id).then((v) => setTc(v?.terminology ?? DEFAULT_TERMINOLOGY)).catch(() => {})
           if (d.audio_url) getSignedVoiceNoteUrl(d.audio_url).then(setAudioSrc).catch(() => setAudioSrc(null))
+          if (d.photo_url) getSignedRatingPhotoUrl(d.photo_url).then(setPhotoSrc).catch(() => setPhotoSrc(null))
         }
       })
       .catch((err) => setError(err instanceof Error ? err.message : t(lang, 'bewertungDetail.loadError')))
@@ -143,6 +146,11 @@ export default function BewertungDetail() {
           {detail.comment && <p className="mt-4 text-sm text-diabla-muted">{detail.comment}</p>}
 
           {audioSrc && <audio controls src={audioSrc} className="mt-3 w-full" />}
+          {photoSrc && (
+            <a href={photoSrc} target="_blank" rel="noreferrer" className="mt-3 block">
+              <img src={photoSrc} alt="" className="max-h-80 w-full rounded-xl object-contain" />
+            </a>
+          )}
 
           {detail.flag && (
             <div

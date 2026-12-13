@@ -12,9 +12,12 @@ export default function Sprachnotiz() {
   const location = useLocation()
   const lang = normalizeLang(profile?.language)
 
-  // Vom Gast-Check bzw. von "Neue Bewertung" mitgegebene Telefonnummer wird beim Zurücknavigieren
-  // einfach weitergereicht, damit die Kette Gast-Check -> Sprachnotiz -> Neue Bewertung nicht abreißt.
-  const incomingPhone = (location.state as { phone?: string } | null)?.phone ?? ''
+  // Vom Gast-Check bzw. von "Neue Bewertung" mitgegebene Telefonnummer (und ein ggf. schon
+  // angehängtes Foto, siehe Foto.tsx) werden beim Zurücknavigieren einfach weitergereicht, damit
+  // die Kette Gast-Check -> Sprachnotiz -> Neue Bewertung nicht abreißt und kein Anhang verloren geht.
+  const navState = location.state as { phone?: string; photoPath?: string } | null
+  const incomingPhone = navState?.phone ?? ''
+  const incomingPhotoPath = navState?.photoPath ?? ''
 
   const [state, setState] = useState<RecState>('idle')
   const [seconds, setSeconds] = useState(0)
@@ -83,7 +86,9 @@ export default function Sprachnotiz() {
     setError(null)
     try {
       const audioPath = await uploadVoiceNote(profile.venue_id, blob)
-      navigate('/neue-bewertung', { state: { phone: incomingPhone || undefined, audioPath } })
+      navigate('/neue-bewertung', {
+        state: { phone: incomingPhone || undefined, audioPath, photoPath: incomingPhotoPath || undefined }
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : t(lang, 'sprachnotiz.uploadError'))
       setState('recorded')
@@ -97,7 +102,11 @@ export default function Sprachnotiz() {
     <div className="mx-auto flex max-w-md flex-col items-center p-5">
       <header className="flex w-full items-center justify-between py-3">
         <h1 className="text-lg font-semibold">{t(lang, 'sprachnotiz.title')}</h1>
-        <Link to="/neue-bewertung" state={{ phone: incomingPhone || undefined }} className="text-sm text-diabla-muted">
+        <Link
+          to="/neue-bewertung"
+          state={{ phone: incomingPhone || undefined, photoPath: incomingPhotoPath || undefined }}
+          className="text-sm text-diabla-muted"
+        >
           {t(lang, 'common.back')}
         </Link>
       </header>

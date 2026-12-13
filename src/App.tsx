@@ -20,6 +20,7 @@ import GastProfil from './pages/GastProfil'
 import Hilfe from './pages/Hilfe'
 import NeueBewertung from './pages/NeueBewertung'
 import Sprachnotiz from './pages/Sprachnotiz'
+import Foto from './pages/Foto'
 import Verlauf from './pages/Verlauf'
 import GastCheck from './pages/GastCheck'
 import Dashboard from './pages/Dashboard'
@@ -67,6 +68,7 @@ export default function App() {
             <Route path="/hilfe" element={<RequireAuth><Hilfe /></RequireAuth>} />
             <Route path="/neue-bewertung" element={<RequireAuth><NeueBewertung /></RequireAuth>} />
             <Route path="/sprachnotiz" element={<RequireAuth><Sprachnotiz /></RequireAuth>} />
+            <Route path="/foto" element={<RequireAuth><Foto /></RequireAuth>} />
             <Route path="/verlauf" element={<RequireAuth><Verlauf /></RequireAuth>} />
             <Route path="/gast-check" element={<RequireAuth><GastCheck /></RequireAuth>} />
             <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />

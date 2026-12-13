@@ -51,9 +51,11 @@ export default function NeueBewertung() {
   // Von /gast-check übergebene Telefonnummer (Doppel-Erfassungs-Schutz): wird beim Speichern
   // als guest_phone_hash mitgeschrieben, damit künftige Gast-Checks diese Bewertung finden.
   // Von /sprachnotiz übergebener Storage-Pfad der aufgenommenen Sprachnotiz (siehe audio_url).
-  const navState = location.state as { phone?: string; audioPath?: string } | null
+  // Von /foto übergebener Storage-Pfad eines angehängten Fotos (siehe photo_url).
+  const navState = location.state as { phone?: string; audioPath?: string; photoPath?: string } | null
   const incomingPhone = navState?.phone ?? ''
   const incomingAudioPath = navState?.audioPath ?? ''
+  const incomingPhotoPath = navState?.photoPath ?? ''
 
   const [categories, setCategories] = useState<RatingCategory[]>([])
   const [loadingCategories, setLoadingCategories] = useState(true)
@@ -186,6 +188,7 @@ export default function NeueBewertung() {
         guest_id: selectedGuest?.id,
         guest_phone_hash: guestPhoneHash,
         audio_url: incomingAudioPath || undefined,
+        photo_url: incomingPhotoPath || undefined,
         shift: usesShifts ? shiftName || undefined : undefined,
         comment: comment || undefined,
         scores: scoreValues
@@ -406,15 +409,30 @@ export default function NeueBewertung() {
         rows={3}
       />
 
-      <button
-        type="button"
-        onClick={() => navigate('/sprachnotiz', { state: { phone: incomingPhone || undefined } })}
-        className={`mt-2 w-full rounded-lg border py-2 text-sm ${
-          incomingAudioPath ? 'border-diabla-gold text-diabla-gold' : 'border-diabla-outline text-diabla-muted'
-        }`}
-      >
-        {t(lang, incomingAudioPath ? 'neueBewertung.audioLinkedButton' : 'neueBewertung.addAudioButton')}
-      </button>
+      <div className="mt-2 flex gap-2">
+        <button
+          type="button"
+          onClick={() =>
+            navigate('/sprachnotiz', { state: { phone: incomingPhone || undefined, photoPath: incomingPhotoPath || undefined } })
+          }
+          className={`flex-1 rounded-lg border py-2 text-sm ${
+            incomingAudioPath ? 'border-diabla-gold text-diabla-gold' : 'border-diabla-outline text-diabla-muted'
+          }`}
+        >
+          {t(lang, incomingAudioPath ? 'neueBewertung.audioLinkedButton' : 'neueBewertung.addAudioButton')}
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            navigate('/foto', { state: { phone: incomingPhone || undefined, audioPath: incomingAudioPath || undefined } })
+          }
+          className={`flex-1 rounded-lg border py-2 text-sm ${
+            incomingPhotoPath ? 'border-diabla-gold text-diabla-gold' : 'border-diabla-outline text-diabla-muted'
+          }`}
+        >
+          {t(lang, incomingPhotoPath ? 'neueBewertung.photoLinkedButton' : 'neueBewertung.addPhotoButton')}
+        </button>
+      </div>
 
       {error && <p className="mt-3 text-sm text-diabla-red">{error}</p>}
 

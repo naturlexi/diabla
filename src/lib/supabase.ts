@@ -63,6 +63,7 @@ export interface NewRatingInput {
   guest_phone_hash?: string
   comment?: string
   audio_url?: string
+  photo_url?: string
   shift?: string
   scores: RatingScoreInput[]
   tag_ids?: string[]
@@ -92,6 +93,8 @@ export interface RatingDetail {
   guest_nickname: string | null
   /** Pfad im "voice-notes"-Storage-Bucket (nicht die fertige URL) – siehe getSignedVoiceNoteUrl(). */
   audio_url: string | null
+  /** Pfad im "rating-photos"-Storage-Bucket (nicht die fertige URL) – siehe getSignedRatingPhotoUrl(). */
+  photo_url: string | null
   scores: { category_key: string; label_de: string; label_en: string; label_es: string; polarity: Polarity; magnitude: number }[]
   tags: string[]
   flag: RatingFlagRecord | null
@@ -357,6 +360,28 @@ export async function getSignedVoiceNoteUrl(path: string, expiresInSeconds = 360
   return data.signedUrl
 }
 
+const RATING_PHOTOS_BUCKET = 'rating-photos'
+
+/**
+ * Lädt ein Foto (bereits client-seitig auf max. 1600px herunterskaliert und als JPEG komprimiert,
+ * siehe Foto.tsx) in den privaten "rating-photos"-Bucket hoch – gleiches Muster wie uploadVoiceNote:
+ * Pfad-Präfix = venue_id (RLS-Scope), Rückgabewert ist der Objekt-Pfad (NICHT die URL), der als
+ * photo_url ans Rating gehört und erst bei Bedarf über getSignedRatingPhotoUrl() aufgelöst wird.
+ */
+export async function uploadRatingPhoto(venueId: string, blob: Blob): Promise<string> {
+  const path = `${venueId}/${Date.now()}-${crypto.randomUUID()}.jpg`
+  const { error } = await supabase.storage.from(RATING_PHOTOS_BUCKET).upload(path, blob, { contentType: 'image/jpeg' })
+  if (error) throw error
+  return path
+}
+
+/** Erzeugt aus einem gespeicherten photo_url-Pfad eine zeitlich begrenzte, anzeigbare Bild-URL. */
+export async function getSignedRatingPhotoUrl(path: string, expiresInSeconds = 3600): Promise<string> {
+  const { data, error } = await supabase.storage.from(RATING_PHOTOS_BUCKET).createSignedUrl(path, expiresInSeconds)
+  if (error) throw error
+  return data.signedUrl
+}
+
 export async function createRating(input: NewRatingInput) {
   const { data: rating, error: ratingErr } = await supabase
     .from('ratings')
@@ -368,6 +393,7 @@ export async function createRating(input: NewRatingInput) {
       guest_phone_hash: input.guest_phone_hash,
       comment: input.comment,
       audio_url: input.audio_url,
+      photo_url: input.photo_url,
       shift: input.shift
     })
     .select()
@@ -430,7 +456,7 @@ export async function fetchRatings(venueId: string, limit = 50): Promise<RatingL
 export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail | null> {
   const { data: rating, error: ratingErr } = await supabase
     .from('ratings')
-    .select('id, venue_id, table_ref, comment, audio_url, created_at, created_by, guest_id, guests(name, nickname)')
+    .select('id, venue_id, table_ref, comment, audio_url, photo_url, created_at, created_by, guest_id, guests(name, nickname)')
     .eq('id', ratingId)
     .maybeSingle()
   if (ratingErr) throw ratingErr
@@ -461,6 +487,7 @@ export async function fetchRatingDetail(ratingId: string): Promise<RatingDetail 
     table_ref: rating.table_ref,
     comment: rating.comment,
     audio_url: rating.audio_url,
+    photo_url: rating.photo_url,
     created_at: rating.created_at,
     created_by: rating.created_by,
     created_by_name: createdByName,

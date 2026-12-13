@@ -152,6 +152,16 @@ const dict = {
     en: '🎙️ Record voice note',
     es: '🎙️ Grabar nota de voz'
   },
+  'neueBewertung.photoLinkedButton': {
+    de: '📷 Foto angehängt — ersetzen',
+    en: '📷 Photo attached — replace',
+    es: '📷 Foto adjunta — reemplazar'
+  },
+  'neueBewertung.addPhotoButton': {
+    de: '📷 Foto hinzufügen',
+    en: '📷 Add photo',
+    es: '📷 Añadir foto'
+  },
   'neueBewertung.tablePlaceholder': { de: 'Tisch-Nr.', en: 'Table no.', es: 'N.º de mesa' },
   'neueBewertung.online': { de: 'Online', en: 'Online', es: 'En línea' },
   'neueBewertung.offline': { de: 'Offline', en: 'Offline', es: 'Sin conexión' },
@@ -329,6 +339,27 @@ const dict = {
     es: 'No se pudo acceder al micrófono. Permítelo en los ajustes del navegador/app.'
   },
   'sprachnotiz.uploadError': {
+    de: 'Hochladen fehlgeschlagen',
+    en: 'Upload failed',
+    es: 'Error al subir'
+  },
+
+  'foto.title': { de: 'Foto', en: 'Photo', es: 'Foto' },
+  'foto.intro': {
+    de: 'Ein Foto sagt mehr als Worte: kaputtes Geschirr, überfüllter Eingang, besonderer Anlass — was auch immer wichtig war.',
+    en: 'A picture says more than words: broken dishware, a crowded entrance, a special occasion — whatever mattered.',
+    es: 'Una foto dice más que palabras: vajilla rota, entrada abarrotada, una ocasión especial — lo que haya sido importante.'
+  },
+  'foto.takeButton': { de: 'Foto aufnehmen', en: 'Take photo', es: 'Tomar foto' },
+  'foto.retake': { de: 'Neu aufnehmen', en: 'Retake', es: 'Tomar de nuevo' },
+  'foto.attach': { de: 'An Bewertung anhängen', en: 'Attach to rating', es: 'Adjuntar a la valoración' },
+  'foto.uploading': { de: 'Wird hochgeladen …', en: 'Uploading …', es: 'Subiendo …' },
+  'foto.processError': {
+    de: 'Foto konnte nicht verarbeitet werden. Bitte ein anderes versuchen.',
+    en: 'Could not process the photo. Please try a different one.',
+    es: 'No se pudo procesar la foto. Prueba con otra.'
+  },
+  'foto.uploadError': {
     de: 'Hochladen fehlgeschlagen',
     en: 'Upload failed',
     es: 'Error al subir'

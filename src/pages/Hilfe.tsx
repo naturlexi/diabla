@@ -3,16 +3,94 @@ import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { normalizeLang, t, type Lang } from '../lib/i18n'
 
+type CategoryId = 'grundlagen' | 'betrieb' | 'admin-team' | 'admin-bewertung' | 'admin-betrieb' | 'admin-marke'
+
 interface HelpSection {
   id: string
+  category: CategoryId
   icon: string
   title: Record<Lang, string>
   body: Record<Lang, string[]>
 }
 
+interface HelpCategory {
+  id: CategoryId
+  icon: string
+  title: Record<Lang, string>
+  desc: Record<Lang, string>
+}
+
+// Spiegelt bewusst die Kacheln aus Admin → Übersicht (AdminHome.tsx: Team & Zugang,
+// Bewertungssystem, Betrieb, Bezeichnungen), ergänzt um zwei Kategorien für Themen, die
+// nicht admin-exklusiv sind: "Grundlagen" (Konzept, Sprachen) und "Täglicher Betrieb"
+// (alles, was Servicekräfte im Alltag nutzen).
+const CATEGORIES: HelpCategory[] = [
+  {
+    id: 'grundlagen',
+    icon: '📖',
+    title: { de: 'Grundlagen', en: 'Basics', es: 'Fundamentos' },
+    desc: {
+      de: 'Das Konzept dahinter und wie Sprachen funktionieren.',
+      en: 'The concept behind it and how languages work.',
+      es: 'El concepto detrás y cómo funcionan los idiomas.'
+    }
+  },
+  {
+    id: 'betrieb',
+    icon: '🍽️',
+    title: { de: 'Täglicher Betrieb', en: 'Daily operations', es: 'Operativa diaria' },
+    desc: {
+      de: 'Bewerten, Verlauf, Gast-Check, Gästeprofile, Schichtübergabe, Bestenliste.',
+      en: 'Rating, history, guest check, guest profiles, shift handover, leaderboard.',
+      es: 'Valorar, historial, verificación de cliente, perfiles, relevo de turno, clasificación.'
+    }
+  },
+  {
+    id: 'admin-team',
+    icon: '👔',
+    title: { de: 'Admin: Team & Zugang', en: 'Admin: team & access', es: 'Admin: equipo y acceso' },
+    desc: {
+      de: 'Admin-Übersicht, Mitarbeiter:innen und PIN-Login.',
+      en: 'Admin overview, staff and PIN login.',
+      es: 'Resumen de administración, personal y acceso por PIN.'
+    }
+  },
+  {
+    id: 'admin-bewertung',
+    icon: '⚖️',
+    title: { de: 'Admin: Bewertungssystem', en: 'Admin: rating system', es: 'Admin: sistema de valoración' },
+    desc: {
+      de: 'Kriterien, Kategorien & Tags, Auswertung, Abteilungstrennung.',
+      en: 'Criteria, categories & tags, analytics, department split.',
+      es: 'Criterios, categorías y etiquetas, análisis, separación por departamentos.'
+    }
+  },
+  {
+    id: 'admin-betrieb',
+    icon: '🏢',
+    title: { de: 'Admin: Betrieb', en: 'Admin: operations', es: 'Admin: operativa' },
+    desc: {
+      de: 'Tische & Bereiche, Schichten & Öffnungszeiten, Testdaten.',
+      en: 'Tables & areas, shifts & opening hours, test data.',
+      es: 'Mesas y zonas, turnos y horarios, datos de prueba.'
+    }
+  },
+  {
+    id: 'admin-marke',
+    icon: '🎨',
+    title: { de: 'Admin: Bezeichnungen & Branding', en: 'Admin: wording & branding', es: 'Admin: terminología e identidad' },
+    desc: {
+      de: 'Eigene Begriffe fürs Team, Logo & Farbe.',
+      en: 'Custom wording for the team, logo & color.',
+      es: 'Terminología propia para el equipo, logo y color.'
+    }
+  }
+]
+
 const SECTIONS: HelpSection[] = [
   {
     id: 'konzept',
+    category: 'grundlagen',
     icon: '😈😇',
     title: { de: 'Das Konzept: Diablito & Engelchen', en: 'The concept: Diablito & Engelchen', es: 'El concepto: Diablito y Engelchen' },
     body: {
@@ -35,6 +113,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'neue-bewertung',
+    category: 'betrieb',
     icon: '➕',
     title: { de: 'Neue Bewertung erfassen', en: 'Recording a new rating', es: 'Registrar una nueva valoración' },
     body: {
@@ -60,6 +139,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'verlauf',
+    category: 'betrieb',
     icon: '📜',
     title: { de: 'Verlauf & Bewertungsdetail', en: 'History & rating detail', es: 'Historial y detalle de valoración' },
     body: {
@@ -79,6 +159,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'gastcheck',
+    category: 'betrieb',
     icon: '📞',
     title: { de: 'Gast-Check (Telefon-Hash)', en: 'Guest check (phone hash)', es: 'Verificación de cliente (hash de teléfono)' },
     body: {
@@ -104,6 +185,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'gaeste',
+    category: 'betrieb',
     icon: '👥',
     title: { de: 'Gästeprofile (Namen & Spitznamen)', en: 'Guest profiles (names & nicknames)', es: 'Perfiles de clientes (nombres y apodos)' },
     body: {
@@ -126,6 +208,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'schichtuebergabe',
+    category: 'betrieb',
     icon: '📋',
     title: { de: 'Schichtübergabe (Statistikmodul)', en: 'Shift handover (stats module)', es: 'Relevo de turno (módulo de estadísticas)' },
     body: {
@@ -148,6 +231,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'kriterien',
+    category: 'admin-bewertung',
     icon: '⚖️',
     title: { de: 'Problemgast-/Traumgast-Kriterien', en: 'Problem-guest / dream-guest criteria', es: 'Criterios de cliente problemático / soñado' },
     body: {
@@ -173,6 +257,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'analytics',
+    category: 'admin-bewertung',
     icon: '📊',
     title: { de: 'Admin: Trends & Auswertung', en: 'Admin: trends & analytics', es: 'Admin: tendencias y análisis' },
     body: {
@@ -198,6 +283,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'admin',
+    category: 'admin-team',
     icon: '🗂️',
     title: { de: 'Admin-Übersicht', en: 'Admin overview', es: 'Resumen de administración' },
     body: {
@@ -217,6 +303,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'mitarbeiter',
+    category: 'admin-team',
     icon: '👔',
     title: { de: 'Admin: Mitarbeiter & PIN-Login', en: 'Admin: staff & PIN login', es: 'Admin: personal y acceso por PIN' },
     body: {
@@ -236,6 +323,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'leaderboard',
+    category: 'betrieb',
     icon: '🏆',
     title: { de: 'Bestenliste (Gamification)', en: 'Leaderboard (gamification)', es: 'Clasificación (gamificación)' },
     body: {
@@ -255,6 +343,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'branding',
+    category: 'admin-marke',
     icon: '🎨',
     title: { de: 'Admin: Branding (Logo & Farbe)', en: 'Admin: branding (logo & color)', es: 'Admin: identidad visual (logo y color)' },
     body: {
@@ -274,6 +363,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'testdaten',
+    category: 'admin-betrieb',
     icon: '🧪',
     title: { de: 'Admin: Testdaten', en: 'Admin: test data', es: 'Admin: datos de prueba' },
     body: {
@@ -293,6 +383,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'abteilungen',
+    category: 'admin-bewertung',
     icon: '🗂️',
     title: { de: 'Abteilungstrennung (Front Office/F&B)', en: 'Department split (Front Office/F&B)', es: 'Separación por departamentos (Front Office/F&B)' },
     body: {
@@ -312,6 +403,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'kategorien',
+    category: 'admin-bewertung',
     icon: '🏷️',
     title: { de: 'Admin: Kategorien & Tags', en: 'Admin: categories & tags', es: 'Admin: categorías y etiquetas' },
     body: {
@@ -331,6 +423,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'coaching',
+    category: 'betrieb',
     icon: '🌱',
     title: { de: 'Problemfälle: Coaching statt Bestrafung', en: 'Problem cases: coaching, not punishment', es: 'Casos problemáticos: coaching, no castigo' },
     body: {
@@ -350,6 +443,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'vorlesen',
+    category: 'betrieb',
     icon: '🔊',
     title: { de: 'Schichtübergabe vorlesen lassen', en: 'Have the shift handover read aloud', es: 'Escuchar el relevo de turno' },
     body: {
@@ -369,6 +463,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'bezeichnungen',
+    category: 'admin-marke',
     icon: '🏷️',
     title: { de: 'Eigene Bezeichnungen (branchenneutral)', en: 'Custom wording (industry-neutral)', es: 'Terminología propia (neutral por sector)' },
     body: {
@@ -391,6 +486,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'tische',
+    category: 'admin-betrieb',
     icon: '🪑',
     title: { de: 'Admin: Tische & Bereiche', en: 'Admin: tables & areas', es: 'Admin: mesas y zonas' },
     body: {
@@ -413,6 +509,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'schichten',
+    category: 'admin-betrieb',
     icon: '🕐',
     title: { de: 'Admin: Schichten & Öffnungszeiten', en: 'Admin: shifts & opening hours', es: 'Admin: turnos y horarios' },
     body: {
@@ -438,6 +535,7 @@ const SECTIONS: HelpSection[] = [
   },
   {
     id: 'sprachen',
+    category: 'grundlagen',
     icon: '🌐',
     title: { de: 'Mehrsprachigkeit', en: 'Multiple languages', es: 'Varios idiomas' },
     body: {
@@ -454,16 +552,66 @@ const SECTIONS: HelpSection[] = [
   }
 ]
 
+function SectionAccordion({
+  sections,
+  lang,
+  openId,
+  setOpenId,
+  showCategoryBadge
+}: {
+  sections: HelpSection[]
+  lang: Lang
+  openId: string | null
+  setOpenId: (id: string | null) => void
+  showCategoryBadge?: boolean
+}) {
+  return (
+    <ul className="mt-3 space-y-2">
+      {sections.map((section) => {
+        const isOpen = openId === section.id
+        const cat = CATEGORIES.find((c) => c.id === section.category)
+        return (
+          <li key={section.id} id={section.id} className="rounded-xl border border-diabla-outline/40">
+            <button
+              type="button"
+              onClick={() => setOpenId(isOpen ? null : section.id)}
+              className="flex w-full items-center justify-between gap-2 p-3 text-left text-sm font-medium"
+            >
+              <span>{section.icon} {section.title[lang]}</span>
+              <span className="text-diabla-muted">{isOpen ? '−' : '+'}</span>
+            </button>
+            {isOpen && (
+              <div className="space-y-2 px-3 pb-3">
+                {showCategoryBadge && cat && (
+                  <span className="inline-block rounded-full border border-diabla-outline/50 px-2 py-0.5 text-[10px] text-diabla-muted">
+                    {cat.icon} {cat.title[lang]}
+                  </span>
+                )}
+                {section.body[lang].map((p, i) => (
+                  <p key={i} className="text-sm text-diabla-ivory/90">{p}</p>
+                ))}
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 export default function Hilfe() {
   const { profile } = useAuth()
   const lang = normalizeLang(profile?.language)
   const location = useLocation()
   const [query, setQuery] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
+  const [openCategory, setOpenCategory] = useState<CategoryId | null>(null)
 
   useEffect(() => {
     const hash = location.hash.replace('#', '')
     if (hash) {
+      const section = SECTIONS.find((s) => s.id === hash)
+      if (section) setOpenCategory(section.category)
       setOpenId(hash)
       const el = document.getElementById(hash)
       if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
@@ -472,11 +620,15 @@ export default function Hilfe() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return SECTIONS
+    if (!q) return null
     return SECTIONS.filter(
       (s) => s.title[lang].toLowerCase().includes(q) || s.body[lang].some((p) => p.toLowerCase().includes(q))
     )
   }, [query, lang])
+
+  const searching = filtered !== null
+  const currentCategory = !searching && openCategory ? CATEGORIES.find((c) => c.id === openCategory) ?? null : null
+  const sectionsInCategory = currentCategory ? SECTIONS.filter((s) => s.category === currentCategory.id) : []
 
   return (
     <div className="mx-auto max-w-md p-5">
@@ -487,35 +639,59 @@ export default function Hilfe() {
 
       <input
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => {
+          setQuery(e.target.value)
+          setOpenId(null)
+        }}
         placeholder={lang === 'en' ? 'Search manual …' : lang === 'es' ? 'Buscar en el manual …' : 'Handbuch durchsuchen …'}
         className="w-full rounded-lg border border-diabla-outline bg-transparent px-3 py-2 text-sm"
       />
 
-      <ul className="mt-3 space-y-2">
-        {filtered.map((section) => {
-          const isOpen = openId === section.id
-          return (
-            <li key={section.id} id={section.id} className="rounded-xl border border-diabla-outline/40">
+      {searching ? (
+        filtered.length === 0 ? (
+          <p className="mt-4 text-sm text-diabla-muted">
+            {lang === 'en' ? 'No matches.' : lang === 'es' ? 'Sin resultados.' : 'Keine Treffer.'}
+          </p>
+        ) : (
+          <SectionAccordion sections={filtered} lang={lang} openId={openId} setOpenId={setOpenId} showCategoryBadge />
+        )
+      ) : currentCategory ? (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              setOpenCategory(null)
+              setOpenId(null)
+            }}
+            className="mt-3 flex items-center gap-1 text-sm text-diabla-muted"
+          >
+            ← {lang === 'en' ? 'All categories' : lang === 'es' ? 'Todas las categorías' : 'Alle Kategorien'}
+          </button>
+          <h2 className="mt-2 text-sm font-semibold">{currentCategory.icon} {currentCategory.title[lang]}</h2>
+          <SectionAccordion sections={sectionsInCategory} lang={lang} openId={openId} setOpenId={setOpenId} />
+        </>
+      ) : (
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          {CATEGORIES.map((cat) => {
+            const count = SECTIONS.filter((s) => s.category === cat.id).length
+            return (
               <button
+                key={cat.id}
                 type="button"
-                onClick={() => setOpenId(isOpen ? null : section.id)}
-                className="flex w-full items-center justify-between gap-2 p-3 text-left text-sm font-medium"
+                onClick={() => setOpenCategory(cat.id)}
+                className="flex flex-col gap-1 rounded-xl border border-diabla-outline/40 p-3 text-left hover:border-diabla-gold/60"
               >
-                <span>{section.icon} {section.title[lang]}</span>
-                <span className="text-diabla-muted">{isOpen ? '−' : '+'}</span>
+                <span className="text-2xl">{cat.icon}</span>
+                <span className="text-sm font-semibold">{cat.title[lang]}</span>
+                <span className="text-xs leading-snug text-diabla-muted">{cat.desc[lang]}</span>
+                <span className="mt-1 text-[10px] text-diabla-muted">
+                  {count} {lang === 'en' ? 'topics' : lang === 'es' ? 'temas' : 'Themen'}
+                </span>
               </button>
-              {isOpen && (
-                <div className="space-y-2 px-3 pb-3">
-                  {section.body[lang].map((p, i) => (
-                    <p key={i} className="text-sm text-diabla-ivory/90">{p}</p>
-                  ))}
-                </div>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

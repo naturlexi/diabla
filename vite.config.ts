@@ -16,7 +16,7 @@ export default defineConfig({
         // kleine App, grosszuegiges Limit reicht; verhindert Build-Fehler bei groesseren Assets
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024
       },
-      includeAssets: ['icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'screenshots/login-mobile.png'],
+      includeAssets: ['icon.svg', 'icon-180-v2.png', 'icon-192-v2.png', 'icon-512-v2.png', 'screenshots/login-mobile.png'],
       manifest: {
         // 'id' bewusst gesetzt (nicht nur start_url): verankert die App-Identitaet dauerhaft,
         // unabhaengig von spaeteren Domain-/Pfad-Aenderungen (z. B. eigene Domain statt vercel.app) –
@@ -32,10 +32,10 @@ export default defineConfig({
         start_url: '/',
         icons: [
           { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-          { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          { src: '/icon-192-v2.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icon-192-v2.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: '/icon-512-v2.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icon-512-v2.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ],
         screenshots: [
           {

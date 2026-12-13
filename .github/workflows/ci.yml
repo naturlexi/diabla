@@ -19,7 +19,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # NICHT auf 20 zurückstellen: @supabase/supabase-js nutzt für die Realtime-Verbindung
+          # das native WebSocket-Objekt, das es global erst ab Node 22 gibt. Auf Node 20 wirft
+          # schon der reine Import von supabase.ts (createClient(...) läuft beim Modul-Laden)
+          # mit "No native WebSocket found" – genau das, was alle sechs bisherigen CI-Läufe
+          # fehlschlagen ließ, obwohl Typecheck/Build/Tests lokal (Node 22) tadellos durchliefen.
+          node-version: 22
           cache: npm
 
       - run: npm ci

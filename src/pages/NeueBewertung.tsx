@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import RatingFlame, { scoreToValue } from '../components/RatingFlame'
 import { playEngelchenChime, playTeufelSting } from '../lib/sound'
@@ -37,6 +37,49 @@ function categoryLabel(c: RatingCategory, lang: 'de' | 'en' | 'es') {
   return c.label_de
 }
 
+// Zwischenspeicherung des Formular-Entwurfs: "Neue Bewertung" wird beim Navigieren zu
+// /sprachnotiz oder /foto komplett unmontiert (React-State geht verloren) und beim Zurückkommen
+// neu gemountet. Ohne diesen Zwischenspeicher wären Tisch, Schicht, Kommentar, bereits gesetzte
+// Kategorie-Wertungen und der ausgewählte Gast nach dem Anhängen einer Sprachnotiz/eines Fotos
+// einfach weg – genau der Fall, den ein Nutzer gemeldet hat. sessionStorage (nicht localStorage):
+// der Entwurf soll das Gerät/den Tab nicht dauerhaft überleben, nur den kurzen Ausflug zur
+// Anhang-Seite und zurück.
+const DRAFT_KEY = 'diabla:neueBewertung:draft'
+
+interface NeueBewertungDraft {
+  tableRef: string
+  shiftName: string
+  comment: string
+  scores: Record<string, RatingScoreInput>
+  selectedGuest: Guest | null
+}
+
+function loadDraft(): NeueBewertungDraft | null {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY)
+    return raw ? (JSON.parse(raw) as NeueBewertungDraft) : null
+  } catch {
+    return null
+  }
+}
+
+function saveDraft(draft: NeueBewertungDraft) {
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+  } catch {
+    // Speicher voll oder deaktiviert (z.B. privater Modus): Entwurf geht dann verloren,
+    // aber die Bewertung selbst lässt sich trotzdem ganz normal weiter ausfüllen und speichern.
+  }
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY)
+  } catch {
+    // s.o.
+  }
+}
+
 export default function NeueBewertung() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -57,6 +100,18 @@ export default function NeueBewertung() {
   const incomingAudioPath = navState?.audioPath ?? ''
   const incomingPhotoPath = navState?.photoPath ?? ''
 
+  // Nur ein Rücksprung von /sprachnotiz oder /foto (beide reichen IMMER einen der beiden Schlüssel
+  // durch, auch mit Wert undefined) gilt als Fortsetzung eines bereits laufenden Entwurfs. Jeder
+  // andere Einstieg (Verlauf "+", QR-Scan, Gast-Check) ist ein bewusster Neustart – dort muss ein
+  // liegengebliebener Entwurf einer früher abgebrochenen Bewertung verworfen werden, sonst würde er
+  // beim nächsten Anhängen eines Fotos/einer Sprachnotiz plötzlich wieder auftauchen.
+  const cameFromAttachmentFlow = !!navState && ('audioPath' in navState || 'photoPath' in navState)
+  const draftRef = useRef<NeueBewertungDraft | null>()
+  if (draftRef.current === undefined) {
+    draftRef.current = cameFromAttachmentFlow ? loadDraft() : (clearDraft(), null)
+  }
+  const draft = draftRef.current
+
   const [categories, setCategories] = useState<RatingCategory[]>([])
   const [loadingCategories, setLoadingCategories] = useState(true)
   const [tables, setTables] = useState<VenueTable[]>([])
@@ -64,16 +119,16 @@ export default function NeueBewertung() {
   const [usesShifts, setUsesShifts] = useState(true)
   const [scoring, setScoring] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG)
   const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
-  const [tableRef, setTableRef] = useState(tischFromQr)
-  const [shiftName, setShiftName] = useState('')
-  const [comment, setComment] = useState('')
+  const [tableRef, setTableRef] = useState(draft?.tableRef ?? tischFromQr)
+  const [shiftName, setShiftName] = useState(draft?.shiftName ?? '')
+  const [comment, setComment] = useState(draft?.comment ?? '')
   const [offline, setOffline] = useState(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false))
   const [toast, setToast] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [scores, setScores] = useState<Record<string, RatingScoreInput>>({})
+  const [scores, setScores] = useState<Record<string, RatingScoreInput>>(draft?.scores ?? {})
 
-  const [selectedGuest, setSelectedGuest] = useState<Guest | null>(null)
+  const [selectedGuest, setSelectedGuest] = useState<Guest | null>(draft?.selectedGuest ?? null)
   const [guestQuery, setGuestQuery] = useState('')
   const [guestResults, setGuestResults] = useState<Guest[]>([])
   const [guestSearchOpen, setGuestSearchOpen] = useState(false)
@@ -154,7 +209,11 @@ export default function NeueBewertung() {
         setUsesShifts(usesShiftsNow)
         setScoring(venueData?.scoring_config ?? DEFAULT_SCORING_CONFIG)
         setTc(venueData?.terminology ?? DEFAULT_TERMINOLOGY)
-        if (usesShiftsNow) {
+        // Beim Rücksprung aus /sprachnotiz oder /foto bereits wiederhergestellte Schicht nicht
+        // durch die automatische "aktuelle Schicht"-Erkennung überschreiben – sonst würde eine
+        // manuell abweichend gewählte Schicht nach dem Anhängen eines Fotos stillschweigend wieder
+        // auf die gerade laufende Schicht zurückspringen.
+        if (usesShiftsNow && !draft) {
           const current = currentShiftFor(shfts)
           if (current) setShiftName(current.name)
         }
@@ -162,6 +221,12 @@ export default function NeueBewertung() {
       .catch((err) => setError(err instanceof Error ? err.message : String(err)))
       .finally(() => setLoadingCategories(false))
   }, [profile?.venue_id])
+
+  // Laufend den aktuellen Stand sichern, damit er einen Abstecher zu /sprachnotiz oder /foto
+  // übersteht (s. draftRef oben). Günstige sessionStorage-Schreibzugriffe, kein Debounce nötig.
+  useEffect(() => {
+    saveDraft({ tableRef, shiftName, comment, scores, selectedGuest })
+  }, [tableRef, shiftName, comment, scores, selectedGuest])
 
   const handleChange = (categoryId: string) => (polarity: Polarity, magnitude: number) => {
     setScores((prev) => ({ ...prev, [categoryId]: { category_id: categoryId, polarity, magnitude: magnitude as 1 | 2 | 3 | 4 | 5 } }))
@@ -199,6 +264,7 @@ export default function NeueBewertung() {
       // direkt in die lokale Warteschlange statt einen Request zu versuchen, der eh scheitert.
       if (offline || !navigator.onLine) {
         enqueueRating(ratingInput, flag)
+        clearDraft()
         navigate('/verlauf')
         return
       }
@@ -223,6 +289,7 @@ export default function NeueBewertung() {
         }
       }
 
+      clearDraft()
       navigate('/verlauf')
     } catch (err) {
       setError(err instanceof Error ? err.message : t(lang, 'neueBewertung.saveError'))
@@ -235,7 +302,7 @@ export default function NeueBewertung() {
     <div className="mx-auto max-w-md p-5">
       <header className="flex items-center justify-between py-3">
         <h1 className="text-lg font-semibold">{t(lang, 'neueBewertung.title')}</h1>
-        <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'neueBewertung.cancel')}</Link>
+        <Link to="/verlauf" onClick={clearDraft} className="text-sm text-diabla-muted">{t(lang, 'neueBewertung.cancel')}</Link>
       </header>
 
       {incomingPhone && (

@@ -3,12 +3,25 @@
 // Uebernimmt weiterhin das normale Precaching fuer Offline-Faehigkeit,
 // zusaetzlich: Web-Push-Benachrichtigungen fuer Problemgast-Flags.
 
-import { precacheAndRoute, cleanupOutdatedCaches } from 'workbox-precaching'
+import { precacheAndRoute, cleanupOutdatedCaches, matchPrecache } from 'workbox-precaching'
+import { setCatchHandler } from 'workbox-routing'
 
 declare let self: ServiceWorkerGlobalScope
 
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
+
+// Offline-Fallback: greift nur, wenn eine Seitenanfrage weder aus dem Netz
+// noch aus dem normalen Precache bedient werden kann (z. B. Erstaufruf einer
+// noch nie geladenen Route ohne Verbindung). offline.html liegt in public/
+// und wird ueber den Standard-Precache-Glob automatisch mitgecacht.
+setCatchHandler(async ({ event }) => {
+  if (event.request.destination === 'document') {
+    const fallback = await matchPrecache('/offline.html')
+    if (fallback) return fallback
+  }
+  return Response.error()
+})
 
 self.addEventListener('install', () => {
   self.skipWaiting()

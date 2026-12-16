@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { signInWithPassword } from '../lib/supabase'
 import { LANGUAGE_NAMES, SUPPORTED_LANGS, detectLang, t, type Lang } from '../lib/i18n'
@@ -12,6 +12,24 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
   const [lang, setLang] = useState<Lang>(detectLang())
   const navigate = useNavigate()
+  const installWidgetRef = useRef<HTMLDivElement>(null)
+
+  // PWAStore.io Install-Widget: deckt u.a. iOS Safari ab, wo es (anders als
+  // Chrome/Edge/Android) gar keinen nativen Install-Prompt gibt. Script wird
+  // bewusst per useEffect als echtes <script>-Element eingehaengt, nicht als
+  // JSX <script>-Tag, da React eingebettete <script>-Tags nicht ausfuehrt.
+  useEffect(() => {
+    const container = installWidgetRef.current
+    if (!container) return
+    const script = document.createElement('script')
+    script.src = 'https://pwastore.io/widget.js'
+    script.async = true
+    script.dataset.app = 'diabla'
+    container.appendChild(script)
+    return () => {
+      container.innerHTML = ''
+    }
+  }, [])
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -64,6 +82,9 @@ export default function Login() {
           <p className="mt-2 text-sm leading-relaxed text-diabla-muted">
             {t(lang, 'login.heroSubtitle')}
           </p>
+
+          {/* Inline Install-Button (PWAStore.io-Widget, erscheint nur wenn installierbar/nicht installiert) */}
+          <div ref={installWidgetRef} className="mt-4 flex justify-center" />
         </div>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-4 rounded-2xl border border-diabla-outline/40 bg-black/10 p-5">

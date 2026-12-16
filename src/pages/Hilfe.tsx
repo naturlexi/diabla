@@ -566,6 +566,32 @@ const SECTIONS: HelpSection[] = [
     }
   },
   {
+    id: 'admin-gaeste',
+    category: 'admin-betrieb',
+    icon: '👥',
+    title: { de: 'Admin: Gäste-Datenbank', en: 'Admin: guest database', es: 'Admin: base de datos de clientes' },
+    body: {
+      de: [
+        'Über die Zeit sammeln sich Gästeprofile von Laufkundschaft und Gästen, die nie wiederkommen — diese Ansicht hilft beim Aufräumen, sortiert standardmäßig nach „lange nicht gesehen" (keine Bewertung seit 6+ Monaten zuerst).',
+        '„Archivieren" blendet einen Gast aus den normalen Listen (Gästesuche, Gästeliste) aus, ohne etwas zu löschen — jederzeit per „Reaktivieren" rückgängig zu machen. Das ist die empfohlene Standardaktion.',
+        '„Endgültig löschen" entfernt Name, Spitzname und Beschreibung unwiderruflich. Die zugehörigen Bewertungen bleiben erhalten, aber ohne Gastbezug (pseudonymisiert) — so bleiben Auswertungen, Bestenliste und Schichtübergabe korrekt, aber der Gast selbst ist nicht mehr auffindbar. Das lässt sich nicht rückgängig machen.',
+        '🔒 Achtung: ein Freitext-Kommentar oder ein Foto in einer alten Bewertung kann trotzdem noch einen Namen oder ein Gesicht zeigen — das endgültige Löschen des Gästeprofils entfernt das nicht automatisch mit.'
+      ],
+      en: [
+        'Over time, profiles from walk-ins and guests who never return pile up — this view helps you clean house, sorted by default by "not seen in a while" (no rating in 6+ months first).',
+        '"Archive" hides a guest from the normal lists (guest search, guest list) without deleting anything — reversible any time via "Reactivate". This is the recommended default action.',
+        '"Delete permanently" removes name, nickname and description irreversibly. The associated ratings are kept, but with no guest link (pseudonymized) — so analytics, the leaderboard and shift handover stay accurate, while the guest itself can no longer be found. This cannot be undone.',
+        '🔒 Note: a free-text comment or photo on an old rating can still show a name or a face — permanently deleting the guest profile does not remove that automatically.'
+      ],
+      es: [
+        'Con el tiempo se acumulan perfiles de clientes ocasionales y clientes que nunca vuelven — esta vista ayuda a poner orden, ordenada por defecto por "sin ver hace tiempo" (sin valoración en 6+ meses primero).',
+        '"Archivar" oculta a un cliente de las listas normales (búsqueda de clientes, lista de clientes) sin eliminar nada — reversible en cualquier momento con "Reactivar". Esta es la acción recomendada por defecto.',
+        '"Eliminar definitivamente" elimina nombre, apodo y descripción de forma irreversible. Las valoraciones asociadas se conservan, pero sin vínculo al cliente (pseudonimizadas) — así los análisis, la clasificación y el relevo de turno siguen siendo correctos, aunque el cliente ya no se pueda encontrar. Esto no se puede deshacer.',
+        '🔒 Atención: un comentario de texto libre o una foto en una valoración antigua todavía puede mostrar un nombre o una cara — eliminar definitivamente el perfil del cliente no elimina eso automáticamente.'
+      ]
+    }
+  },
+  {
     id: 'sprachen',
     category: 'grundlagen',
     icon: '🌐',

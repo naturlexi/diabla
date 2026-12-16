@@ -1014,6 +1014,68 @@ export async function updateGuest(id: string, patch: Partial<Pick<Guest, 'name' 
   if (error) throw error
 }
 
+export interface GuestWithActivity extends Guest {
+  last_rating_at: string | null
+  rating_count: number
+}
+
+/**
+ * Gästeliste inkl. Aktivitäts-Kennzahlen (letzte Bewertung, Anzahl) – Basis für die
+ * Admin-Übersicht, die beim Aufräumen alter/doppelter Profile hilft (siehe adminGaeste.*
+ * in i18n.ts und AdminGaeste.tsx). Lädt Ratings client-seitig und aggregiert, analog zu
+ * fetchGuestOfTheMonth() – bei der Datenmenge eines einzelnen Betriebs unproblematisch,
+ * spart eine eigene SQL-Funktion/View.
+ */
+export async function fetchGuestsWithActivity(venueId: string, opts: { includeInactive?: boolean } = {}): Promise<GuestWithActivity[]> {
+  let guestsQuery = supabase.from('guests').select('*').eq('venue_id', venueId)
+  if (!opts.includeInactive) guestsQuery = guestsQuery.eq('is_active', true)
+
+  const [{ data: guests, error: guestsErr }, { data: ratings, error: ratingsErr }] = await Promise.all([
+    guestsQuery.order('updated_at', { ascending: false }),
+    supabase.from('ratings').select('guest_id, created_at').eq('venue_id', venueId).not('guest_id', 'is', null)
+  ])
+  if (guestsErr) throw guestsErr
+  if (ratingsErr) throw ratingsErr
+
+  const activity = new Map<string, { last: string; count: number }>()
+  for (const r of ratings ?? []) {
+    const guestId = r.guest_id as string | null
+    if (!guestId) continue
+    const entry = activity.get(guestId) ?? { last: r.created_at, count: 0 }
+    entry.count += 1
+    if (r.created_at > entry.last) entry.last = r.created_at
+    activity.set(guestId, entry)
+  }
+
+  return (guests ?? []).map((g) => {
+    const a = activity.get(g.id)
+    return { ...g, last_rating_at: a?.last ?? null, rating_count: a?.count ?? 0 }
+  })
+}
+
+/**
+ * Löscht ein Gästeprofil endgültig, pseudonymisiert aber zuerst dessen Bewertungen statt sie
+ * mitzulöschen: guest_id + guest_phone_hash werden auf den betroffenen ratings-Zeilen auf NULL
+ * gesetzt (ratings.guest_id hat KEIN ON DELETE CASCADE, siehe Schema) – die Bewertungsdaten selbst
+ * (Scores, Kommentar, Tisch, Zeitpunkt) bleiben als anonyme Datenpunkte erhalten, damit Analytics/
+ * Leaderboard/Schichtübergabe rückwirkend nicht verfälscht werden. Entspricht dem im Backlog
+ * vermerkten DSGVO-Ansatz "Pseudonymisierung statt Hard-Delete". Unwiderruflich.
+ *
+ * Bekannte Grenze: comment/audio_url/photo_url der betroffenen Bewertungen können weiterhin
+ * identifizierende Angaben enthalten (z. B. ein genannter Name im Kommentarfeld oder ein Foto) –
+ * das löst diese Funktion bewusst nicht automatisch mit, da das Freitext-/Bildinhalte beträfe.
+ */
+export async function deleteGuestPseudonymized(guestId: string): Promise<void> {
+  const { error: unlinkErr } = await supabase
+    .from('ratings')
+    .update({ guest_id: null, guest_phone_hash: null })
+    .eq('guest_id', guestId)
+  if (unlinkErr) throw unlinkErr
+
+  const { error: deleteErr } = await supabase.from('guests').delete().eq('id', guestId)
+  if (deleteErr) throw deleteErr
+}
+
 export function guestDisplayName(guest: Pick<Guest, 'name' | 'nickname'> | null | undefined): string | null {
   if (!guest) return null
   if (guest.name && guest.nickname) return `${guest.name} („${guest.nickname}")`

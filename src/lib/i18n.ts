@@ -663,6 +663,22 @@ const dict = {
   'guestProfil.noRatings': { de: 'Noch keine Bewertungen für diesen Gast.', en: 'No ratings for this guest yet.', es: 'Aún no hay valoraciones para este cliente.' },
   'guestProfil.deactivate': { de: 'Gast archivieren', en: 'Archive guest', es: 'Archivar cliente' },
   'guestProfil.notFound': { de: 'Gast nicht gefunden.', en: 'Guest not found.', es: 'Cliente no encontrado.' },
+  'guestProfil.reactivate': { de: 'Gast reaktivieren', en: 'Reactivate guest', es: 'Reactivar cliente' },
+  'guestProfil.archivedBadge': { de: 'archiviert', en: 'archived', es: 'archivado' },
+  'guestProfil.deleteButton': { de: '🗑️ Gast endgültig löschen', en: '🗑️ Delete guest permanently', es: '🗑️ Eliminar cliente definitivamente' },
+  'guestProfil.deleteConfirmTitle': { de: 'Gast wirklich endgültig löschen?', en: 'Really delete this guest permanently?', es: '¿Eliminar este cliente definitivamente?' },
+  'guestProfil.deleteConfirmBody': {
+    de: 'Name, Spitzname und Beschreibung werden unwiderruflich entfernt. Die {{count}} zugehörigen Bewertungen bleiben als anonyme Datenpunkte erhalten (ohne Gastbezug), damit Auswertungen nicht verfälscht werden. Das lässt sich nicht rückgängig machen.',
+    en: 'Name, nickname and description are permanently removed. The {{count}} associated ratings remain as anonymous data points (with no guest link) so analytics stay accurate. This cannot be undone.',
+    es: 'El nombre, apodo y descripción se eliminan de forma permanente. Las {{count}} valoraciones asociadas se conservan como datos anónimos (sin vínculo al cliente) para no distorsionar los análisis. Esto no se puede deshacer.'
+  },
+  'guestProfil.deleteConfirmButton': { de: 'Ja, endgültig löschen', en: 'Yes, delete permanently', es: 'Sí, eliminar definitivamente' },
+  'guestProfil.deleteError': { de: 'Löschen fehlgeschlagen', en: 'Delete failed', es: 'Error al eliminar' },
+  'guestProfil.adminOnlyHint': {
+    de: 'Nur für Manager:innen/Inhaber:innen sichtbar.',
+    en: 'Visible to managers/owners only.',
+    es: 'Visible solo para gerentes/propietarios.'
+  },
 
   'bezeichnung.heading': { de: 'Eigene Bezeichnung', en: 'Custom wording', es: 'Terminología propia' },
   'bezeichnung.hintTable': {
@@ -727,6 +743,7 @@ const dict = {
   },
   'adminHome.tileTischeDesc': { de: 'Benannte Plätze fürs Dropdown', en: 'Named spots for the dropdown', es: 'Puestos con nombre para el menú' },
   'adminHome.tileSchichtenDesc': { de: 'Zeitfenster & Öffnungszeiten', en: 'Time windows & opening hours', es: 'Franjas horarias y horarios' },
+  'adminHome.tileGaesteDesc': { de: 'Aufräumen, archivieren, löschen', en: 'Clean up, archive, delete', es: 'Ordenar, archivar, eliminar' },
   'adminHome.tileBezeichnungenDesc': { de: 'Tisch/Schicht individuell benennen', en: 'Rename table/shift to fit your venue', es: 'Renombrar mesa/turno a tu gusto' },
   'adminHome.groupTestdaten': { de: 'Testdaten', en: 'Test data', es: 'Datos de prueba' },
   'adminHome.tileTestdatenDesc': { de: 'Zum Ausprobieren anlegen/löschen', en: 'Create/remove for trying things out', es: 'Crear/eliminar para probar' },
@@ -789,7 +806,38 @@ const dict = {
     es: 'Define cómo llama tu equipo a los términos estándar "mesa" y "turno". Se aplica de inmediato en toda la app, ya sea un restaurante, un hotel o un club.'
   },
   'adminBezeichnungen.tableHeading': { de: 'Statt „Tisch"', en: 'Instead of "table"', es: 'En vez de "mesa"' },
-  'adminBezeichnungen.shiftHeading': { de: 'Statt „Schicht"', en: 'Instead of "shift"', es: 'En vez de "turno"' }
+  'adminBezeichnungen.shiftHeading': { de: 'Statt „Schicht"', en: 'Instead of "shift"', es: 'En vez de "turno"' },
+
+  'adminGaeste.title': { de: 'Gäste-Datenbank', en: 'Guest database', es: 'Base de datos de clientes' },
+  'adminGaeste.hint': {
+    de: 'Über die Zeit sammeln sich Profile von Laufkundschaft, Dubletten und Gästen, die nie wiederkommen. Hier behaltet ihr den Überblick, archiviert, was nicht mehr gebraucht wird, und löscht bei Bedarf endgültig.',
+    en: 'Over time, profiles from walk-ins, duplicates and guests who never return pile up. Keep an overview here, archive what you no longer need, and permanently delete when necessary.',
+    es: 'Con el tiempo se acumulan perfiles de clientes ocasionales, duplicados y clientes que nunca vuelven. Aquí mantienes la visión general, archivas lo que ya no necesitas y eliminas definitivamente cuando haga falta.'
+  },
+  'adminGaeste.searchPlaceholder': { de: 'Gast suchen …', en: 'Search guests …', es: 'Buscar cliente …' },
+  'adminGaeste.filterAll': { de: 'Alle', en: 'All', es: 'Todos' },
+  'adminGaeste.filterActive': { de: 'Aktiv', en: 'Active', es: 'Activos' },
+  'adminGaeste.filterArchived': { de: 'Archiviert', en: 'Archived', es: 'Archivados' },
+  'adminGaeste.filterStale': { de: 'Lange nicht gesehen', en: 'Not seen in a while', es: 'Sin ver hace tiempo' },
+  'adminGaeste.sortLastSeen': { de: 'Sortiert nach: zuletzt gesehen (älteste zuerst)', en: 'Sorted by: last seen (oldest first)', es: 'Ordenado por: visto por última vez (más antiguos primero)' },
+  'adminGaeste.lastSeenNever': { de: 'noch keine Bewertung', en: 'no rating yet', es: 'sin valoraciones aún' },
+  'adminGaeste.lastSeenLabel': { de: 'Zuletzt gesehen: {{date}}', en: 'Last seen: {{date}}', es: 'Visto por última vez: {{date}}' },
+  'adminGaeste.ratingCountLabel': { de: '{{count}} Bewertung(en)', en: '{{count}} rating(s)', es: '{{count}} valoración(es)' },
+  'adminGaeste.staleBadge': { de: '{{months}}+ Monate still', en: '{{months}}+ months quiet', es: '{{months}}+ meses sin novedad' },
+  'adminGaeste.archiveButton': { de: 'Archivieren', en: 'Archive', es: 'Archivar' },
+  'adminGaeste.reactivateButton': { de: 'Reaktivieren', en: 'Reactivate', es: 'Reactivar' },
+  'adminGaeste.deleteButton': { de: 'Löschen', en: 'Delete', es: 'Eliminar' },
+  'adminGaeste.deleteConfirmTitle': { de: 'Gast wirklich endgültig löschen?', en: 'Really delete this guest permanently?', es: '¿Eliminar este cliente definitivamente?' },
+  'adminGaeste.deleteConfirmBody': {
+    de: 'Name, Spitzname und Beschreibung werden unwiderruflich entfernt. Die {{count}} zugehörigen Bewertungen bleiben als anonyme Datenpunkte erhalten (ohne Gastbezug), damit Auswertungen nicht verfälscht werden. Das lässt sich nicht rückgängig machen.',
+    en: 'Name, nickname and description are permanently removed. The {{count}} associated ratings remain as anonymous data points (with no guest link) so analytics stay accurate. This cannot be undone.',
+    es: 'El nombre, apodo y descripción se eliminan de forma permanente. Las {{count}} valoraciones asociadas se conservan como datos anónimos (sin vínculo al cliente) para no distorsionar los análisis. Esto no se puede deshacer.'
+  },
+  'adminGaeste.deleteConfirmButton': { de: 'Ja, endgültig löschen', en: 'Yes, delete permanently', es: 'Sí, eliminar definitivamente' },
+  'adminGaeste.deleteError': { de: 'Löschen fehlgeschlagen', en: 'Delete failed', es: 'Error al eliminar' },
+  'adminGaeste.actionError': { de: 'Aktion fehlgeschlagen', en: 'Action failed', es: 'La acción falló' },
+  'adminGaeste.empty': { de: 'Keine Gäste in dieser Ansicht.', en: 'No guests in this view.', es: 'No hay clientes en esta vista.' },
+  'adminGaeste.unnamedFallback': { de: 'Unbenannter Gast', en: 'Unnamed guest', es: 'Cliente sin nombre' }
 } as const
 
 export type TranslationKey = keyof typeof dict

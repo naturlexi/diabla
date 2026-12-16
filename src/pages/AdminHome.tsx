@@ -82,6 +82,7 @@ export default function AdminHome() {
       <Group heading={t(lang, 'adminHome.groupBetrieb')}>
         <TileLink tile={{ to: '/admin/tische', icon: '🪑', title: terminology.tablesTitle(lang, tc), desc: t(lang, 'adminHome.tileTischeDesc') }} />
         <TileLink tile={{ to: '/admin/schichten', icon: '🕐', title: terminology.shiftsTitle(lang, tc), desc: t(lang, 'adminHome.tileSchichtenDesc') }} />
+        <TileLink tile={{ to: '/admin/gaeste', icon: '👥', title: t(lang, 'adminGaeste.title'), desc: t(lang, 'adminHome.tileGaesteDesc') }} />
       </Group>
 
       <Group heading={t(lang, 'adminHome.groupBezeichnungen')}>

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import {
   computeRatingFlag,
   DEFAULT_SCORING_CONFIG,
   DEFAULT_TERMINOLOGY,
+  deleteGuestPseudonymized,
   fetchGuest,
   fetchRatingsForGuest,
   fetchVenue,
@@ -22,6 +23,8 @@ export default function GastProfil() {
   const { id } = useParams()
   const { profile } = useAuth()
   const lang = normalizeLang(profile?.language)
+  const isAdmin = profile?.role === 'manager' || profile?.role === 'inhaber'
+  const navigate = useNavigate()
 
   const [guest, setGuest] = useState<Guest | null>(null)
   const [ratings, setRatings] = useState<RatingSummaryItem[]>([])
@@ -36,7 +39,11 @@ export default function GastProfil() {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
 
-  useEffect(() => {
+  const [archiving, setArchiving] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+
+  const load = () => {
     if (!id || !profile) return
     setLoading(true)
     Promise.all([fetchGuest(id), fetchRatingsForGuest(id), fetchVenue(profile.venue_id)])
@@ -53,7 +60,9 @@ export default function GastProfil() {
       })
       .catch((err) => setError(err instanceof Error ? err.message : String(err)))
       .finally(() => setLoading(false))
-  }, [id, profile?.venue_id])
+  }
+
+  useEffect(load, [id, profile?.venue_id])
 
   const handleSave = async () => {
     if (!id) return
@@ -74,6 +83,33 @@ export default function GastProfil() {
     }
   }
 
+  const handleToggleActive = async () => {
+    if (!id || !guest) return
+    setArchiving(true)
+    setError(null)
+    try {
+      await updateGuest(id, { is_active: !guest.is_active })
+      load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setArchiving(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!id) return
+    setDeleting(true)
+    setError(null)
+    try {
+      await deleteGuestPseudonymized(id)
+      navigate('/gaeste')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t(lang, 'guestProfil.deleteError'))
+      setDeleting(false)
+    }
+  }
+
   const flagged = ratings.map((r) => ({ rating: r, flag: computeRatingFlag(r.scores, scoring) }))
   const problemCount = flagged.filter((x) => x.flag === 'problem').length
   const superCount = flagged.filter((x) => x.flag === 'super').length
@@ -81,7 +117,14 @@ export default function GastProfil() {
   return (
     <div className="mx-auto max-w-md p-5">
       <header className="flex items-center justify-between py-3">
-        <h1 className="text-lg font-semibold">{t(lang, 'guestProfil.title')}</h1>
+        <h1 className="flex items-center gap-1.5 text-lg font-semibold">
+          {t(lang, 'guestProfil.title')}
+          {guest && !guest.is_active && (
+            <span className="rounded-full border border-diabla-outline px-1.5 py-0.5 text-[10px] font-normal text-diabla-muted">
+              {t(lang, 'guestProfil.archivedBadge')}
+            </span>
+          )}
+        </h1>
         <Link to="/gaeste" className="text-sm text-diabla-muted">{t(lang, 'common.back')}</Link>
       </header>
 
@@ -112,6 +155,15 @@ export default function GastProfil() {
               className="w-full rounded-lg bg-diabla-gold py-2 text-sm font-semibold text-diabla-bg disabled:opacity-50"
             >
               {saving ? '…' : saved ? t(lang, 'guestProfil.saved') : t(lang, 'guestProfil.save')}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleActive}
+              disabled={archiving}
+              className="w-full rounded-lg border border-diabla-outline py-2 text-sm text-diabla-muted disabled:opacity-50"
+            >
+              {archiving ? '…' : guest.is_active ? t(lang, 'guestProfil.deactivate') : t(lang, 'guestProfil.reactivate')}
             </button>
           </div>
 
@@ -149,6 +201,45 @@ export default function GastProfil() {
                 </li>
               ))}
             </ul>
+          )}
+
+          {isAdmin && (
+            <div className="mt-6 border-t border-diabla-outline/30 pt-4">
+              <p className="mb-2 text-[11px] text-diabla-muted">{t(lang, 'guestProfil.adminOnlyHint')}</p>
+              {confirmDelete ? (
+                <div className="rounded-lg border border-diabla-red/50 bg-diabla-red/10 p-3">
+                  <p className="text-xs font-semibold text-diabla-red">{t(lang, 'guestProfil.deleteConfirmTitle')}</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-diabla-muted">
+                    {t(lang, 'guestProfil.deleteConfirmBody', { count: String(ratings.length) })}
+                  </p>
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(false)}
+                      className="flex-1 rounded-lg border border-diabla-outline py-1.5 text-xs text-diabla-muted"
+                    >
+                      {t(lang, 'categories.cancel')}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deleting}
+                      onClick={handleDelete}
+                      className="flex-1 rounded-lg bg-diabla-red py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                    >
+                      {deleting ? '…' : t(lang, 'guestProfil.deleteConfirmButton')}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                  className="w-full rounded-lg border border-diabla-red/40 py-2 text-sm text-diabla-red"
+                >
+                  {t(lang, 'guestProfil.deleteButton')}
+                </button>
+              )}
+            </div>
           )}
         </>
       )}

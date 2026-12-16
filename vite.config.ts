@@ -29,6 +29,10 @@ export default defineConfig({
         theme_color: '#141212',
         background_color: '#141212',
         display: 'standalone',
+        // 'any': App wird sowohl am Tisch (Handy, Hochkant) als auch im Admin-Bereich
+        // (ggf. Tablet/Querformat) genutzt – keine Drehsperre erzwingen.
+        // Von PWABuilder/Microsoft Store als Pflichtfeld im Manifest gefordert.
+        orientation: 'any',
         start_url: '/',
         icons: [
           { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },

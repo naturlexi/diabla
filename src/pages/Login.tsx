@@ -109,6 +109,18 @@ export default function Login() {
         <p className="mt-2 text-center text-sm">
           <Link to="/pin" className="text-diabla-muted">{t(lang, 'pinLogin.title')} →</Link>
         </p>
+
+        {/* PWAStore.io App-Grade-Badge – verlinkt auf das offizielle Listing, dezent im Footer */}
+        <div className="mt-8 flex justify-center opacity-70 transition hover:opacity-100">
+          <a href="https://pwastore.io/app/diabla" target="_blank" rel="noopener">
+            <img
+              src="https://pwastore.io/badges/app-grade-dark.svg"
+              alt="Diabla – App-Grade on PWAStore"
+              width={212}
+              height={48}
+            />
+          </a>
+        </div>
       </div>
     </div>
   )

@@ -130,9 +130,24 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
 export interface BrandingConfig {
   primary_color: string
   logo_path: string | null
+  /** Zweite Markenfarbe (ersetzt den sonst fest verdrahteten Teufelsrot-Akzent, siehe
+   * tailwind.config.js "diabla.red" + applyBranding()). Optional, Default bleibt das bisherige Rot. */
+  secondary_color?: string
+  /** Optionales Banner-Bild oben im Verlauf (dem täglichen Startbildschirm nach dem Login) –
+   * bewusst NICHT auf der Login-Seite, die läuft vor der Venue-Zuordnung (E-Mail-Login). */
+  hero_image_path?: string | null
+  /** Optionales eigenes Browser-Tab-Icon, wird zur Laufzeit per JS gesetzt (applyBranding()) –
+   * ersetzt NICHT das App-Icon beim PWA-Installieren (ein gemeinsames manifest.json für alle Venues). */
+  favicon_path?: string | null
 }
 
-export const DEFAULT_BRANDING: BrandingConfig = { primary_color: '#D4AF37', logo_path: null }
+export const DEFAULT_BRANDING: BrandingConfig = {
+  primary_color: '#D4AF37',
+  logo_path: null,
+  secondary_color: '#8C0F26',
+  hero_image_path: null,
+  favicon_path: null
+}
 
 export interface Venue {
   id: string
@@ -145,6 +160,7 @@ export interface Venue {
   scoring_config?: ScoringConfig
   terminology?: TerminologyConfig
   branding?: BrandingConfig
+  features?: FeatureFlags
 }
 
 export interface VenueTable {
@@ -553,6 +569,33 @@ export async function updateTerminology(venueId: string, config: TerminologyConf
 export { DEFAULT_TERMINOLOGY }
 export type { TerminologyConfig }
 
+/**
+ * Funktions-Schalter pro Venue ("nichts muss, viel kann"): rein additive, optionale Module, die
+ * NICHT zum Kernablauf gehören (Gästepflicht, Tische, Schichtauswahl bleiben bewusst außen vor –
+ * die sind entweder Pflicht oder schon über eigene Mechanismen optional, s. uses_shifts). Jede
+ * Seite/Komponente prüft ihr eigenes Flag und blendet sich selbst aus, wenn deaktiviert.
+ */
+export interface FeatureFlags {
+  leaderboard: boolean
+  shift_handover: boolean
+  analytics: boolean
+  photo_attachments: boolean
+  audio_attachments: boolean
+}
+
+export const DEFAULT_FEATURES: FeatureFlags = {
+  leaderboard: true,
+  shift_handover: true,
+  analytics: true,
+  photo_attachments: true,
+  audio_attachments: true
+}
+
+export async function updateFeatures(venueId: string, features: FeatureFlags): Promise<void> {
+  const { error } = await supabase.from('venues').update({ features }).eq('id', venueId)
+  if (error) throw error
+}
+
 export async function updateBranding(venueId: string, config: BrandingConfig): Promise<void> {
   const { error } = await supabase.from('venues').update({ branding: config }).eq('id', venueId)
   if (error) throw error
@@ -570,6 +613,29 @@ export async function uploadVenueLogo(venueId: string, file: Blob, extHint: stri
 }
 
 export function venueLogoPublicUrl(path: string): string {
+  return supabase.storage.from(VENUE_LOGOS_BUCKET).getPublicUrl(path).data.publicUrl
+}
+
+/** Hero-Banner und Favicon teilen sich denselben öffentlichen Bucket wie das Logo – gleiches
+ * Prinzip, nur mit eigenem Dateinamens-Präfix statt "logo-". */
+export async function uploadVenueHeroImage(venueId: string, file: Blob, extHint: string): Promise<string> {
+  const ext = extHint || 'jpg'
+  const path = `${venueId}/hero-${Date.now()}.${ext}`
+  const { error } = await supabase.storage.from(VENUE_LOGOS_BUCKET).upload(path, file, { contentType: file.type, upsert: true })
+  if (error) throw error
+  return path
+}
+
+export async function uploadVenueFavicon(venueId: string, file: Blob, extHint: string): Promise<string> {
+  const ext = extHint || 'png'
+  const path = `${venueId}/favicon-${Date.now()}.${ext}`
+  const { error } = await supabase.storage.from(VENUE_LOGOS_BUCKET).upload(path, file, { contentType: file.type, upsert: true })
+  if (error) throw error
+  return path
+}
+
+/** Gemeinsame public-URL-Auflösung für alle drei Branding-Assets (Logo/Hero/Favicon) im selben Bucket. */
+export function venueAssetPublicUrl(path: string): string {
   return supabase.storage.from(VENUE_LOGOS_BUCKET).getPublicUrl(path).data.publicUrl
 }
 
@@ -742,12 +808,25 @@ export async function fetchStaffLeaderboard(venueId: string, sinceISO: string, c
 // anon noch authenticated per Tabellen-SELECT lesbar (nur noch über venue_by_invite_code()
 // unten). Ein '*'-Select auf venues würde seitdem hart mit "permission denied" scheitern.
 const VENUE_PUBLIC_COLUMNS =
-  'id, name, venue_type, location, network_opt_in, created_at, uses_shifts, scoring_config, terminology, branding'
+  'id, name, venue_type, location, network_opt_in, created_at, uses_shifts, scoring_config, terminology, branding, features'
+
+/** Füllt branding/features mit den aktuellen Defaults auf – ältere Venue-Zeilen (oder Zeilen, die
+ * vor Einführung eines neuen Branding-/Feature-Felds angelegt wurden) haben dieses Feld im
+ * gespeicherten JSON schlicht noch nicht. Ohne diesen Merge würde z. B. branding.secondary_color
+ * für Bestandsvenues als undefined ankommen statt mit dem Default-Rot. */
+function withConfigDefaults(venue: Venue | null): Venue | null {
+  if (!venue) return venue
+  return {
+    ...venue,
+    branding: { ...DEFAULT_BRANDING, ...venue.branding },
+    features: { ...DEFAULT_FEATURES, ...venue.features }
+  }
+}
 
 export async function fetchVenue(venueId: string): Promise<Venue | null> {
   const { data, error } = await supabase.from('venues').select(VENUE_PUBLIC_COLUMNS).eq('id', venueId).maybeSingle()
   if (error) throw error
-  return data as Venue | null
+  return withConfigDefaults(data as Venue | null)
 }
 
 /** Löst einen Einladungscode über die SECURITY DEFINER RPC venue_by_invite_code auf (nie per direktem
@@ -757,7 +836,7 @@ export async function fetchVenueByInviteCode(code: string): Promise<Venue | null
   const { data, error } = await supabase.rpc('venue_by_invite_code', { p_code: code.trim().toUpperCase() })
   if (error) throw error
   const rows = (data ?? []) as Venue[]
-  return rows[0] ?? null
+  return withConfigDefaults(rows[0] ?? null)
 }
 
 export async function createOwnProfile(input: { id: string; venue_id: string; name: string; role: StaffRole; language: string }) {

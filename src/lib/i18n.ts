@@ -614,7 +614,7 @@ const dict = {
   'schicht.scopeShift': { de: 'Diese Schicht', en: 'This shift', es: 'Este turno' },
   'schicht.scopeToday': { de: 'Heute', en: 'Today', es: 'Hoy' },
 
-  'neueBewertung.guestLabel': { de: 'Gast', en: 'Guest', es: 'Cliente' },
+  'neueBewertung.guestLabel': { de: 'Gast *', en: 'Guest *', es: 'Cliente *' },
   'neueBewertung.guestSearchPlaceholder': { de: 'Name oder Spitzname suchen …', en: 'Search name or nickname …', es: 'Buscar nombre o apodo …' },
   'neueBewertung.guestSearchPlaceholderNoPhone': {
     de: 'Name, Spitzname oder Merkmal suchen/eingeben …',
@@ -625,6 +625,16 @@ const dict = {
     de: 'Kein Telefon angegeben: Trag wenigstens ein kurzes Merkmal ein (z. B. „rote Jacke, laute Gruppe"), damit du diesen Gast beim nächsten Mal wiedererkennst.',
     en: 'No phone given: jot down at least a short distinguishing feature (e.g. "red jacket, loud group") so you can recognize this guest next time.',
     es: 'Sin teléfono: anota al menos un rasgo distintivo breve (p. ej. "chaqueta roja, grupo ruidoso") para reconocer a este cliente la próxima vez.'
+  },
+  'neueBewertung.guestRequiredHint': {
+    de: 'Pflichtfeld: ohne Gast (mind. Name, Spitzname oder ein Erkennungsmerkmal) lässt sich die Bewertung später niemandem zuordnen.',
+    en: 'Required: without a guest (at least a name, nickname or distinguishing feature), this rating can\'t be matched to anyone later.',
+    es: 'Obligatorio: sin un cliente (al menos nombre, apodo o un rasgo distintivo), esta valoración no se podrá asociar a nadie después.'
+  },
+  'neueBewertung.guestRequiredToSave': {
+    de: 'Bitte zuerst einen Gast auswählen oder anlegen, um zu speichern.',
+    en: 'Please select or create a guest first to save.',
+    es: 'Selecciona o crea un cliente antes de guardar.'
   },
   'neueBewertung.guestNewButton': { de: '+ Neuer Gast', en: '+ New guest', es: '+ Nuevo cliente' },
   'neueBewertung.guestClear': { de: 'Entfernen', en: 'Remove', es: 'Quitar' },
@@ -744,6 +754,7 @@ const dict = {
   'adminHome.tileTischeDesc': { de: 'Benannte Plätze fürs Dropdown', en: 'Named spots for the dropdown', es: 'Puestos con nombre para el menú' },
   'adminHome.tileSchichtenDesc': { de: 'Zeitfenster & Öffnungszeiten', en: 'Time windows & opening hours', es: 'Franjas horarias y horarios' },
   'adminHome.tileGaesteDesc': { de: 'Aufräumen, archivieren, löschen', en: 'Clean up, archive, delete', es: 'Ordenar, archivar, eliminar' },
+  'adminHome.tileFunktionenDesc': { de: 'Module an- und ausschalten', en: 'Turn modules on and off', es: 'Activar y desactivar módulos' },
   'adminHome.tileBezeichnungenDesc': { de: 'Tisch/Schicht individuell benennen', en: 'Rename table/shift to fit your venue', es: 'Renombrar mesa/turno a tu gusto' },
   'adminHome.groupTestdaten': { de: 'Testdaten', en: 'Test data', es: 'Datos de prueba' },
   'adminHome.tileTestdatenDesc': { de: 'Zum Ausprobieren anlegen/löschen', en: 'Create/remove for trying things out', es: 'Crear/eliminar para probar' },
@@ -775,15 +786,35 @@ const dict = {
   'adminHome.tileBrandingDesc': { de: 'Logo & Markenfarbe eures Betriebs', en: 'Logo & brand color for your venue', es: 'Logo y color de marca de tu local' },
   'adminBranding.title': { de: 'Branding', en: 'Branding', es: 'Identidad visual' },
   'adminBranding.hint': {
-    de: 'Passt die App optisch an euren Betrieb an: eigenes Logo und eine eigene Akzentfarbe statt des Diabla-Standard-Golds. Wirkt überall dort, wo diese Akzentfarbe verwendet wird (Buttons, Rahmen, Hervorhebungen) – sobald ihr eingeloggt seid.',
-    en: 'Adapts the app\'s look to your venue: your own logo and your own accent color instead of the Diabla default gold. Applies everywhere that accent color is used (buttons, borders, highlights) – once you\'re logged in.',
-    es: 'Adapta el aspecto de la app a tu local: tu propio logo y tu propio color de acento en lugar del dorado por defecto de Diabla. Se aplica en todos los lugares donde se usa ese color de acento (botones, bordes, resaltados) una vez que has iniciado sesión.'
+    de: 'Passt die App optisch an euren Betrieb an: eigenes Logo, zwei eigene Markenfarben, ein Banner-Bild im Verlauf und ein eigenes Browser-Tab-Icon statt der Diabla-Standardwerte. Wirkt überall dort, wo diese Elemente verwendet werden – sobald ihr eingeloggt seid.',
+    en: 'Adapts the app\'s look to your venue: your own logo, two brand colors, a banner image in the history view and your own browser tab icon instead of the Diabla defaults. Applies everywhere those elements are used – once you\'re logged in.',
+    es: 'Adapta el aspecto de la app a tu local: tu propio logo, dos colores de marca, una imagen de banner en el historial y tu propio icono de pestaña del navegador en lugar de los valores por defecto de Diabla. Se aplica en todos los lugares donde se usan esos elementos una vez que has iniciado sesión.'
   },
-  'adminBranding.colorLabel': { de: 'Akzentfarbe', en: 'Accent color', es: 'Color de acento' },
+  'adminBranding.colorLabel': { de: 'Primärfarbe (Gold-Akzent)', en: 'Primary color (gold accent)', es: 'Color primario (acento dorado)' },
   'adminBranding.resetColor': { de: 'Zurücksetzen', en: 'Reset', es: 'Restablecer' },
+  'adminBranding.secondaryColorLabel': { de: 'Sekundärfarbe (Warn-/Teufel-Akzent)', en: 'Secondary color (warning/devil accent)', es: 'Color secundario (acento de aviso/diablo)' },
+  'adminBranding.secondaryColorHint': {
+    de: 'Ersetzt das Standard-Rot, u. a. bei Problem-Gast-Markierungen und Warnhinweisen.',
+    en: 'Replaces the default red, used e.g. for problem-guest flags and warning messages.',
+    es: 'Reemplaza el rojo por defecto, usado p. ej. en marcas de cliente problemático y avisos.'
+  },
   'adminBranding.logoLabel': { de: 'Logo', en: 'Logo', es: 'Logo' },
   'adminBranding.logoHint': { de: 'PNG, JPG, WebP oder SVG, am besten mit transparentem Hintergrund.', en: 'PNG, JPG, WebP or SVG, ideally with a transparent background.', es: 'PNG, JPG, WebP o SVG, idealmente con fondo transparente.' },
   'adminBranding.removeLogo': { de: 'Logo entfernen', en: 'Remove logo', es: 'Eliminar logo' },
+  'adminBranding.heroLabel': { de: 'Banner im Verlauf', en: 'History banner', es: 'Banner en el historial' },
+  'adminBranding.heroHint': {
+    de: 'Optionales breites Bild oben im Verlauf – der Bildschirm, den euer Team nach dem Einloggen täglich zuerst sieht. PNG, JPG oder WebP, Querformat empfohlen.',
+    en: 'Optional wide image at the top of the history view – the screen your team sees first every day after logging in. PNG, JPG or WebP, landscape recommended.',
+    es: 'Imagen ancha opcional en la parte superior del historial – la pantalla que tu equipo ve primero cada día tras iniciar sesión. PNG, JPG o WebP, se recomienda formato apaisado.'
+  },
+  'adminBranding.removeHero': { de: 'Banner entfernen', en: 'Remove banner', es: 'Eliminar banner' },
+  'adminBranding.faviconLabel': { de: 'Browser-Tab-Icon', en: 'Browser tab icon', es: 'Icono de pestaña del navegador' },
+  'adminBranding.faviconHint': {
+    de: 'Nur das kleine Icon im Browser-Tab (nicht das App-Icon beim Installieren als PWA – das ist für alle Betriebe gleich). PNG, ICO oder SVG.',
+    en: 'Only the small icon in the browser tab (not the app icon when installing as a PWA – that stays shared across all venues). PNG, ICO or SVG.',
+    es: 'Solo el pequeño icono en la pestaña del navegador (no el icono de la app al instalar como PWA, que sigue siendo el mismo para todos los locales). PNG, ICO o SVG.'
+  },
+  'adminBranding.removeFavicon': { de: 'Icon entfernen', en: 'Remove icon', es: 'Eliminar icono' },
 
   'leaderboard.title': { de: 'Bestenliste', en: 'Leaderboard', es: 'Clasificación' },
   'leaderboard.hint': {
@@ -837,7 +868,25 @@ const dict = {
   'adminGaeste.deleteError': { de: 'Löschen fehlgeschlagen', en: 'Delete failed', es: 'Error al eliminar' },
   'adminGaeste.actionError': { de: 'Aktion fehlgeschlagen', en: 'Action failed', es: 'La acción falló' },
   'adminGaeste.empty': { de: 'Keine Gäste in dieser Ansicht.', en: 'No guests in this view.', es: 'No hay clientes en esta vista.' },
-  'adminGaeste.unnamedFallback': { de: 'Unbenannter Gast', en: 'Unnamed guest', es: 'Cliente sin nombre' }
+  'adminGaeste.unnamedFallback': { de: 'Unbenannter Gast', en: 'Unnamed guest', es: 'Cliente sin nombre' },
+
+  'adminFunktionen.title': { de: 'Funktionen', en: 'Features', es: 'Funciones' },
+  'adminFunktionen.hint': {
+    de: 'Optionale Module an- oder abschalten – nichts hier ist Pflicht, alles lässt sich jederzeit wieder umkehren. Ausgeblendete Module verlieren keine Daten, sie sind nur nicht mehr sichtbar.',
+    en: 'Turn optional modules on or off – nothing here is required, and every change can be reversed any time. Hidden modules keep their data, they just stop showing up.',
+    es: 'Activa o desactiva módulos opcionales – nada aquí es obligatorio y todo se puede revertir en cualquier momento. Los módulos ocultos no pierden datos, simplemente dejan de mostrarse.'
+  },
+  'adminFunktionen.leaderboardLabel': { de: 'Bestenliste', en: 'Leaderboard', es: 'Clasificación' },
+  'adminFunktionen.leaderboardHint': { de: 'Rangliste im Dashboard, wer die meisten Engelchen/Teufel gesammelt hat.', en: 'Ranking in the dashboard of who collected the most angels/devils.', es: 'Clasificación en el panel de quién acumuló más ángeles/diablos.' },
+  'adminFunktionen.shiftHandoverLabel': { de: 'Schichtübergabe', en: 'Shift handover', es: 'Relevo de turno' },
+  'adminFunktionen.shiftHandoverHint': { de: 'Live-Statistikmodul für die laufende Schicht mit Highlight-Liste.', en: 'Live stats module for the current shift with a highlight list.', es: 'Módulo de estadísticas en vivo del turno actual con lista de destacados.' },
+  'adminFunktionen.analyticsLabel': { de: 'Auswertung (Admin)', en: 'Analytics (admin)', es: 'Análisis (admin)' },
+  'adminFunktionen.analyticsHint': { de: 'Admin-Kachel mit längerfristigen Trends und Kennzahlen.', en: 'Admin tile with longer-term trends and metrics.', es: 'Panel de administración con tendencias y métricas a más largo plazo.' },
+  'adminFunktionen.photoLabel': { de: 'Foto-Anhang', en: 'Photo attachment', es: 'Adjuntar foto' },
+  'adminFunktionen.photoHint': { de: 'Erlaubt, ein Foto an eine neue Bewertung anzuhängen.', en: 'Allows attaching a photo to a new rating.', es: 'Permite adjuntar una foto a una nueva valoración.' },
+  'adminFunktionen.audioLabel': { de: 'Sprachnotiz-Anhang', en: 'Voice note attachment', es: 'Adjuntar nota de voz' },
+  'adminFunktionen.audioHint': { de: 'Erlaubt, eine kurze Sprachnotiz an eine neue Bewertung anzuhängen.', en: 'Allows attaching a short voice note to a new rating.', es: 'Permite adjuntar una breve nota de voz a una nueva valoración.' },
+  'adminFunktionen.actionError': { de: 'Aktion fehlgeschlagen', en: 'Action failed', es: 'La acción falló' }
 } as const
 
 export type TranslationKey = keyof typeof dict

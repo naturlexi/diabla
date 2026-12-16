@@ -8,6 +8,7 @@ import {
   createGuest,
   createRating,
   currentShiftFor,
+  DEFAULT_FEATURES,
   DEFAULT_SCORING_CONFIG,
   DEFAULT_TERMINOLOGY,
   fetchCategories,
@@ -18,6 +19,7 @@ import {
   hashPhone,
   persistRatingFlag,
   searchGuests,
+  type FeatureFlags,
   type Guest,
   type NewRatingInput,
   type Polarity,
@@ -119,6 +121,7 @@ export default function NeueBewertung() {
   const [usesShifts, setUsesShifts] = useState(true)
   const [scoring, setScoring] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG)
   const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
+  const [features, setFeatures] = useState<FeatureFlags>(DEFAULT_FEATURES)
   const [tableRef, setTableRef] = useState(draft?.tableRef ?? tischFromQr)
   const [shiftName, setShiftName] = useState(draft?.shiftName ?? '')
   const [comment, setComment] = useState(draft?.comment ?? '')
@@ -209,6 +212,7 @@ export default function NeueBewertung() {
         setUsesShifts(usesShiftsNow)
         setScoring(venueData?.scoring_config ?? DEFAULT_SCORING_CONFIG)
         setTc(venueData?.terminology ?? DEFAULT_TERMINOLOGY)
+        setFeatures(venueData?.features ?? DEFAULT_FEATURES)
         // Beim Rücksprung aus /sprachnotiz oder /foto bereits wiederhergestellte Schicht nicht
         // durch die automatische "aktuelle Schicht"-Erkennung überschreiben – sonst würde eine
         // manuell abweichend gewählte Schicht nach dem Anhängen eines Fotos stillschweigend wieder
@@ -241,6 +245,10 @@ export default function NeueBewertung() {
 
   const handleSave = async () => {
     if (!session || !profile) return
+    if (!selectedGuest) {
+      setError(t(lang, 'neueBewertung.guestRequiredToSave'))
+      return
+    }
     setError(null)
     setSaving(true)
     try {
@@ -379,12 +387,12 @@ export default function NeueBewertung() {
           </div>
         ) : (
           <div className="mt-1">
-            {/* Ohne Telefonnummer ist das Gästeprofil die einzige Möglichkeit, einen Gast über
-                mehrere Besuche hinweg wiederzuerkennen – deshalb hier aktiv ein Merkmal einfordern
-                statt die Bewertung stillschweigend ohne jede Verknüpfung zu speichern. */}
-            {!incomingPhone && (
-              <p className="mb-1 text-xs text-diabla-muted">{t(lang, 'neueBewertung.noPhoneGuestHint')}</p>
-            )}
+            {/* Gast ist seit Dez. 2026 ein Pflichtfeld (mind. Name, Spitzname oder Merkmal) – sonst
+                landen Bewertungen als "Ohne Tisch"/nicht zuordenbar im Verlauf, ohne dass sie sich
+                später irgendwem zuordnen lassen. Siehe handleSave()/canCreateGuest weiter unten. */}
+            <p className="mb-1 text-xs text-diabla-muted">
+              {t(lang, incomingPhone ? 'neueBewertung.guestRequiredHint' : 'neueBewertung.noPhoneGuestHint')}
+            </p>
             <input
               value={guestQuery}
               onChange={(e) => setGuestQuery(e.target.value)}
@@ -476,37 +484,47 @@ export default function NeueBewertung() {
         rows={3}
       />
 
-      <div className="mt-2 flex gap-2">
-        <button
-          type="button"
-          onClick={() =>
-            navigate('/sprachnotiz', { state: { phone: incomingPhone || undefined, photoPath: incomingPhotoPath || undefined } })
-          }
-          className={`flex-1 rounded-lg border py-2 text-sm ${
-            incomingAudioPath ? 'border-diabla-gold text-diabla-gold' : 'border-diabla-outline text-diabla-muted'
-          }`}
-        >
-          {t(lang, incomingAudioPath ? 'neueBewertung.audioLinkedButton' : 'neueBewertung.addAudioButton')}
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            navigate('/foto', { state: { phone: incomingPhone || undefined, audioPath: incomingAudioPath || undefined } })
-          }
-          className={`flex-1 rounded-lg border py-2 text-sm ${
-            incomingPhotoPath ? 'border-diabla-gold text-diabla-gold' : 'border-diabla-outline text-diabla-muted'
-          }`}
-        >
-          {t(lang, incomingPhotoPath ? 'neueBewertung.photoLinkedButton' : 'neueBewertung.addPhotoButton')}
-        </button>
-      </div>
+      {(features.audio_attachments || features.photo_attachments) && (
+        <div className="mt-2 flex gap-2">
+          {features.audio_attachments && (
+            <button
+              type="button"
+              onClick={() =>
+                navigate('/sprachnotiz', { state: { phone: incomingPhone || undefined, photoPath: incomingPhotoPath || undefined } })
+              }
+              className={`flex-1 rounded-lg border py-2 text-sm ${
+                incomingAudioPath ? 'border-diabla-gold text-diabla-gold' : 'border-diabla-outline text-diabla-muted'
+              }`}
+            >
+              {t(lang, incomingAudioPath ? 'neueBewertung.audioLinkedButton' : 'neueBewertung.addAudioButton')}
+            </button>
+          )}
+          {features.photo_attachments && (
+            <button
+              type="button"
+              onClick={() =>
+                navigate('/foto', { state: { phone: incomingPhone || undefined, audioPath: incomingAudioPath || undefined } })
+              }
+              className={`flex-1 rounded-lg border py-2 text-sm ${
+                incomingPhotoPath ? 'border-diabla-gold text-diabla-gold' : 'border-diabla-outline text-diabla-muted'
+              }`}
+            >
+              {t(lang, incomingPhotoPath ? 'neueBewertung.photoLinkedButton' : 'neueBewertung.addPhotoButton')}
+            </button>
+          )}
+        </div>
+      )}
 
       {error && <p className="mt-3 text-sm text-diabla-red">{error}</p>}
+
+      {!selectedGuest && Object.keys(scores).length > 0 && (
+        <p className="mt-3 text-xs text-diabla-red">{t(lang, 'neueBewertung.guestRequiredToSave')}</p>
+      )}
 
       <button
         type="button"
         onClick={handleSave}
-        disabled={saving || Object.keys(scores).length === 0}
+        disabled={saving || Object.keys(scores).length === 0 || !selectedGuest}
         className="mt-4 w-full rounded-lg bg-diabla-gold py-2.5 font-semibold text-diabla-bg disabled:opacity-50"
       >
         {saving ? t(lang, 'neueBewertung.saving') : t(lang, 'neueBewertung.save')}

@@ -377,19 +377,48 @@ const SECTIONS: HelpSection[] = [
     id: 'branding',
     category: 'admin-marke',
     icon: '🎨',
-    title: { de: 'Admin: Branding (Logo & Farbe)', en: 'Admin: branding (logo & color)', es: 'Admin: identidad visual (logo y color)' },
+    title: { de: 'Admin: Branding (Logo, Farben, Banner, Icon)', en: 'Admin: branding (logo, colors, banner, icon)', es: 'Admin: identidad visual (logo, colores, banner, icono)' },
     body: {
       de: [
-        'Unter Admin → „Branding" lässt sich das Standard-Gold von Diabla durch eure eigene Akzentfarbe ersetzen und ein eigenes Logo hochladen — praktisch für Hotelketten oder Gruppen mit mehrerer Venues, die ihr eigenes Erscheinungsbild wollen.',
-        'Die Akzentfarbe wirkt überall, wo bisher Gold verwendet wurde (Buttons, Rahmen, Hervorhebungen), direkt nach dem Speichern. Da die App-weite Farbe erst nach dem Einloggen bekannt ist, bleibt der Login-Bildschirm selbst beim Diabla-Standarddesign.'
+        'Unter Admin → „Branding" lässt sich das Standard-Gold und -Rot von Diabla durch zwei eigene Markenfarben ersetzen, ein eigenes Logo hochladen, ein Banner-Bild oben im Verlauf setzen und ein eigenes Browser-Tab-Icon hinterlegen — praktisch für Hotelketten oder Gruppen mit mehreren Venues, die ihr eigenes Erscheinungsbild wollen. Alles ist optional: ohne eigene Einstellungen läuft die App mit den Diabla-Standardwerten weiter.',
+        'Die Primärfarbe (Gold) und Sekundärfarbe (Rot, u. a. bei Problem-Gast-Markierungen) wirken überall, wo bisher die Standardfarben verwendet wurden, direkt nach dem Speichern. Da die Farben erst nach dem Einloggen bekannt sind, bleibt der Login-Bildschirm selbst beim Diabla-Standarddesign.',
+        'Das Banner-Bild erscheint stattdessen oben im Verlauf — dem Bildschirm, den das Team nach dem Einloggen täglich zuerst sieht.',
+        'Das Browser-Tab-Icon ersetzt nur das kleine Icon im Browser-Tab, NICHT das App-Icon beim Installieren als PWA auf dem Homescreen — das ist technisch für alle Venues gemeinsam (ein gemeinsames manifest.json).'
       ],
       en: [
-        'Under Admin → "Branding" you can replace Diabla\'s default gold with your own accent color and upload your own logo — handy for hotel chains or groups with multiple venues who want their own look.',
-        'The accent color applies everywhere gold was used before (buttons, borders, highlights), right after saving. Since the app-wide color is only known after logging in, the login screen itself stays on the Diabla default design.'
+        'Under Admin → "Branding" you can replace Diabla\'s default gold and red with your own two brand colors, upload your own logo, set a banner image at the top of the history view, and set your own browser tab icon — handy for hotel chains or groups with multiple venues who want their own look. Everything is optional: without your own settings, the app keeps running with the Diabla defaults.',
+        'The primary color (gold) and secondary color (red, used e.g. for problem-guest flags) apply everywhere the default colors were used before, right after saving. Since the colors are only known after logging in, the login screen itself stays on the Diabla default design.',
+        'The banner image appears at the top of the history view instead — the screen the team sees first every day after logging in.',
+        'The browser tab icon only replaces the small icon in the browser tab, NOT the app icon when installing as a PWA on the home screen – that is technically shared across all venues (one shared manifest.json).'
       ],
       es: [
-        'En Admin → "Identidad visual" puedes reemplazar el dorado por defecto de Diabla por tu propio color de acento y subir tu propio logo — útil para cadenas hoteleras o grupos con varios locales que quieren su propia imagen.',
-        'El color de acento se aplica en todos los lugares donde antes se usaba el dorado (botones, bordes, resaltados), justo después de guardar. Como el color de toda la app solo se conoce tras iniciar sesión, la pantalla de inicio de sesión en sí conserva el diseño por defecto de Diabla.'
+        'En Admin → "Identidad visual" puedes reemplazar el dorado y el rojo por defecto de Diabla por dos colores de marca propios, subir tu propio logo, poner una imagen de banner en la parte superior del historial y definir tu propio icono de pestaña del navegador — útil para cadenas hoteleras o grupos con varios locales que quieren su propia imagen. Todo es opcional: sin ajustes propios, la app sigue funcionando con los valores por defecto de Diabla.',
+        'El color primario (dorado) y el color secundario (rojo, usado p. ej. en marcas de cliente problemático) se aplican en todos los lugares donde antes se usaban los colores por defecto, justo después de guardar. Como los colores solo se conocen tras iniciar sesión, la pantalla de inicio de sesión en sí conserva el diseño por defecto de Diabla.',
+        'La imagen de banner aparece en su lugar en la parte superior del historial — la pantalla que el equipo ve primero cada día tras iniciar sesión.',
+        'El icono de pestaña del navegador solo reemplaza el pequeño icono de la pestaña, NO el icono de la app al instalarla como PWA en la pantalla de inicio — eso es técnicamente compartido entre todos los locales (un único manifest.json).'
+      ]
+    }
+  },
+  {
+    id: 'admin-funktionen',
+    category: 'admin-betrieb',
+    icon: '🧩',
+    title: { de: 'Admin: Funktionen (Module an/aus)', en: 'Admin: features (modules on/off)', es: 'Admin: funciones (módulos on/off)' },
+    body: {
+      de: [
+        'Unter Admin → „Funktionen" lassen sich einzelne optionale Module ein- oder ausschalten: Bestenliste, Schichtübergabe, die Admin-Auswertung sowie Foto- und Sprachnotiz-Anhänge bei neuen Bewertungen.',
+        'Das Prinzip: nichts hier ist Pflicht, alles lässt sich jederzeit wieder umkehren. Ein ausgeschaltetes Modul verliert keine Daten — es verschwindet nur aus Menüs und Buttons, bis es wieder eingeschaltet wird.',
+        'Pflichtbestandteile wie die Gästezuordnung bei neuen Bewertungen, Tische oder Schichten sind bewusst NICHT Teil dieser Liste — die gehören entweder zum Kernablauf oder haben schon ihren eigenen Schalter (z. B. „Schichten verwenden" unter Admin → Schichten).'
+      ],
+      en: [
+        'Under Admin → "Features" you can turn individual optional modules on or off: the leaderboard, shift handover, the admin analytics view, and photo/voice-note attachments on new ratings.',
+        'The principle: nothing here is required, and everything can be reversed at any time. A turned-off module doesn\'t lose any data — it just disappears from menus and buttons until switched back on.',
+        'Core parts such as guest attribution on new ratings, tables or shifts are deliberately NOT part of this list — those either belong to the core workflow or already have their own switch (e.g. "use shifts" under Admin → Shifts).'
+      ],
+      es: [
+        'En Admin → "Funciones" puedes activar o desactivar módulos opcionales individuales: la clasificación, el relevo de turno, el panel de análisis de administración y los adjuntos de foto/nota de voz en nuevas valoraciones.',
+        'El principio: nada aquí es obligatorio y todo se puede revertir en cualquier momento. Un módulo desactivado no pierde datos — solo desaparece de menús y botones hasta que se vuelve a activar.',
+        'Partes esenciales como la asignación de cliente en nuevas valoraciones, las mesas o los turnos NO forman parte de esta lista a propósito — esas pertenecen al flujo principal o ya tienen su propio interruptor (p. ej. "usar turnos" en Admin → Turnos).'
       ]
     }
   },

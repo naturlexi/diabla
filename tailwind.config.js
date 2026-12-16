@@ -5,7 +5,11 @@ export default {
     extend: {
       colors: {
         diabla: {
-          red: '#8C0F26',
+          // Per-Venue überschreibbar (Branding/Theme). --brand-secondary-rgb ist ein "R G B"-Triplet
+          // (Tailwinds <alpha-value>-Konvention), DAMIT Opacity-Modifier (bg-diabla-red/10 etc.)
+          // weiter funktionieren – ein fertiger var(--x, #hex)-String würde das brechen, da
+          // Tailwind daraus keinen Alpha-Kanal mehr ableiten kann. Default in index.css gesetzt.
+          red: 'rgb(var(--brand-secondary-rgb) / <alpha-value>)',
           // Per-Venue überschreibbar (Branding/Theme). --brand-gold-rgb ist ein "R G B"-Triplet
           // (Tailwinds <alpha-value>-Konvention), DAMIT Opacity-Modifier (bg-diabla-gold/10 etc.)
           // weiter funktionieren – ein fertiger var(--x, #hex)-String würde das brechen, da

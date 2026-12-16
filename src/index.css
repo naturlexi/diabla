@@ -3,9 +3,11 @@
 @tailwind utilities;
 
 :root {
-  /* Default-Markenfarbe (Gold), als "R G B"-Triplet fürs Tailwind-<alpha-value>-Pattern.
-     Wird nach dem Login pro Venue überschrieben, falls Branding gesetzt ist (siehe App.tsx). */
+  /* Default-Markenfarben (Gold/Rot), als "R G B"-Triplets fürs Tailwind-<alpha-value>-Pattern.
+     Werden nach dem Login pro Venue überschrieben, falls Branding gesetzt ist (siehe
+     AuthContext.tsx -> applyBranding() in lib/branding.ts). */
   --brand-gold-rgb: 212 175 55;
+  --brand-secondary-rgb: 140 15 38;
 }
 
 html, body, #root {

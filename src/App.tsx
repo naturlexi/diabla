@@ -16,6 +16,7 @@ import AdminTische from './pages/AdminTische'
 import AdminSchichten from './pages/AdminSchichten'
 import AdminBezeichnungen from './pages/AdminBezeichnungen'
 import AdminGaeste from './pages/AdminGaeste'
+import AdminFunktionen from './pages/AdminFunktionen'
 import Gaeste from './pages/Gaeste'
 import GastProfil from './pages/GastProfil'
 import Hilfe from './pages/Hilfe'
@@ -65,6 +66,7 @@ export default function App() {
             <Route path="/admin/schichten" element={<RequireAuth><AdminSchichten /></RequireAuth>} />
             <Route path="/admin/bezeichnungen" element={<RequireAuth><AdminBezeichnungen /></RequireAuth>} />
             <Route path="/admin/gaeste" element={<RequireAuth><AdminGaeste /></RequireAuth>} />
+            <Route path="/admin/funktionen" element={<RequireAuth><AdminFunktionen /></RequireAuth>} />
             <Route path="/gaeste" element={<RequireAuth><Gaeste /></RequireAuth>} />
             <Route path="/gast/:id" element={<RequireAuth><GastProfil /></RequireAuth>} />
             <Route path="/hilfe" element={<RequireAuth><Hilfe /></RequireAuth>} />

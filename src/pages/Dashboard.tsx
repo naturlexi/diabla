@@ -6,11 +6,13 @@ import { useAuth } from '../context/AuthContext'
 import { normalizeLang, t } from '../lib/i18n'
 import {
   computeRatingFlag,
+  DEFAULT_FEATURES,
   DEFAULT_SCORING_CONFIG,
   fetchGuestOfTheMonth,
   fetchRatingsSince,
   fetchVenue,
   topFlagCategoryLabel,
+  type FeatureFlags,
   type GuestOfMonth,
   type RatingSummaryItem,
   type ScoringConfig
@@ -44,6 +46,7 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null)
   const [ratingsToday, setRatingsToday] = useState<RatingSummaryItem[]>([])
   const [scoring, setScoring] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG)
+  const [features, setFeatures] = useState<FeatureFlags>(DEFAULT_FEATURES)
   const [guestOfMonth, setGuestOfMonth] = useState<GuestOfMonth | null>(null)
 
   useEffect(() => {
@@ -53,15 +56,17 @@ export default function Dashboard() {
     fetchVenue(profile.venue_id)
       .then((venue) => {
         const venueScoring = venue?.scoring_config ?? DEFAULT_SCORING_CONFIG
+        const venueFeatures = venue?.features ?? DEFAULT_FEATURES
         return Promise.all([
           fetchRatingsSince(profile.venue_id, startOfTodayISO()),
           fetchGuestOfTheMonth(profile.venue_id, startOfMonthISO())
-        ]).then(([ratings, gom]) => ({ ratings, gom, venueScoring }))
+        ]).then(([ratings, gom]) => ({ ratings, gom, venueScoring, venueFeatures }))
       })
-      .then(({ ratings, gom, venueScoring }) => {
+      .then(({ ratings, gom, venueScoring, venueFeatures }) => {
         setRatingsToday(ratings)
         setGuestOfMonth(gom)
         setScoring(venueScoring)
+        setFeatures(venueFeatures)
       })
       .catch((err) => setError(err instanceof Error ? err.message : String(err)))
       .finally(() => setLoading(false))
@@ -83,11 +88,13 @@ export default function Dashboard() {
           <h1 className="text-lg font-semibold">Dashboard</h1>
           <Link to="/verlauf" className="text-sm text-diabla-muted">{t(lang, 'nav.verlauf')}</Link>
         </div>
-        <div className="mt-2 flex items-center gap-2">
-          <Link to="/leaderboard" aria-label={t(lang, 'leaderboard.title')} title={t(lang, 'leaderboard.title')} className="rounded-full border border-diabla-outline px-2.5 py-1">
-            🏆
-          </Link>
-        </div>
+        {features.leaderboard && (
+          <div className="mt-2 flex items-center gap-2">
+            <Link to="/leaderboard" aria-label={t(lang, 'leaderboard.title')} title={t(lang, 'leaderboard.title')} className="rounded-full border border-diabla-outline px-2.5 py-1">
+              🏆
+            </Link>
+          </div>
+        )}
       </header>
 
       {error && <p className="mt-2 text-sm text-diabla-red">{error}</p>}

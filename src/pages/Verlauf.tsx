@@ -3,10 +3,13 @@ import { Link } from 'react-router-dom'
 import Diablito from '../components/icons/Diablito'
 import Engelchen from '../components/icons/Engelchen'
 import {
+  DEFAULT_FEATURES,
   DEFAULT_TERMINOLOGY,
   fetchRatings,
   fetchVenue,
   guestDisplayName,
+  venueAssetPublicUrl,
+  type FeatureFlags,
   type RatingListItem,
   type TerminologyConfig
 } from '../lib/supabase'
@@ -21,6 +24,8 @@ export default function Verlauf() {
   const lang = normalizeLang(profile?.language)
   const [entries, setEntries] = useState<RatingListItem[]>([])
   const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
+  const [features, setFeatures] = useState<FeatureFlags>(DEFAULT_FEATURES)
+  const [heroImagePath, setHeroImagePath] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [pendingCount, setPendingCount] = useState(0)
@@ -33,6 +38,8 @@ export default function Verlauf() {
       .then(([data, venue]) => {
         setEntries(data)
         setTc(venue?.terminology ?? DEFAULT_TERMINOLOGY)
+        setFeatures(venue?.features ?? DEFAULT_FEATURES)
+        setHeroImagePath(venue?.branding?.hero_image_path ?? null)
       })
       .catch((err) => setError(err instanceof Error ? err.message : t(lang, 'verlauf.loadError')))
       .finally(() => setLoading(false))
@@ -76,14 +83,27 @@ export default function Verlauf() {
           <Link to="/hilfe" aria-label={t(lang, 'nav.hilfe')} title={t(lang, 'nav.hilfe')} className="rounded-full border border-diabla-outline px-2.5 py-1">
             ❔
           </Link>
-          <Link to="/schichtuebergabe" aria-label={t(lang, 'nav.schichtuebergabe')} title={t(lang, 'nav.schichtuebergabe')} className="rounded-full border border-diabla-outline px-2.5 py-1">
-            📋
-          </Link>
+          {features.shift_handover && (
+            <Link to="/schichtuebergabe" aria-label={t(lang, 'nav.schichtuebergabe')} title={t(lang, 'nav.schichtuebergabe')} className="rounded-full border border-diabla-outline px-2.5 py-1">
+              📋
+            </Link>
+          )}
           <Link to="/neue-bewertung" aria-label={t(lang, 'nav.neueBewertung')} title={t(lang, 'nav.neueBewertung')} className="rounded-full bg-diabla-gold px-2.5 py-1 text-diabla-bg">
             +
           </Link>
         </div>
       </header>
+
+      {/* Optionales Marken-Banner (Admin -> Branding): bewusst HIER statt auf der Login-Seite, die
+          noch vor der Venue-Zuordnung läuft (E-Mail-Login) – das ist der Bildschirm, den das Team
+          nach dem Einloggen jeden Tag zuerst sieht. */}
+      {heroImagePath && (
+        <img
+          src={venueAssetPublicUrl(heroImagePath)}
+          alt=""
+          className="mb-3 h-28 w-full rounded-xl border border-diabla-outline/40 object-cover"
+        />
+      )}
 
       {/* Prominenter Einstieg für den Ernstfall "Gast steht schon vor mir": bewusst ein grosser,
           eigener Button statt nur das kleine 📞-Icon oben im Header – an der Tuer/am Tisch zaehlt

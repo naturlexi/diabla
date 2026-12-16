@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { DEFAULT_TERMINOLOGY, fetchVenue, type TerminologyConfig } from '../lib/supabase'
+import { DEFAULT_FEATURES, DEFAULT_TERMINOLOGY, fetchVenue, type FeatureFlags, type TerminologyConfig } from '../lib/supabase'
 import { normalizeLang, t, terminology } from '../lib/i18n'
 
 interface Tile {
@@ -39,10 +39,16 @@ export default function AdminHome() {
   const isAdmin = profile?.role === 'manager' || profile?.role === 'inhaber'
 
   const [tc, setTc] = useState<TerminologyConfig>(DEFAULT_TERMINOLOGY)
+  const [features, setFeatures] = useState<FeatureFlags>(DEFAULT_FEATURES)
 
   useEffect(() => {
     if (!profile) return
-    fetchVenue(profile.venue_id).then((v) => setTc(v?.terminology ?? DEFAULT_TERMINOLOGY)).catch(() => {})
+    fetchVenue(profile.venue_id)
+      .then((v) => {
+        setTc(v?.terminology ?? DEFAULT_TERMINOLOGY)
+        setFeatures(v?.features ?? DEFAULT_FEATURES)
+      })
+      .catch(() => {})
   }, [profile?.venue_id])
 
   if (!isAdmin) {
@@ -76,13 +82,16 @@ export default function AdminHome() {
       <Group heading={t(lang, 'adminHome.groupBewertung')}>
         <TileLink tile={{ to: '/admin/kategorien', icon: '🏷️', title: t(lang, 'profil.categoriesLink'), desc: t(lang, 'adminHome.tileKategorienDesc') }} />
         <TileLink tile={{ to: '/admin/kriterien', icon: '⚖️', title: t(lang, 'adminKriterien.title'), desc: t(lang, 'adminHome.tileKriterienDesc') }} />
-        <TileLink tile={{ to: '/admin/analytics', icon: '📊', title: t(lang, 'analytics.title'), desc: t(lang, 'adminHome.tileAnalyticsDesc') }} />
+        {features.analytics && (
+          <TileLink tile={{ to: '/admin/analytics', icon: '📊', title: t(lang, 'analytics.title'), desc: t(lang, 'adminHome.tileAnalyticsDesc') }} />
+        )}
       </Group>
 
       <Group heading={t(lang, 'adminHome.groupBetrieb')}>
         <TileLink tile={{ to: '/admin/tische', icon: '🪑', title: terminology.tablesTitle(lang, tc), desc: t(lang, 'adminHome.tileTischeDesc') }} />
         <TileLink tile={{ to: '/admin/schichten', icon: '🕐', title: terminology.shiftsTitle(lang, tc), desc: t(lang, 'adminHome.tileSchichtenDesc') }} />
         <TileLink tile={{ to: '/admin/gaeste', icon: '👥', title: t(lang, 'adminGaeste.title'), desc: t(lang, 'adminHome.tileGaesteDesc') }} />
+        <TileLink tile={{ to: '/admin/funktionen', icon: '🧩', title: t(lang, 'adminFunktionen.title'), desc: t(lang, 'adminHome.tileFunktionenDesc') }} />
       </Group>
 
       <Group heading={t(lang, 'adminHome.groupBezeichnungen')}>

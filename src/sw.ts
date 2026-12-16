@@ -15,8 +15,8 @@ cleanupOutdatedCaches()
 // noch aus dem normalen Precache bedient werden kann (z. B. Erstaufruf einer
 // noch nie geladenen Route ohne Verbindung). offline.html liegt in public/
 // und wird ueber den Standard-Precache-Glob automatisch mitgecacht.
-setCatchHandler(async ({ event }) => {
-  if (event.request.destination === 'document') {
+setCatchHandler(async ({ request }) => {
+  if (request && request.destination === 'document') {
     const fallback = await matchPrecache('/offline.html')
     if (fallback) return fallback
   }
